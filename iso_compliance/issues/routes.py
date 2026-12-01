@@ -33,7 +33,8 @@ SEVERITIES = ("Critical", "Major", "Minor")
 
 #: who may raise it: "both", "customer" (always a complaint) or "internal" (never)
 ISSUE_TYPES = {
-	"Product / Material NC": ("Product Quality", "both", "Product or material does not meet the specification."),
+	"Product / Material NC": ("Product Quality", "customer",
+	                          "A customer says the product or material does not meet the specification."),
 	"Design or Drawing Error": ("Product Quality", "both", "The drawing, BOM or design is wrong."),
 	"Delivery Delay": ("Delivery and Logistics", "customer", "Delivered later than promised."),
 	"Quantity or Item Discrepancy": ("Delivery and Logistics", "both", "Wrong item, mix-up, short or excess quantity."),
@@ -92,10 +93,21 @@ FIX_OWNER = {
 }
 
 #: owner kind -> designations tried in order, then roles tried in order
+#: Engineering and Quality: there is a Quality department but no Engineering one
+#: (the engineers sit under Management and Operations), so the pool is everyone in
+#: the Quality department plus everyone whose designation is Engineer or Quality
+#: Manager, wherever they sit. Inspection, the NCR, the root cause and the
+#: effectiveness check are all given from this pool.
+ENG_QUALITY = (("Engineer", "Quality Manager / Management Representative"), ("Quality Manager", "Quality Inspector"),
+               ("Quality",))
+#: kind of step -> (designations, roles, departments). The people who can be
+#: given it: anyone with one of the designations or in one of the departments
+#: (Department Name, any company); only if there is nobody, the role holders.
 OWNERS = {
 	"sales": (("Sales Executive",), ("Sales Manager",)),
-	"quality": (("Quality Manager / Management Representative",), ("Quality Manager",)),
-	"inspector": (("Engineer",), ("Quality Inspector", "Quality Manager")),
+	"quality": ENG_QUALITY,
+	"inspector": ENG_QUALITY,
+	"investigator": ENG_QUALITY,
 	"planning": (("Production Lead",), ("Manufacturing Manager",)),
 	"stores": (("Storekeeper",), ("Stock Manager",)),
 	"accounts": (("Accountant",), ("Accounts Manager",)),
@@ -106,8 +118,9 @@ OWNERS = {
 OWNER_LABEL = {
 	"reporter": "Reporter",
 	"sales": "Sales Executive",
-	"quality": "Quality Manager",
-	"inspector": "Inspector",
+	"quality": "Engineering and Quality",
+	"inspector": "Engineering and Quality",
+	"investigator": "Engineering and Quality",
 	"planning": "Planning and Dispatch",
 	"stores": "Stores and Dispatch",
 	"accounts": "Accounts",
@@ -145,6 +158,25 @@ DISPOSITION_HELP = (
 	"<b>Scrap</b>: cannot be used; destroy it."
 )
 COMPLAINT = "eval:doc.custom_customer_complaint"
+#: there is material to decide about only when the issue is about goods
+MATERIAL = "eval:" + repr(list(PRODUCT_TYPES)).replace("'", '"') + ".includes(doc.issue_type)"
+MATERIAL_MUST = MATERIAL + " && (doc.custom_justified=='Yes' || !doc.custom_customer_complaint)"
+#: steps whose tab has an Email Customer button (the email is optional there)
+MAIL_STEPS = ("ncr", "rca")
+REPORT_FORMAT = "Issue Report"
+#: what can be attached to an email to the customer: each is the Issue Report
+#: print format showing its own part. (key, label, what it holds)
+DOCUMENTS = (
+	("ncr", "NCR Report", "Findings, containment and disposition"),
+	("rca", "RCA Report", "Root cause analysis"),
+	("capa", "CAPA Report", "Corrective and preventive actions"),
+)
+
+
+#: custom fields earlier builds made on Issue and no longer use; setup removes them
+RETIRED = ("custom_ncr_mail_html", "custom_ncr_mail_cc", "custom_ncr_mail_message",
+           "custom_rca_mail_html", "custom_rca_mail_cc", "custom_rca_mail_message")
+
 JUSTIFIED = "eval:doc.custom_justified=='Yes' || !doc.custom_customer_complaint"
 IS_FIX = "eval:(doc.custom_steps || '').includes('\"fix\"')"
 HOW_CHECKED = ("\nReturned pieces inspected\nSame batch in stock inspected\nOriginal inspection record reviewed"
@@ -160,14 +192,12 @@ STEPS = {
 	"email": {
 		"label": "Email Reply", "owner": "sales", "due": (1, 1, 2), "action": "Send Email",
 		"fields": [
-			S("Customer's email thread"),
-			F("custom_thread_html", "Email Thread", "HTML"),
-			F("custom_reply_to", "To", "Data", depends_on="eval:!doc.custom_thread_message",
-			  description="Only for a new email. A reply goes to everyone on the thread."),
-			F("custom_reply_cc", "CC", "Data"),
-			F("custom_reply_attachment", "Attachment", "Attach"),
-			S("Your reply"),
-			F("custom_reply_message", "Message", "Text Editor", reqd=1),
+			# written in the Email Customer popup; once sent it is in the timeline
+			F("custom_thread_html", "Email", "HTML", hidden=1),
+			F("custom_reply_to", "To", "Data", hidden=1, depends_on="", description=""),
+			F("custom_reply_cc", "CC", "Data", hidden=1),
+			F("custom_reply_attachment", "Attachment", "Attach", hidden=1),
+			F("custom_reply_message", "Message", "Text Editor", reqd=1, hidden=1),
 		],
 	},
 	"inspection": {
@@ -177,7 +207,7 @@ STEPS = {
 		"fields": [F("custom_quality_inspection", "Quality Inspection", "Link", "Quality Inspection", reqd=1)],
 	},
 	"ncr": {
-		"label": "NCR", "owner": "quality", "due": (1, 3, 5), "action": "Save NCR",
+		"label": "NCR", "owner": "investigator", "due": (1, 3, 5), "action": "Save NCR",
 		"fields": [
 			S("1 · Verify the complaint"),
 			F("custom_how_checked", "How Checked", "Select", HOW_CHECKED, on="ncr",
@@ -192,15 +222,16 @@ STEPS = {
 			S("3 · Probable cause"),
 			F("custom_probable_cause", "Probable Cause", "Small Text", on="ncr",
 			  description="A first view. The full root cause comes with the corrective action."),
-			S("4 · Disposition: what happens to the material"),
-			F("custom_disposition", "Disposition", "Select", DISPOSITIONS, on="ncr", mandatory_depends_on=JUSTIFIED),
+			S("4 · Disposition: what happens to the affected material"),
+			F("custom_disposition_help", "Disposition Guide", "HTML", options=DISPOSITION_HELP, depends_on=MATERIAL),
+			F("custom_disposition", "Disposition", "Select", DISPOSITIONS, on="ncr", depends_on=MATERIAL,
+			  mandatory_depends_on=MATERIAL_MUST),
 			F("custom_concession_approval", "Concession Approval", "Attach", on="ncr",
 			  depends_on="eval:doc.custom_disposition=='Accept under Concession'",
 			  mandatory_depends_on="eval:doc.custom_disposition=='Accept under Concession'",
 			  description="The customer's written approval."),
-			F("custom_replacement", "Replacement", on="ncr", depends_on=COMPLAINT,
+			F("custom_replacement", "Replacement", on="ncr", depends_on=MATERIAL + " && doc.custom_customer_complaint",
 			  description="What is being sent to the customer, and on which order."),
-			F("custom_disposition_help", "Disposition Guide", "HTML", options=DISPOSITION_HELP),
 		],
 	},
 	"reinspect": {
@@ -239,7 +270,7 @@ STEPS = {
 		],
 	},
 	"rca": {
-		"label": "RCA and CAPA", "owner": "quality", "due": (3, 7, 10), "action": "Save RCA",
+		"label": "RCA and CAPA", "owner": "investigator", "due": (3, 7, 10), "action": "Save RCA",
 		"fields": [
 			S("Root cause"),
 			F("custom_rca_method", "RCA Method", "Select", "\n5 Why\nFishbone\nProcess Review\nData Analysis",
@@ -271,19 +302,16 @@ STEPS = {
 	},
 	"outcome": {
 		"label": "Outcome", "owner": "sales", "due": (1, 1, 2), "action": "Send Outcome",
-		"help": "This is an email: it goes to the customer in the same thread as the first reply.",
 		"fields": [
-			S("Customer's email thread"),
-			F("custom_outcome_thread_html", "Email Thread", "HTML"),
-			S("Your message"),
-			F("custom_outcome_cc", "CC", "Data"),
-			F("custom_outcome_attachment", "Attachment", "Attach"),
-			F("custom_outcome_message", "Message to the Customer", "Text Editor", reqd=1),
+			F("custom_outcome_thread_html", "Email", "HTML", hidden=1),
+			F("custom_outcome_cc", "CC", "Data", hidden=1),
+			F("custom_outcome_attachment", "Attachment", "Attach", hidden=1),
+			F("custom_outcome_message", "Message to the Customer", "Text Editor", reqd=1, hidden=1),
 		],
 	},
 	"close": {
 		"label": "Close", "owner": "sales", "due": (3, 5, 7), "action": "Close Complaint",
-		"help": "Closing also closes the NCR.",
+		"help": "Closing closes the Issue, the NCR and the corrective action. Every action must be Completed first.",
 		"fields": [F("custom_customer_confirmed_on", "Customer Confirmed On", "Date", reqd=1)],
 	},
 	"check": {
@@ -458,6 +486,8 @@ for _type, _fields in EXTRA_FIELDS.items():
 
 #: where the Issue stands, and the records raised from it
 STATE_FIELDS = [
+	F("custom_issue_owner", "Issue Owner", "Link", "User", read_only=1, in_standard_filter=1,
+	  description="Owns the Issue from start to end and chooses who does each step."),
 	F("custom_step", "Step", read_only=1, in_list_view=1),
 	F("custom_step_owner", "With", "Link", "User", read_only=1, in_list_view=1, in_standard_filter=1),
 	F("custom_step_due", "Step Due", "Date", read_only=1, in_list_view=1),
@@ -472,6 +502,8 @@ STATE_FIELDS = [
 	F("custom_thread_subject", "Email Subject", read_only=1, hidden=1),
 	F("custom_customer_email", "Customer Email", read_only=1, options="Email"),
 	F("custom_thread_people", "Email Participants", "Small Text", read_only=1, hidden=1),
+	F("custom_thread_user", "Email Thread Picked By", "Link", "User", read_only=1, hidden=1),
+	F("custom_assignees", "Assignees", "Small Text", hidden=1, read_only=1),
 	F("custom_steps", "Steps", "Long Text", hidden=1, read_only=1),
 ]
 
@@ -518,7 +550,7 @@ MUST = {
 	"custom_how_checked": _complaint,
 	"custom_justified": _complaint,
 	"custom_containment": _justified,
-	"custom_disposition": _justified,
+	"custom_disposition": lambda d: d.get("issue_type") in PRODUCT_TYPES and _justified(d),
 	"custom_concession_approval": lambda d: d.get("custom_disposition") == "Accept under Concession",
 	"custom_fix_cause": _is('"fix"'),
 	"custom_correction": _is('"fix"'),
@@ -539,7 +571,9 @@ def build_route(issue_type, complaint=0, has_asset=False, production_affected=Fa
 	complaint = is_complaint(issue_type, complaint)
 	corrective = ["assign", "rca", "actions", "complete", "check"]
 	if issue_type == "Product / Material NC":
-		steps = ["email", "ncr", "rca", "outcome", "close", "check"] if complaint else ["inspection", "ncr", "resolve"]
+		# always a complaint: a failed incoming or final inspection is not reported
+		# here, its NCR is raised on the Quality Inspection
+		steps = ["email", "ncr", "rca", "outcome", "close"]
 	elif issue_type in FIX_OWNER:
 		steps = ["email", "fix", "outcome", "close"] if complaint else ["ncr", "resolve"]
 	elif issue_type == "Design or Drawing Error":
@@ -562,19 +596,19 @@ def build_route(issue_type, complaint=0, has_asset=False, production_affected=Fa
 		steps = list(corrective)
 	if complaint and "email" not in steps:
 		# a customer raised something we normally handle on our own
-		steps = ["email", *steps]
-		at = steps.index("check") if "check" in steps else len(steps)
-		steps[at:at] = ["outcome", "close"]
+		# a complaint ends at Close, which closes everything: no separate Check
+		steps = ["email", *[k for k in steps if k != "check"], "outcome", "close"]
 	return ["log", *steps, "closed"]
 
 
 def add_corrective(steps, after):
 	"""Corrective Action Needed = Yes on a route that had none: RCA and CAPA
-	right after `after`, Check as the last working step."""
+	right after `after`, and Check as the last working step unless the route
+	ends at Close (a complaint), which closes the corrective action itself."""
 	steps = list(steps)
 	if "rca" not in steps:
 		steps.insert(steps.index(after) + 1, "rca")
-	if "check" not in steps:
+	if "check" not in steps and "close" not in steps:
 		steps.insert(steps.index("closed"), "check")
 	return steps
 
@@ -610,7 +644,7 @@ WHERE = {
 #: part replaces the standard "where" line when the field does more than be stored.
 TIPS = {
 	"custom_reply_to": ("The customer's email address, for a new email only.", "Remembered as the customer's address for the Outcome email."),
-	"custom_reply_cc": ("Anyone else to copy on this email.", "Added to the people already on the thread."),
+	"custom_reply_cc": ("Anyone else to copy on this email.", "Added to the people already on the thread. The person you assign the next step to is copied for you."),
 	"custom_reply_attachment": ("A file to send with the email.", "Sent to the customer and listed in the Issue's email record."),
 	"custom_reply_message": ("Your first reply to the customer.", "Emailed to the customer in their own thread and recorded under Activity on this Issue."),
 	"custom_quality_inspection": ("The submitted inspection of the material.", "Linked on this Issue and on the NCR. An accepted inspection closes the Issue."),
@@ -620,7 +654,7 @@ TIPS = {
 	"custom_findings": ("What the check found, in numbers where possible.", None),
 	"custom_containment": ("What has been held, quarantined or stopped so no more goes out.", None),
 	"custom_probable_cause": ("A first view of the cause, before the full analysis.", None),
-	"custom_disposition": ("What happens to the nonconforming material.", "Shown on the NCR. Rework or Repair adds a Re-inspect step; Accept under Concession asks for the customer's approval."),
+	"custom_disposition": ("What happens to the affected material. Asked only when the issue is about goods.", "Shown on the NCR. Rework or Repair adds a Re-inspect step; Accept under Concession asks for the customer's approval."),
 	"custom_concession_approval": ("The customer's written approval to use the material as it is.", None),
 	"custom_replacement": ("What is being sent to the customer instead, and on which order.", None),
 	"custom_reinspection_qi": ("The inspection done after rework or repair.", "Linked on the NCR."),
@@ -639,7 +673,7 @@ TIPS = {
 	"custom_new_bom": ("The corrected BOM version.", "Linked on this Issue."),
 	"custom_training_event": ("The training arranged to close the gap.", "Linked on this Issue."),
 	"custom_outcome_cc": ("Anyone else to copy on the outcome email.", "Added to the people already on the thread."),
-	"custom_outcome_attachment": ("A file to send with the outcome.", "Sent to the customer. The RCA and CAPA report is attached for you when Outlook is connected."),
+	"custom_outcome_attachment": ("A file to send with the outcome.", "Sent to the customer. The Issue report (NCR, RCA and CAPA) is attached for you."),
 	"custom_outcome_message": ("What you tell the customer: the cause and what was done.", "Emailed to the customer in the same thread, and kept as Resolution Details on this Issue."),
 	"custom_customer_confirmed_on": ("The date the customer accepted the outcome.", "Closing also closes the NCR. The Issue shows Resolved until the Check step is done."),
 	"custom_effectiveness_verified": ("Whether the actions stopped the problem.", "Yes closes the Issue. No sends it back to RCA and CAPA. Shown on the Corrective Action."),

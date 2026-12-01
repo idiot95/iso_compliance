@@ -88,9 +88,18 @@ def ensure_issue_setup():
 		if not frappe.db.exists("Issue Type", name):
 			frappe.get_doc({"doctype": "Issue Type", "__newname": name, "description": description}).insert(
 				ignore_permissions=True)
+	fields = issue_fields()
+	# the row and column breaks are numbered by position, so a step that loses a
+	# heading leaves one behind: remove those, and the fields no longer used
+	wanted = {f["fieldname"] for f in fields}
+	for name, fieldname in frappe.get_all("Custom Field", filters={"dt": "Issue", "module": MODULE},
+	                                      fields=["name", "fieldname"], as_list=True):
+		stale = fieldname.startswith(("custom_ri_sb_", "custom_ri_cb_")) and fieldname not in wanted
+		if stale or fieldname in routes.RETIRED:
+			frappe.delete_doc("Custom Field", name, ignore_permissions=True, force=True)
 	create_custom_fields(
 		{
-			"Issue": issue_fields(),
+			"Issue": fields,
 			"Non Conformance": _chain(routes.NCR_CUSTOM_FIELDS, "custom_closure_date"),
 			"Quality Action": _chain(routes.CA_CUSTOM_FIELDS, "custom_verification_date"),
 		},

@@ -74,7 +74,7 @@ add_to_apps_screen = [
 # app_include_js = "/assets/iso_compliance/js/iso_compliance.js"
 # Report Issue: the button on every saved record (EXTERNAL_CHANGES 2026-11-28).
 # The ?v= is bumped with every change to the file so browsers drop their cached copy.
-app_include_js = ["/assets/iso_compliance/js/report_issue.js?v=2026112803"]
+app_include_js = ["/assets/iso_compliance/js/report_issue.js?v=2026113001"]
 
 # include js, css files in header of web template
 # web_include_css = "/assets/iso_compliance/css/iso_compliance.css"
@@ -169,6 +169,8 @@ jinja = {
 		# the company block shared by every report
 		"iso_compliance.qi.certificates.letterhead",
 		"iso_compliance.qi.certificates.report_fonts",
+		# the NCR, RCA and CAPA report of an Issue
+		"iso_compliance.issues.report.issue_report",
 	],
 }
 
@@ -369,6 +371,9 @@ override_whitelisted_methods = {
 # each overriding function accepts a `data` argument;
 # generated from the base implementation of the doctype dashboard,
 # along with any modifications made in other Frappe apps
+# every filed step of a reported Issue shows as a card in the form's timeline
+additional_timeline_content = {"Issue": ["iso_compliance.issues.engine.timeline"]}
+
 override_doctype_dashboards = {
 	"Sales Order": "iso_compliance.overrides.sales_order.get_dashboard_data",
 }

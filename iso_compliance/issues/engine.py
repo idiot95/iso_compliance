@@ -172,6 +172,10 @@ def report_issue(doctype, name, values):
 	steps = [{"key": k, "status": "pending"} for k in keys]
 	steps[0].update(status="done", by=frappe.session.user, on=str(now_datetime())[:19])
 	issue.custom_steps = json.dumps(steps)
+	# one person owns the Issue from start to end: sales for a complaint, quality otherwise
+	kind = owner_kind(issue)
+	issue.custom_issue_owner = _pick(issue, kind, [])[0]
+	issue.custom_assignees = json.dumps({kind: issue.custom_issue_owner})
 	_start_next(issue, steps)
 	issue.flags.ignore_permissions = True
 	issue.insert()
@@ -245,6 +249,9 @@ def _start_next(issue, steps):
 		days = routes.due_days(nxt["key"], issue.custom_severity)
 		nxt["due"] = str(add_days(nowdate(), days)) if days is not None else None
 		nxt["owners"] = _owners(issue, nxt["key"], steps)
+		kind = _owner_kind(issue, nxt["key"])
+		if kind in routes.OWNERS and nxt["owners"] and kind not in _assigned(issue):
+			_assign(issue, kind, nxt["owners"][0])
 		done = {s["key"] for s in steps if s["status"] == "done"}
 		issue.custom_step = routes.STEPS[nxt["key"]]["label"]
 		issue.custom_step_owner = nxt["owners"][0] if nxt["owners"] else None
@@ -262,13 +269,33 @@ def _owner_kind(issue, key):
 	return kind
 
 
+def owner_kind(issue):
+	"""The kind of step the Issue Owner does himself."""
+	return "sales" if issue.get("custom_customer_complaint") else "quality"
+
+
+def _assigned(issue):
+	"""{kind of step: the person chosen for it on this Issue}"""
+	return json.loads(issue.get("custom_assignees") or "{}")
+
+
+def _assign(issue, kind, user):
+	chosen = _assigned(issue)
+	chosen[kind] = user
+	issue.custom_assignees = json.dumps(chosen)
+
+
 def candidates(kind):
-	"""Everyone who holds this kind of step: by designation, else by role."""
-	designations, roles = routes.OWNERS.get(kind, ((), ()))
+	"""Everyone who holds this kind of step: by designation or department, else
+	by role. This is also the list a step is assigned from."""
+	designations, roles, *departments = routes.OWNERS.get(kind, ((), ()))
+	departments = departments[0] if departments else ()
+	in_dept = frappe.get_all("Department", filters={"department_name": ["in", departments]}, pluck="name") if departments else []
 	users = []
-	for row in frappe.get_all("Employee", filters={"designation": ["in", designations], "status": "Active"},
-	                          fields=["user_id"], order_by="name"):
-		if row.user_id and row.user_id not in users and frappe.db.get_value("User", row.user_id, "enabled"):
+	for row in frappe.get_all("Employee", filters={"status": "Active", "user_id": ["is", "set"]},
+	                          or_filters=[["designation", "in", designations or [""]], ["department", "in", in_dept or [""]]],
+	                          fields=["user_id"], order_by="employee_name"):
+		if row.user_id not in users and frappe.db.get_value("User", row.user_id, "enabled"):
 			users.append(row.user_id)
 	if not users and roles:
 		for user in frappe.get_all("Has Role", filters={"role": ["in", roles], "parenttype": "User"},
@@ -295,8 +322,12 @@ def _owners(issue, key, steps):
 
 
 def _pick(issue, kind, steps):
-	"""One person for the step: whoever already handled this Issue in the same
-	role, else the reporter if they hold it, else whoever has the fewest open."""
+	"""One person for the step: whoever was chosen for this kind of step on this
+	Issue, else whoever already handled it in the same role, else the reporter
+	if they hold it, else whoever has the fewest open."""
+	chosen = _assigned(issue).get(kind)
+	if chosen and frappe.db.get_value("User", chosen, "enabled"):
+		return [chosen]
 	users = candidates(kind)
 	if not users:
 		return ["Administrator"]
@@ -321,8 +352,168 @@ def can_act(issue, step, user=None):
 	user = user or frappe.session.user
 	if _privileged(user) or user in (step.get("owners") or []):
 		return True
+	if issue.get("custom_issue_owner"):
+		return user == issue.custom_issue_owner
+	# an Issue from before it had an owner: anyone holding the role
 	kind = _owner_kind(issue, step["key"])
 	return kind in routes.OWNERS and user in candidates(kind)
+
+
+def everyone():
+	"""Every active employee with a login: the list any step can be given from.
+	{user: (name, designation, department)}"""
+	out = {}
+	for e in frappe.get_all("Employee", filters={"status": "Active", "user_id": ["is", "set"]},
+	                        fields=["user_id", "employee_name", "designation", "department"], order_by="employee_name"):
+		if e.user_id not in out and frappe.db.get_value("User", e.user_id, "enabled"):
+			dept = frappe.db.get_value("Department", e.department, "department_name") if e.department else ""
+			out[e.user_id] = (e.employee_name, e.designation or "", dept or "")
+	return out
+
+
+def _people(users=None):
+	"""Everyone, for a pick list: the people usually given this kind of step
+	(`users`) first, then the rest, each with designation and department."""
+	people = everyone()
+	first = [u for u in users or [] if u in people]
+	return [{"value": u, "label": people[u][0],
+	         "description": " · ".join(x for x in people[u][1:] if x)}
+	        for u in first + [u for u in people if u not in first]]
+
+
+def _can_take(kind, user):
+	return kind in routes.OWNERS and (user in everyone() or user in candidates(kind))
+
+
+def _reroute(issue, step, keys):
+	"""The route after `step` is filed with the answers now on the Issue."""
+	keys = list(keys)
+	if step == "inspection":
+		qi = frappe.db.get_value("Quality Inspection", issue.get("custom_quality_inspection"), ["docstatus", "status"])
+		if qi and qi[0] == 1 and qi[1] == "Accepted" and "ncr" in keys:
+			# the inspection passed: nothing is nonconforming, so nothing more to do
+			return ["log", "inspection", "closed"]
+	elif step == "ncr":
+		justified = issue.custom_justified if issue.custom_customer_complaint else "Yes"
+		if justified == "No":
+			keys = routes.drop_corrective(keys)
+		elif issue.get("custom_disposition") in ("Rework", "Repair"):
+			keys = routes.add_reinspect(keys)
+	elif step in ("fix", "resolve") and issue.custom_ca_needed == "Yes":
+		keys = routes.add_corrective(keys, step)
+	return keys
+
+
+def _next_step(issue, step):
+	"""The key of the step that follows once `step` is filed."""
+	steps = _steps(issue)
+	if step == "check" and issue.get("custom_effectiveness_verified") == "No":
+		return "rca"
+	done = {s["key"] for s in steps if s["status"] == "done"} | {step}
+	return next((k for k in _reroute(issue, step, [s["key"] for s in steps]) if k not in done), "closed")
+
+
+@frappe.whitelist()
+def handover(issue, step, check=1):
+	"""Who can be given the step that follows `step`. Asked once for each kind
+	of step on an Issue; after that the same person keeps that kind."""
+	doc = frappe.get_doc("Issue", issue)
+	require_turn(doc, step)
+	if step in ("fix", "resolve") and ca_forced(doc):
+		doc.custom_ca_needed, doc.custom_ca_reason = "Yes", ca_forced(doc)
+	if cint(check):  # the Email Customer popup asks before its message is written
+		_check_mandatory(routes.step_fields(step), doc)
+	key = _next_step(doc, step)
+	out = {"ask": False, "key": key}
+	kind = _owner_kind(doc, key) if key != "closed" else None
+	if kind in routes.OWNERS and kind not in _assigned(doc):
+		users = candidates(kind)
+		if users:
+			auto = _pick(doc, kind, _steps(doc))[0]
+			out.update(ask=True, step=routes.STEPS[key]["label"], kind=routes.OWNER_LABEL.get(kind, ""),
+			           options=_people(users), default=auto if auto in users else users[0],
+			           copied=step == "email")
+	return out
+
+
+def _assign_next(issue, step, user):
+	key = _next_step(issue, step)
+	kind = _owner_kind(issue, key) if key != "closed" else None
+	if not _can_take(kind, user):
+		frappe.throw(_("{0} cannot be given the next step.").format(frappe.utils.get_fullname(user)))
+	_assign(issue, kind, user)
+
+
+@frappe.whitelist()
+def reassign(issue, user):
+	"""The Issue Owner gives the current step to someone else who can do it.
+	Giving away a step of his own kind hands over the whole Issue."""
+	doc = frappe.get_doc("Issue", issue)
+	steps = _steps(doc)
+	current = _current(steps)
+	if not current:
+		frappe.throw(_("This Issue is closed."))
+	if not (_privileged() or frappe.session.user == doc.get("custom_issue_owner")):
+		frappe.throw(_("Only the Issue Owner can reassign a step."), frappe.PermissionError)
+	kind = _owner_kind(doc, current["key"])
+	if not _can_take(kind, user):
+		frappe.throw(_("{0} cannot be given this step.").format(frappe.utils.get_fullname(user)))
+	_assign(doc, kind, user)
+	if kind == owner_kind(doc):
+		doc.custom_issue_owner = user
+	current["owners"] = [user]
+	doc.custom_step_owner = user
+	doc.custom_steps = json.dumps(steps)
+	_save(doc)
+	return user
+
+
+@frappe.whitelist()
+def assign(issue, step, user):
+	"""The Issue Owner picks ahead who does a later step (from the Overview).
+	The choice holds for every step of that kind, so nobody is asked again when
+	the Issue gets there. The current step goes through reassign."""
+	doc = frappe.get_doc("Issue", issue)
+	steps = _steps(doc)
+	current = _current(steps)
+	if current and current["key"] == step:
+		return reassign(issue, user)
+	if not (_privileged() or frappe.session.user == doc.get("custom_issue_owner")):
+		frappe.throw(_("Only the Issue Owner can assign a step."), frappe.PermissionError)
+	row = next((s for s in steps if s["key"] == step), None)
+	if not row or row["status"] == "done":
+		frappe.throw(_("This step is already done."))
+	kind = _owner_kind(doc, step)
+	if not _can_take(kind, user):
+		frappe.throw(_("{0} cannot be given this step.").format(frappe.utils.get_fullname(user)))
+	_assign(doc, kind, user)
+	if kind == owner_kind(doc):
+		doc.custom_issue_owner = user
+	_save(doc)
+	return user
+
+
+def _docs(docs):
+	"""The reports ticked in the Email Customer popup, as keys; None if not said."""
+	if docs is None:
+		return None
+	keys = {k for k, _label, _about in routes.DOCUMENTS}
+	return [k for k in frappe.parse_json(docs) or [] if k in keys]
+
+
+@frappe.whitelist()
+def send_mail(issue, step, message, cc=None, docs=None, attachment=None):
+	"""Email the customer from the NCR or the RCA and CAPA tab, in the
+	complaint's own thread, with the reports ticked. Files nothing."""
+	doc = frappe.get_doc("Issue", issue)
+	if step not in routes.MAIL_STEPS or not doc.get("custom_customer_complaint"):
+		frappe.throw(_("No email on this step."))
+	require_turn(doc, step)
+	if _empty(message):
+		frappe.throw(_("Write the message to the customer first."))
+	sent = mail.send(doc, message, cc=cc, attachment=attachment, docs=_docs(docs) or [])
+	_save(doc)
+	return sent
 
 
 def require_turn(issue, key):
@@ -469,34 +660,32 @@ def ca_forced(issue):
 
 
 def _do_email(issue, steps):
-	sent = mail.send(issue, issue.custom_reply_message, to=issue.custom_reply_to, cc=issue.custom_reply_cc,
-	                 attachment=issue.custom_reply_attachment)
+	# whoever gets the next step (the NCR) is copied, so they are on the thread
+	nxt = _next_step(issue, "email")
+	people = _owners(issue, nxt, steps) if nxt != "closed" else []
+	copied = [frappe.db.get_value("User", u, "email") for u in people
+	          if u not in ("Administrator", frappe.session.user)]
+	cc = ", ".join(dict.fromkeys(e for e in [issue.custom_reply_cc, *copied] if e))
+	sent = mail.send(issue, issue.custom_reply_message, to=issue.custom_reply_to, cc=cc,
+	                 attachment=issue.custom_reply_attachment, docs=issue.flags.get("mail_docs") or [])
 	return steps, {"mail": sent}
 
 
 def _do_inspection(issue, steps):
-	qi = frappe.db.get_value("Quality Inspection", issue.custom_quality_inspection, ["docstatus", "status"], as_dict=1)
-	if not qi or qi.docstatus != 1:
+	if frappe.db.get_value("Quality Inspection", issue.custom_quality_inspection, "docstatus") != 1:
 		frappe.throw(_("Submit the Quality Inspection first."))
-	if qi.status == "Accepted" and "ncr" in [s["key"] for s in steps]:
-		# the inspection passed: nothing is nonconforming, so nothing more to do
-		steps = _set_keys(steps, ["log", "inspection", "closed"])
-	return steps, None
+	return _set_keys(steps, _reroute(issue, "inspection", [s["key"] for s in steps])), None
 
 
 def _do_ncr(issue, steps):
 	ncr = frappe.get_doc("Non Conformance", issue.custom_non_conformance)
-	keys = [s["key"] for s in steps]
-	justified = issue.custom_justified if issue.custom_customer_complaint else "Yes"
+	keys = _reroute(issue, "ncr", [s["key"] for s in steps])
 	if issue.custom_customer_complaint:
-		if justified == "No":
-			keys = routes.drop_corrective(keys)
+		if issue.custom_justified == "No":
 			issue.custom_ca_needed, issue.custom_ca_reason = "No", _("Complaint judged not justified.")
 		elif "rca" in keys:
 			issue.custom_ca_needed, issue.custom_ca_reason = "Yes", _("Justified customer complaint about the product.")
-	rework = justified == "Yes" and ncr.custom_disposition in ("Rework", "Repair")
-	if rework:
-		keys = routes.add_reinspect(keys)
+	rework = "reinspect" in keys
 	ncr.custom_reinspection = "Pending" if rework else "Not Required"
 	ncr.custom_approved_by = frappe.session.user
 	ncr.flags.ignore_permissions = True
@@ -564,12 +753,8 @@ def _do_check(issue, steps):
 
 
 def _do_outcome(issue, steps):
-	pdfs = []
-	if issue.get("custom_quality_action") and mail.status()["connected"]:
-		pdf = frappe.get_print("Quality Action", issue.custom_quality_action, as_pdf=True)
-		pdfs.append((_("RCA and CAPA {0}.pdf").format(issue.custom_quality_action), pdf))
 	sent = mail.send(issue, issue.custom_outcome_message, cc=issue.custom_outcome_cc,
-	                 attachment=issue.custom_outcome_attachment, pdfs=pdfs)
+	                 attachment=issue.custom_outcome_attachment, docs=issue.flags.get("mail_docs"))
 	issue.resolution_details = issue.custom_outcome_message
 	return steps, {"mail": sent}
 
@@ -587,7 +772,18 @@ def _close_ncr(issue):
 
 
 def _do_close(issue, steps):
+	"""Close is the last step of a complaint: it closes the NCR and the
+	corrective action with the Issue."""
+	if _open_actions(issue):
+		frappe.throw(_("Mark every action Completed before closing."))
 	_close_ncr(issue)
+	if issue.get("custom_quality_action"):
+		ca = frappe.get_doc("Quality Action", issue.custom_quality_action)
+		ca.status = "Completed"
+		ca.custom_completion_date = ca.custom_completion_date or nowdate()
+		# no effectiveness check on a complaint: that stays Pending, as the record says
+		ca.flags.ignore_permissions = True
+		ca.save()
 	return steps, None
 
 
@@ -661,12 +857,15 @@ def _do_risk_review(issue, steps):
 
 
 @frappe.whitelist()
-def complete_step(issue, step, values=None):
-	"""File the current step and hand the Issue to the next owner.
+def complete_step(issue, step, values=None, assignee=None, docs=None):
+	"""File the current step and hand the Issue to the next person.
 
 	The answers are the Issue's own fields, saved on the form before this is
-	called; `values` may carry them instead (scripts and tests)."""
+	called; `values` may carry them instead (scripts and tests). `assignee` is
+	the person picked for the next step (see handover); `docs` the reports to
+	attach when the step is an email (see mail.documents)."""
 	doc = frappe.get_doc("Issue", issue)
+	doc.flags.mail_docs = _docs(docs)
 	steps = _steps(doc)
 	require_turn(doc, step)
 	fields = routes.step_fields(step)
@@ -686,6 +885,8 @@ def complete_step(issue, step, values=None):
 		for row in doc.custom_actions:
 			if not (_plain(row.problem) and row.responsible and row.completion_by):
 				frappe.throw(_("Action {0}: fill Action, Responsible and Completion By.").format(row.idx))
+	if assignee:
+		_assign_next(doc, step, assignee)
 	_write(doc, step)
 
 	handler = globals().get(f"_do_{step}")
@@ -696,7 +897,9 @@ def complete_step(issue, step, values=None):
 		mine.update(status="done", by=frappe.session.user, on=str(now_datetime())[:19])
 	_start_next(doc, steps)
 	_save(doc)
-	return {"step": doc.custom_step, "owner": doc.custom_step_owner, "mail": info.get("mail")}
+	return {"step": doc.custom_step, "owner": doc.custom_step_owner,
+	        "owner_name": frappe.utils.get_fullname(doc.custom_step_owner) if doc.custom_step_owner else None,
+	        "mail": info.get("mail")}
 
 
 def _save(doc):
@@ -821,6 +1024,43 @@ def _todo_status(name, status):
 # ---------------------------------------------------------------- what the form draws
 
 
+STEP_ICONS = {"email": "mail", "outcome": "mail", "close": "lock", "check": "badge-check"}
+
+
+def timeline(doctype, docname):
+	"""Hook additional_timeline_content: every filed step as a card in the form's
+	own timeline, with what was answered, so the Issue's history reads in one
+	place next to its emails."""
+	doc = frappe.get_cached_doc(doctype, docname)
+	out = []
+	for s in _steps(doc):
+		if s["status"] != "done" or s["key"] in ("log", "closed") or not s.get("on"):
+			continue
+		spec = routes.STEPS[s["key"]]
+		rows = []
+		for f in routes.step_fields(s["key"]):
+			value = doc.get(f["fieldname"])
+			if f["fieldtype"] == "HTML" or s["key"] in ("email", "outcome") or _empty(value):
+				continue
+			if f["fieldtype"] == "Table":
+				value = "<br>".join("{0}. {1} ({2}, {3})".format(
+					r.idx, frappe.utils.escape_html(_plain(r.problem)), frappe.utils.get_fullname(r.responsible),
+					frappe.utils.formatdate(r.completion_by, "d MMM")) for r in value)
+			elif f["fieldtype"] == "Attach":
+				value = '<a href="{0}" target="_blank" rel="noopener">{1}</a>'.format(
+					frappe.utils.escape_html(value), frappe.utils.escape_html(value.split("/")[-1]))
+			elif f["fieldtype"] == "Date":
+				value = frappe.utils.formatdate(value, "d MMM yyyy")
+			elif f["fieldtype"] != "Text Editor":
+				value = frappe.utils.escape_html(str(value)).replace("\n", "<br>")
+			rows.append('<div class="mt-2"><div class="text-muted small">{0}</div><div>{1}</div></div>'.format(_(f["label"]), value))
+		head = _("{0} filed {1}").format(frappe.utils.get_fullname(s["by"]), "<b>{0}</b>".format(_(spec["label"])))
+		out.append({"icon": STEP_ICONS.get(s["key"], "check"), "is_card": 1, "creation": s["on"],
+		            "content": '<div class="timeline-message-box"><div>{0} <span class="text-muted small">· {1}</span></div>{2}</div>'.format(
+		                head, frappe.utils.formatdate(s["on"], "d MMM yyyy"), "".join(rows))})
+	return out
+
+
 @frappe.whitelist()
 def get_state(issue):
 	"""Steps, whose turn it is and what the current step still needs. The
@@ -833,15 +1073,25 @@ def get_state(issue):
 	current = _current(steps)
 	user = frappe.session.user
 	out_steps = []
+	planned = _assigned(doc)
+	may_assign = bool(current) and (_privileged() or user == doc.get("custom_issue_owner"))
+	people = {}
 	for i, s in enumerate(steps, 1):
 		spec = routes.STEPS[s["key"]]
 		kind = _owner_kind(doc, s["key"]) if spec["owner"] else None
 		real = s["key"] not in ("log", "closed")
+		plan = planned.get(kind) if s["status"] == "pending" else None
+		assignable = may_assign and real and s["status"] != "done" and kind in routes.OWNERS
+		if assignable and kind not in people:
+			people[kind] = _people(candidates(kind))
 		out_steps.append({
+			"kind": kind if assignable else None, "by_user": s.get("by"),
+			"plan_user": plan, "plan": frappe.utils.get_fullname(plan) if plan else None,
 			"key": s["key"], "idx": i, "label": spec["label"], "status": s["status"],
 			"tab": routes.tab_fieldname(s["key"]) if real else None,
 			"intro": routes.intro_fieldname(s["key"]) if real else None,
 			"owner_label": routes.OWNER_LABEL.get(kind, ""), "owners": s.get("owners") or [],
+			"owner_names": ", ".join(frappe.utils.get_fullname(u) for u in s.get("owners") or []),
 			"by": frappe.utils.get_fullname(s["by"]) if s.get("by") else None,
 			"on": s.get("on"), "due": s.get("due"),
 			"action": spec.get("action"), "help": spec.get("help"), "create": spec.get("create"),
@@ -857,7 +1107,17 @@ def get_state(issue):
 		"mail": mail.status(),
 		"links": [{"label": label, "doctype": dt, "name": doc.get(field)} for label, dt, field in LINKS if doc.get(field)],
 		"ca_forced": ca_forced(doc) if current and current["key"] in ("fix", "resolve") else None,
+		"owner": frappe.utils.get_fullname(doc.custom_issue_owner) if doc.get("custom_issue_owner") else None,
+		"mail_steps": routes.MAIL_STEPS, "report_format": routes.REPORT_FORMAT,
+		"documents": mail.documents(doc), "complaint": cint(doc.get("custom_customer_complaint")),
+		"reassign": None, "people": people,
 	}
+	if current and (_privileged() or user == doc.get("custom_issue_owner")):
+		kind = _owner_kind(doc, current["key"])
+		if kind in routes.OWNERS:
+			state["reassign"] = {"step": routes.STEPS[current["key"]]["label"], "kind": routes.OWNER_LABEL.get(kind, ""),
+			                     "options": _people(candidates(kind)),
+			                     "whole": kind == owner_kind(doc)}
 	if current:
 		spec = routes.STEPS[current["key"]]
 		due = getdate(current["due"]) if current.get("due") else None

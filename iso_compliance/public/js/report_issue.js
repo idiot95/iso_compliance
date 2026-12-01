@@ -153,9 +153,13 @@ frappe.provide("iso_compliance.report_issue");
 				field.df.description = text.description ? __(text.description) : "";
 				field.refresh();
 			});
-			d.get_field("next_note").$wrapper.html(
-				type ? `<p class="text-muted small" style="margin:0">${frappe.utils.escape_html(__(type.description))}</p>` : ""
-			);
+			const lines = [];
+			if (type) lines.push(__(type.description));
+			if (d.get_value("custom_area") === "Product Quality") {
+				lines.push(__("A failed incoming or final inspection is not reported here: use Raise NCR on the Quality Inspection."));
+			}
+			d.get_field("next_note").$wrapper.html(lines.map((t) =>
+				`<p class="text-muted small" style="margin:0">${frappe.utils.escape_html(t)}</p>`).join(""));
 		};
 		d.fields_dict.issue_type.df.onchange = on_type;
 		d.fields_dict.custom_area.df.onchange = () => {
@@ -165,6 +169,7 @@ frappe.provide("iso_compliance.report_issue");
 			field.df.description = area ? "" : __("Pick the Area first.");
 			if (!field.df.options.includes(d.get_value("issue_type"))) d.set_value("issue_type", "");
 			field.refresh();
+			on_type();
 		};
 		// one ticked item with a batch fills Batch / Lot
 		d.fields_dict.items.$wrapper.on("change", "input", () => {
@@ -181,6 +186,7 @@ frappe.provide("iso_compliance.report_issue");
 		}, 200);
 		d.$wrapper.on("change", "input, select, textarea", resections);
 		d.show();
+		on_type();
 		resections();
 	};
 })();

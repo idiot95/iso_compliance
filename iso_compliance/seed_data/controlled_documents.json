@@ -4657,7 +4657,7 @@
    "has_source_file": true,
    "mapped_doctype": "Issue",
    "mapped_filters": null,
-   "mapped_report": null,
+   "mapped_report": "Customer Complaint Register",
    "print_columns": [
     {
      "fieldname": "opening_date",
@@ -4720,7 +4720,7 @@
    "has_source_file": true,
    "mapped_doctype": "Non Conformance",
    "mapped_filters": null,
-   "mapped_report": null,
+   "mapped_report": "Nonconforming Product Register",
    "print_columns": [
     {
      "fieldname": "creation",
@@ -5317,7 +5317,7 @@
    "has_source_file": true,
    "mapped_doctype": "Quality Action",
    "mapped_filters": null,
-   "mapped_report": null,
+   "mapped_report": "Corrective Action Records",
    "print_columns": [
     {
      "fieldname": "date",

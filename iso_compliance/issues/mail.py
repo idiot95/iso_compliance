@@ -25,6 +25,8 @@ import frappe
 from frappe import _
 from frappe.utils import escape_html
 
+from iso_compliance.issues import routes
+
 
 def _dispatch():
 	try:
@@ -113,6 +115,7 @@ def choose_thread(issue, thread=None):
 		"custom_thread_message": t.id,
 		"custom_thread_subject": (t.subject or "")[:140] or None,
 		"custom_thread_people": ", ".join(t.participants or []) or None,
+		"custom_thread_user": frappe.session.user if t.conversation_id else None,
 	}
 	if t.get("from"):
 		values["custom_customer_email"] = t["from"]
@@ -120,19 +123,98 @@ def choose_thread(issue, thread=None):
 	return values
 
 
+@frappe.whitelist()
+def thread(issue):
+	"""The conversation so far, oldest first, for the head of the Email Customer
+	popup: the Outlook thread where it can be read, else the emails recorded on
+	the Issue."""
+	doc = frappe.get_doc("Issue", issue)
+	doc.check_permission("read")
+	rows = []
+	if doc.get("custom_thread_conversation") and status()["connected"]:
+		try:
+			d = _dispatch()
+			res = d._session().get(f"{d._base(doc.custom_thread_mailbox or 'me')}/messages", timeout=60, params={
+				"$filter": f"conversationId eq '{doc.custom_thread_conversation}'",
+				"$select": "from,receivedDateTime,bodyPreview,isDraft,hasAttachments", "$top": "50"})
+			for m in (res.json().get("value", []) if res.status_code < 400 else []):
+				if m.get("isDraft"):
+					continue
+				sender = (m.get("from") or {}).get("emailAddress") or {}
+				rows.append({"from": sender.get("name") or sender.get("address") or "", "on": (m.get("receivedDateTime") or "")[:10],
+				             "preview": (m.get("bodyPreview") or "")[:240], "files": bool(m.get("hasAttachments"))})
+			rows.sort(key=lambda r: r["on"])
+		except Exception:
+			rows = []
+		if rows:
+			return {"source": "outlook", "messages": rows}
+	for c in frappe.get_all("Communication", filters={"reference_doctype": "Issue", "reference_name": doc.name,
+	                                                  "communication_medium": "Email"},
+	                        fields=["sender", "sender_full_name", "creation", "content", "sent_or_received"], order_by="creation asc"):
+		body = (c.content or "").split("<hr>")[0]
+		rows.append({"from": c.sender_full_name or frappe.utils.get_fullname(c.sender) or c.sender or "",
+		             "on": str(c.creation)[:10], "preview": " ".join(frappe.utils.strip_html(body).split())[:240],
+		             "files": "<ul>" in (c.content or ""), "sent": c.sent_or_received == "Sent"})
+	return {"source": "issue", "messages": rows}
+
+
+@frappe.whitelist()
+def signature(html=None):
+	"""The user's own email signature: the User record's standard Email
+	Signature, which ERPNext's own New Email box uses too. Pass `html` to save it."""
+	user = frappe.session.user
+	if html is not None:
+		frappe.db.set_value("User", user, "email_signature", frappe.utils.sanitize_html(html))
+		frappe.clear_cache(user=user)
+	return frappe.db.get_value("User", user, "email_signature") or ""
+
+
 def _latest(d, session, base, doc):
 	"""The newest message of the Issue's conversation, so a later reply (the
-	outcome) answers the customer's last word, not the first email."""
+	NCR report, the outcome) answers the customer's last word, not the first
+	email. Someone other than the person who picked the thread finds it in
+	their own mailbox, where it is once they have been copied on it."""
+	rows = []
 	try:
 		res = session.get(f"{base}/messages", timeout=60, params={
 			"$filter": f"conversationId eq '{doc.custom_thread_conversation}'",
 			"$select": "id,receivedDateTime,isDraft", "$top": "50"})
 		rows = [m for m in res.json().get("value", []) if not m.get("isDraft")] if res.status_code < 400 else []
-		if rows:
-			return max(rows, key=lambda m: m["receivedDateTime"])["id"]
 	except Exception:
 		pass
+	if rows:
+		return max(rows, key=lambda m: m["receivedDateTime"])["id"]
+	picker = doc.get("custom_thread_user")
+	if (doc.custom_thread_mailbox or "me") == "me" and picker and picker != frappe.session.user:
+		frappe.throw(_("This email thread is not in your Outlook mailbox. Ask {0} to copy you on it, or to send this email.")
+		             .format(frappe.utils.get_fullname(picker)))
 	return doc.custom_thread_message
+
+
+def documents(doc):
+	"""What can be attached to an email to the customer, and whether each is
+	filled yet. The NCR, RCA and CAPA reports are one print format, a part each."""
+	ready = {
+		"ncr": bool(doc.get("custom_findings")),
+		"rca": bool(doc.get("custom_root_cause_analysis") or doc.get("custom_fix_cause")),
+		"capa": bool(doc.get("custom_actions")),
+	}
+	return [{"key": key, "label": _(label), "about": _(about), "available": ready[key],
+	         "file": f"{doc.name} {label}.pdf"} for key, label, about in routes.DOCUMENTS]
+
+
+def chosen(doc, docs):
+	"""`docs` (keys, or None for every one that is filled) as the rows to attach."""
+	rows = [d for d in documents(doc) if d["available"]]
+	return rows if docs is None else [d for d in rows if d["key"] in docs]
+
+
+def document_pdf(doc, key):
+	doc.report_parts = key
+	try:
+		return frappe.get_print("Issue", doc.name, print_format=routes.REPORT_FORMAT, doc=doc, as_pdf=True)
+	finally:
+		doc.report_parts = None
 
 
 def _file(url):
@@ -145,13 +227,17 @@ def _file(url):
 	return file.file_name, file.get_content()
 
 
-def send(doc, body, to=None, cc=None, attachment=None, pdfs=None, subject=None):
-	"""Send `body` on the Issue's thread. Returns {"via", "sent", "subject"}."""
+def send(doc, body, to=None, cc=None, attachment=None, docs=(), subject=None):
+	"""Send `body` on the Issue's thread. `docs` names the reports to attach as
+	PDFs (see documents; None for every one that is filled).
+	Returns {"via", "sent", "subject", "attached"}."""
 	body = body or ""
-	files = [f for f in [_file(attachment)] if f] + list(pdfs or [])
 	state = status()
+	reports = chosen(doc, docs)
 	if not state["connected"]:
-		return _fallback(doc, body, to, cc, attachment, subject, state)
+		return _fallback(doc, body, to, cc, attachment, subject, state, reports)
+	files = [f for f in [_file(attachment)] if f]
+	files += [(d["file"], document_pdf(doc, d["key"])) for d in reports]
 
 	d = _dispatch()
 	session = d._session()
@@ -185,25 +271,32 @@ def send(doc, body, to=None, cc=None, attachment=None, pdfs=None, subject=None):
 		doc.custom_thread_mailbox = mailbox
 		doc.custom_thread_subject = (view.get("subject") or "")[:140]
 		doc.custom_thread_people = addr(view.get("toRecipients"))
+		doc.custom_thread_user = frappe.session.user
 	_remember(doc, addr(view.get("toRecipients")))
-	return {"via": "outlook", "sent": True, "subject": view.get("subject")}
+	return {"via": "outlook", "sent": True, "subject": view.get("subject"), "attached": [n for n, _b in files]}
 
 
-def _fallback(doc, body, to, cc, attachment, subject, state):
+def _fallback(doc, body, to, cc, attachment, subject, state, reports=()):
 	to = to or (customer_emails(doc) or [None])[0]
 	if not to:
 		frappe.throw(_("Enter To: the customer's email address."))
 	subject = subject or _("Re: {0} ({1})").format(doc.custom_thread_subject or doc.subject, doc.name)
+	own = _file(attachment)
+	names = ([own[0]] if own else []) + [d["file"] for d in reports]
 	if state["outgoing"]:
 		from frappe.core.doctype.communication.email import make
 
 		file = frappe.db.get_value("File", {"file_url": attachment}, "name") if attachment else None
+		attachments = [file] if file else []
+		attachments += [{"fname": d["file"], "fcontent": document_pdf(doc, d["key"])} for d in reports]
 		make(doctype="Issue", name=doc.name, content=body, subject=subject, recipients=to, cc=cc,
-		     send_email=True, attachments=[file] if file else None)
+		     send_email=True, attachments=attachments or None)
 	else:
-		_log(doc, subject, body, frappe.db.get_value("User", frappe.session.user, "email"), to, cc, [], _("Recorded only: this site cannot send email"), "")
+		_log(doc, subject, body, frappe.db.get_value("User", frappe.session.user, "email"), to, cc,
+		     names, _("Recorded only: this site cannot send email"), "")
 	_remember(doc, to)
-	return {"via": "frappe" if state["outgoing"] else "record", "sent": bool(state["outgoing"]), "subject": subject}
+	return {"via": "frappe" if state["outgoing"] else "record", "sent": bool(state["outgoing"]), "subject": subject,
+	        "attached": names}
 
 
 def _remember(doc, recipients):

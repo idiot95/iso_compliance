@@ -1,0 +1,120 @@
+{#- The NCR, RCA and CAPA report of an Issue (print format "Issue Report"), on
+    the shared report kit: header and footer on every page, a details block,
+    ruled tables, signature lines. `r` is iso_compliance.issues.report.issue_report.
+    Every report ends with the record trail: who did each step and when, the
+    linked records and what was emailed to the customer. -#}
+{%- import "iso_compliance/templates/includes/report.html" as rp -%}
+
+{%- macro text(value) -%}<div class="ir-text">{{ value or "" }}</div>{%- endmacro -%}
+
+{%- macro report(doc, r) -%}
+{{ rp.styles() }}
+<style>
+	.ir-text { font-size: 10pt; white-space: pre-wrap; }
+	.ir-html { font-size: 10pt; }
+	.ir-html p { margin: 0 0 4pt; }
+	.rp-h span { font-weight: normal; font-size: 9pt; color: #555; }
+</style>
+{%- set lh = letterhead(r.company) -%}
+{%- set n = namespace(i=0) -%}
+{%- macro h(title, by=none) -%}{%- set n.i = n.i + 1 -%}
+<div class="rp-h">{{ n.i }}. {{ title }}{% if by and by[0] %} <span>&nbsp;·&nbsp; {{ by[0] }}, {{ by[1] }}</span>{% endif %}</div>
+{%- endmacro -%}
+<div class="rp">
+{%- call rp.page(lh, r.title, "No. " ~ doc.name ~ " · " ~ r.date, r.form_no ~ " " ~ r.revision ~ " · " ~ lh.address, doc.name) %}
+
+{{ rp.details([
+	(_("Customer") if doc.customer else _("Area"), (doc.customer_name or doc.customer) if doc.customer else doc.custom_area, none, true),
+	(_("Reference"), doc.custom_reported_name, _(doc.custom_reported_doctype) if doc.custom_reported_doctype else none, false),
+	(_("Issue type"), doc.issue_type, none, false),
+	(_("Severity"), doc.custom_severity, none, true),
+	(_("Item"), doc.custom_item, doc.custom_item_group, false),
+	(_("Batch / lot"), doc.custom_batch, none, false),
+	(_("Quantity affected"), ("%g" | format(doc.custom_qty_affected)) if doc.custom_qty_affected else "", none, false),
+	(_("NCR / CA No."), [doc.custom_non_conformance, doc.custom_quality_action] | select | join(" · "), none, false),
+	(_("Reported by"), r.reported_by, r.date, false),
+	(_("Issue owner"), r.owner, none, false),
+	(_("Status"), doc.custom_step or doc.status, none, false),
+	(_("Customer confirmed"), frappe.utils.formatdate(doc.custom_customer_confirmed_on, "d MMM yyyy") if doc.custom_customer_confirmed_on else "", none, false),
+]) }}
+
+{{ h(_("What was reported"), (r.reported_by, r.date)) }}
+<div class="ir-html">{{ doc.description or "" }}</div>
+{%- if doc.custom_items_affected %}<div class="rp-note">{{ _("Items affected") }}:</div>{{ text(doc.custom_items_affected) }}{% endif %}
+
+{%- if "ncr" in r.parts and doc.custom_findings %}
+{{ h(_("Verification and findings"), r.ncr_by) }}
+{%- if doc.custom_customer_complaint %}
+<div class="rp-note">{{ _("How checked") }}: <b>{{ doc.custom_how_checked or "-" }}</b> &nbsp;·&nbsp; {{ _("Complaint justified") }}: <b>{{ doc.custom_justified or "-" }}</b>
+	{%- if doc.custom_evidence %} &nbsp;·&nbsp; {{ _("Evidence on file") }}{% endif %}</div>
+{%- endif %}
+{{ text(doc.custom_findings) }}
+{%- if doc.custom_containment %}{{ h(_("Containment")) }}{{ text(doc.custom_containment) }}{% endif %}
+{%- if doc.custom_probable_cause and not (doc.custom_root_cause_analysis and "rca" in r.parts) %}
+{{ h(_("Probable cause")) }}{{ text(doc.custom_probable_cause) }}
+{%- endif %}
+{%- if doc.custom_disposition %}
+{{ h(_("Disposition of the affected material")) }}
+<table class="rp-t"><thead><tr><th style="width:30%">{{ _("Disposition") }}</th><th>{{ _("Replacement") }}</th><th style="width:26%">{{ _("Concession approval") }}</th></tr></thead>
+	<tbody><tr><td>{{ doc.custom_disposition }}</td><td>{{ doc.custom_replacement or "-" }}</td>
+		<td>{{ _("On file") if doc.custom_concession_approval else "-" }}</td></tr></tbody></table>
+{%- endif %}
+{%- endif %}
+
+{%- if "rca" in r.parts and doc.custom_root_cause_analysis %}
+{{ h(_("Root cause"), r.rca_by) }}
+<div class="rp-note">{{ _("Method") }}: <b>{{ doc.custom_rca_method or "-" }}</b>
+	{%- if doc.custom_target_date %} &nbsp;·&nbsp; {{ _("Target date for the actions") }}: <b>{{ frappe.utils.formatdate(doc.custom_target_date, "d MMM yyyy") }}</b>{% endif %}</div>
+<div class="ir-html">{{ doc.custom_root_cause_analysis }}</div>
+{%- elif "rca" in r.parts and doc.custom_fix_cause %}
+{{ h(_("Cause and correction"), r.rca_by) }}
+{{ text(doc.custom_fix_cause) }}
+{%- if doc.custom_correction %}<div class="rp-note"><b>{{ _("Correction") }}</b></div>{{ text(doc.custom_correction) }}{% endif %}
+{%- endif %}
+
+{%- if "capa" in r.parts and doc.custom_actions %}
+{{ h(_("Corrective and preventive actions"), r.rca_by) }}
+<table class="rp-t">
+	<thead><tr><th class="c" style="width:5%">{{ _("No.") }}</th><th>{{ _("Action") }}</th><th style="width:20%">{{ _("Responsible") }}</th>
+		<th style="width:14%">{{ _("Complete by") }}</th><th style="width:12%">{{ _("Status") }}</th></tr></thead>
+	<tbody>
+	{%- for a in doc.custom_actions %}
+	<tr><td class="c">{{ a.idx }}</td><td>{{ a.problem or "" }}</td><td>{{ frappe.get_fullname(a.responsible) if a.responsible else "" }}</td>
+		<td>{{ frappe.utils.formatdate(a.completion_by, "d MMM yyyy") if a.completion_by else "" }}</td><td>{{ a.status or _("Open") }}</td></tr>
+	{%- endfor %}
+	</tbody>
+</table>
+{%- if r.complete_by[0] %}<div class="rp-note">{{ _("All actions confirmed complete by {0} on {1}.").format(r.complete_by[0], r.complete_by[1]) }}</div>{% endif %}
+{%- if doc.custom_effectiveness_verified in ("Yes", "No") %}
+{{ h(_("Effectiveness check"), r.check_by) }}
+<div class="rp-note">{{ _("Actions effective") }}: <b>{{ doc.custom_effectiveness_verified }}</b></div>
+{{ text(doc.custom_effectiveness_evidence) }}
+{%- endif %}
+{%- endif %}
+
+{{ h(_("Record trail")) }}
+<table class="rp-t">
+	<thead><tr><th>{{ _("Step") }}</th><th style="width:28%">{{ _("By") }}</th><th style="width:15%">{{ _("Date") }}</th>
+		<th style="width:15%">{{ _("Due") }}</th><th style="width:14%">{{ _("Status") }}</th></tr></thead>
+	<tbody>{%- for t in r.trail %}<tr><td>{{ t.step }}</td><td>{{ t.by }}</td><td>{{ t.on }}</td><td>{{ t.due }}</td><td>{{ t.status }}</td></tr>{% endfor %}</tbody>
+</table>
+<table class="rp-t">
+	<thead><tr><th style="width:30%">{{ _("Record") }}</th><th style="width:30%">{{ _("No.") }}</th><th>{{ _("Status") }}</th></tr></thead>
+	<tbody>{%- for kind, name, state in r.records %}<tr><td>{{ kind }}</td><td>{{ name }}</td><td>{{ state }}</td></tr>{% endfor %}</tbody>
+</table>
+{%- if r.emails %}
+<table class="rp-t">
+	<thead><tr><th style="width:15%">{{ _("Emailed") }}</th><th style="width:22%">{{ _("By") }}</th><th>{{ _("To the customer") }}</th><th style="width:30%">{{ _("Attached") }}</th></tr></thead>
+	<tbody>{%- for e in r.emails %}<tr><td>{{ e.on }}</td><td>{{ e.by }}</td><td>{{ e.to }}</td><td>{{ e.files or "-" }}</td></tr>{% endfor %}</tbody>
+</table>
+{%- endif %}
+
+{{ rp.signatures([
+	(_("Prepared by") ~ ": " ~ ((r.rca_by[0] if r.one in ("rca", "capa") else r.ncr_by[0]) or r.owner or r.reported_by)),
+	(_("Approved by (Quality)") ~ ":"),
+]) }}
+<div class="rp-note">{{ _("Printed from the ERP record {0} on {1} by {2}.").format(doc.name, r.printed, r.printed_by) }}</div>
+
+{%- endcall %}
+</div>
+{%- endmacro -%}
