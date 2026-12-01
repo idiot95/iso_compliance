@@ -208,12 +208,12 @@ def run():
 		results.append(_expect("Email recorded on the Issue with no address asked up front",
 			frappe.db.count("Communication", {"reference_doctype": "Issue", "reference_name": n}), 1))
 
-		# 10. one owner; whoever files a step picks who gets the next kind of step
+		# 10. the reporter owns it; whoever files a step picks who gets the next kind of step
 		o = _report("Delivery Note", dn, "Product / Material NC", custom_item=item)
 		doc = frappe.get_doc("Issue", o)
-		results.append(_expect("Product NC is always a complaint, and has an owner",
-			(doc.custom_customer_complaint, doc.custom_issue_owner, doc.custom_step_owner),
-			(1, doc.custom_step_owner, doc.custom_issue_owner)))
+		results.append(_expect("Product NC is always a complaint, owned by whoever reported it",
+			(doc.custom_customer_complaint, doc.custom_issue_owner, bool(doc.custom_step_owner)),
+			(1, frappe.session.user, True)))
 		frappe.db.set_value("Issue", o, ANSWERS["email"])
 		h = engine.handover(o, "email")
 		results.append(_expect("Handover from Email Reply asks who does the NCR", (h["ask"], h["key"]), (True, "ncr")))

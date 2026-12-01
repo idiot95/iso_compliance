@@ -215,12 +215,12 @@ STEPS = {
 			F("custom_justified", "Justified", "Select", YES_NO, depends_on=COMPLAINT, mandatory_depends_on=COMPLAINT,
 			  description="No skips RCA and CAPA and Check. The NCR is still kept."),
 			F("custom_evidence", "Evidence", "Attach", on="ncr", description="Test sheet or photos."),
-			F("custom_findings", "Findings", "Small Text", reqd=1, on="ncr"),
+			F("custom_findings", "Findings", "Text Editor", reqd=1, on="ncr"),
 			S("2 · Contain"),
-			F("custom_containment", "Containment", "Small Text", on="ncr", mandatory_depends_on=JUSTIFIED,
+			F("custom_containment", "Containment", "Text Editor", on="ncr", mandatory_depends_on=JUSTIFIED,
 			  description="What has been held or quarantined."),
 			S("3 · Probable cause"),
-			F("custom_probable_cause", "Probable Cause", "Small Text", on="ncr",
+			F("custom_probable_cause", "Probable Cause", "Text Editor", on="ncr",
 			  description="A first view. The full root cause comes with the corrective action."),
 			S("4 · Disposition: what happens to the affected material"),
 			F("custom_disposition_help", "Disposition Guide", "HTML", options=DISPOSITION_HELP, depends_on=MATERIAL),
@@ -247,12 +247,12 @@ STEPS = {
 		"label": "Fix It", "owner": "fix", "due": (1, 3, 5), "action": "Save Fix", "tab": "resolve",
 		"fields": [
 			S("What happened and what was done"),
-			F("custom_fix_cause", "Cause", "Small Text", depends_on=IS_FIX, mandatory_depends_on=IS_FIX),
-			F("custom_correction", "Correction", "Small Text", depends_on=IS_FIX, mandatory_depends_on=IS_FIX,
+			F("custom_fix_cause", "Cause", "Text Editor", depends_on=IS_FIX, mandatory_depends_on=IS_FIX),
+			F("custom_correction", "Correction", "Text Editor", depends_on=IS_FIX, mandatory_depends_on=IS_FIX,
 			  description="What was done to put it right."),
 			S("Decision"),
 			F("custom_ca_needed", "Corrective Action Needed", "Select", YES_NO, reqd=1),
-			F("custom_ca_reason", "Reason", "Small Text", reqd=1),
+			F("custom_ca_reason", "Reason", "Text Editor", reqd=1),
 		],
 	},
 	"resolve": {"label": "Resolve", "owner": "quality", "due": (2, 5, 7), "action": "Resolve", "tab": "resolve",
@@ -266,7 +266,7 @@ STEPS = {
 		"label": "Re-check Results", "owner": "action_owner", "due": (2, 5, 7), "action": "Save Re-check",
 		"fields": [
 			F("custom_past_results_rechecked", "Past Results Re-checked", "Select", YES_NO, reqd=1),
-			F("custom_recheck_findings", "What Was Found", "Small Text", reqd=1),
+			F("custom_recheck_findings", "What Was Found", "Text Editor", reqd=1),
 		],
 	},
 	"rca": {
@@ -276,7 +276,7 @@ STEPS = {
 			F("custom_rca_method", "RCA Method", "Select", "\n5 Why\nFishbone\nProcess Review\nData Analysis",
 			  reqd=1, on="ca"),
 			F("custom_target_date", "Target Date", "Date", reqd=1, on="ca"),
-			F("custom_root_cause_analysis", "Root Cause", "Text Editor", reqd=1, on="ca", to="custom_root_cause", plain=1),
+			F("custom_root_cause_analysis", "Root Cause", "Text Editor", reqd=1, on="ca", to="custom_root_cause"),
 			S("Corrective actions"),
 			F("custom_actions", "Actions", "Table", "Quality Action Resolution", reqd=1, on="ca", to="resolutions",
 			  description="One row per action. Each Responsible person gets a task."),
@@ -322,7 +322,7 @@ STEPS = {
 			F("custom_check_actions_html", "Actions", "HTML"),
 			S("Did it work"),
 			F("custom_effectiveness_verified", "Effectiveness Verified", "Select", YES_NO, reqd=1, on="ca"),
-			F("custom_effectiveness_evidence", "Evidence", "Small Text", reqd=1, on="ca",
+			F("custom_effectiveness_evidence", "Evidence", "Text Editor", reqd=1, on="ca",
 			  description="What shows it worked."),
 		],
 	},
@@ -372,7 +372,7 @@ STEPS = {
 			  "\nManagement\nQuality\nProduction\nSales & Marketing\nPurchase\nAccounts"),
 			F("custom_risk_severity", "Risk Severity", "Select", "\n1\n2\n3\n4\n5", reqd=1),
 			F("custom_risk_probability", "Probability", "Select", "\n1\n2\n3\n4\n5", reqd=1),
-			F("custom_risk_controls", "Existing Controls", "Small Text"),
+			F("custom_risk_controls", "Existing Controls", "Text Editor"),
 		],
 	},
 	"risk_plan": {
@@ -511,16 +511,16 @@ STATE_FIELDS = [
 NCR_CUSTOM_FIELDS = [
 	F("custom_issue", "Issue", "Link", "Issue", read_only=1),
 	F("custom_how_checked", "How Checked", "Select", HOW_CHECKED),
-	F("custom_findings", "Findings", "Small Text"),
+	F("custom_findings", "Findings", "Text Editor"),
 	F("custom_evidence", "Evidence", "Attach"),
-	F("custom_containment", "Containment", "Small Text"),
+	F("custom_containment", "Containment", "Text Editor"),
 	F("custom_concession_approval", "Concession Approval", "Attach"),
-	F("custom_probable_cause", "Probable Cause", "Small Text"),
+	F("custom_probable_cause", "Probable Cause", "Text Editor"),
 	F("custom_replacement", "Replacement", "Data"),
 ]
 CA_CUSTOM_FIELDS = [
 	F("custom_issue", "Issue", "Link", "Issue", read_only=1),
-	F("custom_effectiveness_evidence", "Effectiveness Evidence", "Small Text"),
+	F("custom_effectiveness_evidence", "Effectiveness Evidence", "Text Editor"),
 ]
 
 

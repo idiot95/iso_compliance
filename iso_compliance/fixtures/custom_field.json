@@ -457,7 +457,7 @@
   "name": "Quality Action-custom_root_cause",
   "dt": "Quality Action",
   "fieldname": "custom_root_cause",
-  "fieldtype": "Small Text",
+  "fieldtype": "Text Editor",
   "label": "Root Cause",
   "insert_after": "custom_rca_method",
   "module": "ISO Compliance"

@@ -172,10 +172,9 @@ def report_issue(doctype, name, values):
 	steps = [{"key": k, "status": "pending"} for k in keys]
 	steps[0].update(status="done", by=frappe.session.user, on=str(now_datetime())[:19])
 	issue.custom_steps = json.dumps(steps)
-	# one person owns the Issue from start to end: sales for a complaint, quality otherwise
-	kind = owner_kind(issue)
-	issue.custom_issue_owner = _pick(issue, kind, [])[0]
-	issue.custom_assignees = json.dumps({kind: issue.custom_issue_owner})
+	# whoever reports the Issue owns it from start to end (Abdeali, 01-12-2026); each
+	# step is still given to someone who does that kind of step
+	issue.custom_issue_owner = frappe.session.user
 	_start_next(issue, steps)
 	issue.flags.ignore_permissions = True
 	issue.insert()
@@ -447,7 +446,7 @@ def _assign_next(issue, step, user):
 @frappe.whitelist()
 def reassign(issue, user):
 	"""The Issue Owner gives the current step to someone else who can do it.
-	Giving away a step of his own kind hands over the whole Issue."""
+	The Issue stays with its owner."""
 	doc = frappe.get_doc("Issue", issue)
 	steps = _steps(doc)
 	current = _current(steps)
@@ -459,8 +458,6 @@ def reassign(issue, user):
 	if not _can_take(kind, user):
 		frappe.throw(_("{0} cannot be given this step.").format(frappe.utils.get_fullname(user)))
 	_assign(doc, kind, user)
-	if kind == owner_kind(doc):
-		doc.custom_issue_owner = user
 	current["owners"] = [user]
 	doc.custom_step_owner = user
 	doc.custom_steps = json.dumps(steps)
@@ -487,8 +484,6 @@ def assign(issue, step, user):
 	if not _can_take(kind, user):
 		frappe.throw(_("{0} cannot be given this step.").format(frappe.utils.get_fullname(user)))
 	_assign(doc, kind, user)
-	if kind == owner_kind(doc):
-		doc.custom_issue_owner = user
 	_save(doc)
 	return user
 
@@ -711,7 +706,7 @@ def _do_resolve(issue, steps):
 
 
 def _do_fix(issue, steps):
-	issue.custom_root_cause = issue.custom_fix_cause
+	issue.custom_root_cause = _plain(issue.custom_fix_cause)  # a plain field; Cause is rich text
 	return _apply_ca_needed(issue, steps, "fix"), None
 
 
@@ -824,7 +819,7 @@ def _do_risk(issue, steps):
 		"title": issue.subject, "entry_type": "Risk", "description": _plain(issue.description)[:1000],
 		"source": _("Issue {0}").format(issue.name), "status": "Open",
 		"department": issue.custom_risk_department, "severity": issue.custom_risk_severity,
-		"probability": issue.custom_risk_probability, "existing_controls": issue.custom_risk_controls,
+		"probability": issue.custom_risk_probability, "existing_controls": _plain(issue.custom_risk_controls),
 	})
 	_save_sub(issue, "risk", risk)
 	return steps, None
@@ -1106,7 +1101,7 @@ def get_state(issue):
 		if kind in routes.OWNERS:
 			state["reassign"] = {"step": routes.STEPS[current["key"]]["label"], "kind": routes.OWNER_LABEL.get(kind, ""),
 			                     "options": _people(candidates(kind)),
-			                     "whole": kind == owner_kind(doc)}
+			                     "whole": False}  # the Issue stays with whoever reported it
 	if current:
 		spec = routes.STEPS[current["key"]]
 		due = getdate(current["due"]) if current.get("due") else None

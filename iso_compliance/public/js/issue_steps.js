@@ -216,7 +216,6 @@ frappe.provide("iso_compliance.issue_steps");
 		const value = now ? (s.owners || [])[0] : s.plan_user;
 		const note = [__("Usually {0}. Type a name, designation or department.", [__(s.owner_label)]),
 			now ? __("They get the step now.") : __("They get it when the Issue reaches it, and keep this kind of step on this Issue.")];
-		if (state.reassign && state.reassign.whole && now) note.push(__("This is the Issue Owner's own step: whoever takes it becomes the Issue Owner."));
 		const user = await st.pick(__("Assign {0}", [__(s.label)]), state.people[s.kind] || [], value, __("Assign"), note.join(" "));
 		if (!user || user === value) return;
 		if (frm.is_dirty()) await frm.save();
@@ -412,7 +411,7 @@ frappe.provide("iso_compliance.issue_steps");
 	st.reassign = async function (frm, info, cur) {
 		const now = cur && cur.owners && cur.owners[0];
 		const user = await st.pick(__("Reassign {0}", [__(info.step)]), info.options, now, __("Reassign"),
-			__("Usually {0}.", [__(info.kind)]) + (info.whole ? " " + __("This is the Issue Owner's own step: whoever takes it becomes the Issue Owner.") : ""));
+			__("Usually {0}.", [__(info.kind)]));
 		if (!user || user === now) return;
 		if (frm.is_dirty()) await frm.save();
 		await frappe.xcall(ENGINE + "reassign", { issue: frm.doc.name, user }, "POST", { freeze: true });

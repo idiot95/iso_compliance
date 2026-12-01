@@ -5,7 +5,8 @@
     linked records and what was emailed to the customer. -#}
 {%- import "iso_compliance/templates/includes/report.html" as rp -%}
 
-{%- macro text(value) -%}<div class="ir-text">{{ value or "" }}</div>{%- endmacro -%}
+{#- rich text (the step boxes are editors) as it is; older plain text keeps its line breaks -#}
+{%- macro text(value) -%}<div class="{{ 'ir-html' if value and '<' in value else 'ir-text' }}">{{ value or "" }}</div>{%- endmacro -%}
 
 {%- macro report(doc, r) -%}
 {{ rp.styles() }}
