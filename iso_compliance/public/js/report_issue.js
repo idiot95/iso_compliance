@@ -19,18 +19,18 @@ frappe.provide("iso_compliance.report_issue");
 		return true;
 	};
 
-	// A hexagon with "!" in the line style of Frappe's own icons (its set has a
-	// plain hexagon, no alert one), on Frappe's red button, so the button reads
-	// as "something is wrong" on every record.
-	ri.ICON = `<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25"
-		stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:4px;vertical-align:-2px">
-		<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
-		<path d="M12 8v4"/><path d="M12 16h.01"/></svg>`;
+	// A red hexagon with a white "!" on Frappe's normal grey button, so the
+	// button reads as "something is wrong" on every record. Frappe's icon set
+	// has a plain hexagon but no alert one, so it is drawn here in its shape.
+	ri.ICON = `<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true" style="margin-right:6px;vertical-align:-3px">
+		<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"
+			style="fill:var(--red-500);stroke:var(--red-500);stroke-width:1.5;stroke-linejoin:round"/>
+		<path d="M12 7.5v5" style="fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round"/>
+		<circle cx="12" cy="16.25" r="1.4" style="fill:#fff;stroke:none"/></svg>`;
 
 	$(document).on("form-refresh", (e, frm) => {
 		if (!ri.applies(frm)) return;
-		frm.add_custom_button(__("Report Issue"), () => ri.open(frm.doctype, frm.docname))
-			.removeClass("btn-default").addClass("btn-danger").prepend(ri.ICON);
+		frm.add_custom_button(__("Report Issue"), () => ri.open(frm.doctype, frm.docname)).prepend(ri.ICON);
 	});
 
 	ri.open = function (doctype, name) {

@@ -74,7 +74,7 @@ add_to_apps_screen = [
 # app_include_js = "/assets/iso_compliance/js/iso_compliance.js"
 # Report Issue: the button on every saved record (EXTERNAL_CHANGES 2026-11-28).
 # The ?v= is bumped with every change to the file so browsers drop their cached copy.
-app_include_js = ["/assets/iso_compliance/js/report_issue.js?v=2026120101"]
+app_include_js = ["/assets/iso_compliance/js/report_issue.js?v=2026120102"]
 
 # include js, css files in header of web template
 # web_include_css = "/assets/iso_compliance/css/iso_compliance.css"
