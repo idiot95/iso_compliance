@@ -601,3 +601,53 @@ def purge_seed_ui(batch: str = SEED_BATCH):
 		indicator="orange",
 	)
 	return result
+
+
+# ----------------------------------------------------------------------------
+# Reseed the SOP text
+# ----------------------------------------------------------------------------
+
+
+def reseed_sop_text(names: list[str] | None = None, note: str | None = None, commit: bool = True) -> list[str]:
+	"""Write the seed's SOP text over the SOPs a site already has: purpose,
+	scope, workflow, who does what, procedure, records, references,
+	definitions and the revision. import_seed only creates missing documents,
+	so a rewritten SOP reaches an existing site only through this. Each SOP
+	gets a revision row saying so. The QMS is still in draft, so no change
+	request is raised (user, 1 Dec 2026)."""
+	documents = load_seed()
+	resolve = {d["legacy_document_number"]: d["name"] for d in documents}
+	_ensure_designations(documents)
+	done = []
+	frappe.flags.in_import = True
+	try:
+		for entry in documents:
+			sop = entry.get("sop")
+			if not sop or (names and entry["name"] not in names) or not frappe.db.exists("Controlled Document", entry["name"]):
+				continue
+			doc = frappe.get_doc("Controlled Document", entry["name"])
+			doc.purpose = sop.get("purpose")
+			doc.scope = sop.get("scope")
+			doc.workflow = sop.get("workflow")
+			doc.revision_number = entry.get("revision_number") or doc.revision_number
+			doc.revision_date = entry.get("revision_date") or doc.revision_date
+			doc.set("definitions", [{"term": d["term"], "definition": d["definition"]} for d in sop.get("definitions", [])])
+			doc.set("responsibilities", [_responsibility_row(r) for r in sop.get("responsibilities", [])])
+			doc.set("procedure_steps", sop.get("procedure_steps", []))
+			doc.set("records_generated", _link_rows(sop.get("records_generated", []), resolve))
+			doc.set("references", _reference_rows(entry, sop))
+			doc.append("revisions", {
+				"issue_number": doc.issue_number, "issue_date": doc.issue_date,
+				"revision_number": doc.revision_number, "revision_date": doc.revision_date,
+				"clause_section_affected": _("All"),
+				"description_of_change": note or _("Rewritten: simpler and shorter, in line with ERPNext."),
+			})
+			doc.flags.ignore_permissions = True
+			doc.save()
+			done.append(entry["name"])
+		_resolve_cross_references(documents, resolve)
+	finally:
+		frappe.flags.in_import = False
+	if commit:
+		frappe.db.commit()
+	return done

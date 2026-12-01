@@ -772,18 +772,7 @@ def _close_ncr(issue):
 
 
 def _do_close(issue, steps):
-	"""Close is the last step of a complaint: it closes the NCR and the
-	corrective action with the Issue."""
-	if _open_actions(issue):
-		frappe.throw(_("Mark every action Completed before closing."))
 	_close_ncr(issue)
-	if issue.get("custom_quality_action"):
-		ca = frappe.get_doc("Quality Action", issue.custom_quality_action)
-		ca.status = "Completed"
-		ca.custom_completion_date = ca.custom_completion_date or nowdate()
-		# no effectiveness check on a complaint: that stays Pending, as the record says
-		ca.flags.ignore_permissions = True
-		ca.save()
 	return steps, None
 
 

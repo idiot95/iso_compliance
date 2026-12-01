@@ -311,7 +311,7 @@ STEPS = {
 	},
 	"close": {
 		"label": "Close", "owner": "sales", "due": (3, 5, 7), "action": "Close Complaint",
-		"help": "Closing closes the Issue, the NCR and the corrective action. Every action must be Completed first.",
+		"help": "Closing closes the complaint with the customer and closes the NCR. The corrective action is checked for effectiveness after.",
 		"fields": [F("custom_customer_confirmed_on", "Customer Confirmed On", "Date", reqd=1)],
 	},
 	"check": {
@@ -573,7 +573,7 @@ def build_route(issue_type, complaint=0, has_asset=False, production_affected=Fa
 	if issue_type == "Product / Material NC":
 		# always a complaint: a failed incoming or final inspection is not reported
 		# here, its NCR is raised on the Quality Inspection
-		steps = ["email", "ncr", "rca", "outcome", "close"]
+		steps = ["email", "ncr", "rca", "outcome", "close", "check"]
 	elif issue_type in FIX_OWNER:
 		steps = ["email", "fix", "outcome", "close"] if complaint else ["ncr", "resolve"]
 	elif issue_type == "Design or Drawing Error":
@@ -596,19 +596,19 @@ def build_route(issue_type, complaint=0, has_asset=False, production_affected=Fa
 		steps = list(corrective)
 	if complaint and "email" not in steps:
 		# a customer raised something we normally handle on our own
-		# a complaint ends at Close, which closes everything: no separate Check
-		steps = ["email", *[k for k in steps if k != "check"], "outcome", "close"]
+		steps = ["email", *steps]
+		at = steps.index("check") if "check" in steps else len(steps)
+		steps[at:at] = ["outcome", "close"]
 	return ["log", *steps, "closed"]
 
 
 def add_corrective(steps, after):
 	"""Corrective Action Needed = Yes on a route that had none: RCA and CAPA
-	right after `after`, and Check as the last working step unless the route
-	ends at Close (a complaint), which closes the corrective action itself."""
+	right after `after`, Check as the last working step."""
 	steps = list(steps)
 	if "rca" not in steps:
 		steps.insert(steps.index(after) + 1, "rca")
-	if "check" not in steps and "close" not in steps:
+	if "check" not in steps:
 		steps.insert(steps.index("closed"), "check")
 	return steps
 

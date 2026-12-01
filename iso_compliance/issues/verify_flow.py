@@ -53,7 +53,7 @@ def _walk(name, overrides=None, stop_at=None):
 			break
 		key = current["key"]
 		values = dict(ANSWERS.get(key, {}), **(overrides or {}).get(key, {}))
-		if key in ("actions", "check", "close") and values.get("custom_effectiveness_verified") != "No":
+		if key in ("actions", "check") and values.get("custom_effectiveness_verified") != "No":
 			_actions_done(name)
 		engine.complete_step(name, key, json.dumps(values, default=str))
 		seen.append(key)
@@ -92,18 +92,13 @@ def run():
 			doc.custom_step_owner))
 		seen = _walk(a)
 		doc.reload()
-		results.append(_expect("A: walked, Close is the last step", seen, ["email", "ncr", "rca", "outcome", "close"]))
-		doc = frappe.get_doc("Issue", a)
-		results.append(_expect("Close closes the Issue, the NCR and the corrective action",
-			(doc.status, frappe.db.get_value("Non Conformance", doc.custom_non_conformance, "status"),
-			 frappe.db.get_value("Quality Action", doc.custom_quality_action, "status")), ("Closed", "Resolved", "Completed")))
+		results.append(_expect("A: walked, Check after Close", seen, ["email", "ncr", "rca", "outcome", "close", "check"]))
 		results.append(_expect("A: closed", (doc.status, doc.custom_step), ("Closed", "Closed")))
 		results.append(_expect("A: NCR resolved, linked back", frappe.db.get_value(
 			"Non Conformance", doc.custom_non_conformance, ["status", "custom_issue", "custom_source"]),
 			("Resolved", a, "Customer Complaint")))
-		results.append(_expect("A: corrective action closed, effectiveness not claimed", frappe.db.get_value(
-			"Quality Action", doc.custom_quality_action, ["status", "custom_effectiveness_verified", "custom_issue"]),
-			("Completed", "Pending", a)))
+		results.append(_expect("A: corrective action verified", frappe.db.get_value(
+			"Quality Action", doc.custom_quality_action, ["custom_effectiveness_verified", "custom_issue"]), ("Yes", a)))
 		results.append(_expect("A: two emails on the Issue", frappe.db.count(
 			"Communication", {"reference_doctype": "Issue", "reference_name": a, "sent_or_received": "Sent"}), 2))
 		results.append(_expect("A: no open assignment once closed",
@@ -127,8 +122,13 @@ def run():
 
 		# 3. rework adds a re-inspection
 		c = _report("Delivery Note", dn, "Product / Material NC", custom_customer_complaint=1, custom_item=item)
-		seen = _walk(c, {"ncr": {"custom_disposition": "Rework"}})
+		seen = _walk(c, {"ncr": {"custom_disposition": "Rework"}}, stop_at="check")
 		results.append(_expect("Rework: re-inspect added", seen, ["email", "ncr", "reinspect", "rca", "outcome", "close"]))
+		engine.complete_step(c, "check", json.dumps({"custom_effectiveness_verified": "No",
+			"custom_effectiveness_evidence": "Repeat complaint"}))
+		doc = frappe.get_doc("Issue", c)
+		results.append(_expect("Check = No: back at RCA, complaint stays closed with the customer",
+			(doc.custom_step, doc.status), ("RCA and CAPA", "Resolved")))
 		# Check = No still sends an internal corrective action back to RCA
 		q = _report("Work Order", wo, "Process Nonconformance")
 		_walk(q, stop_at="check")
@@ -149,7 +149,7 @@ def run():
 		f = _report("Delivery Note", dn, "Quantity or Item Discrepancy", custom_customer_complaint=1, custom_qty_received=90)
 		results.append(_expect("Department fix: 6 steps", _walk(f), ["email", "fix", "outcome", "close"]))
 		g = _report("Delivery Note", dn, "Service Complaint", custom_severity="Critical")
-		results.append(_expect("Critical forces corrective action", _walk(g), ["email", "fix", "rca", "outcome", "close"]))
+		results.append(_expect("Critical forces corrective action", _walk(g), ["email", "fix", "rca", "outcome", "close", "check"]))
 		results.append(_expect("Service Complaint is always a complaint",
 			frappe.db.get_value("Issue", g, "custom_customer_complaint"), 1))
 
