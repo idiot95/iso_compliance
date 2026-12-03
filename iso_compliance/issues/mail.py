@@ -212,7 +212,9 @@ def chosen(doc, docs):
 def document_pdf(doc, key):
 	doc.report_parts = key
 	try:
-		return frappe.get_print("Issue", doc.name, print_format=routes.REPORT_FORMAT, doc=doc, as_pdf=True)
+		fmt = routes.report_format()
+		return frappe.get_print("Issue", doc.name, print_format=fmt, doc=doc, as_pdf=True,
+		                        pdf_generator=frappe.db.get_value("Print Format", fmt, "pdf_generator") or None)
 	finally:
 		doc.report_parts = None
 

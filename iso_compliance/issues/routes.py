@@ -164,6 +164,17 @@ MATERIAL_MUST = MATERIAL + " && (doc.custom_justified=='Yes' || !doc.custom_cust
 #: steps whose tab has an Email Customer button (the email is optional there)
 MAIL_STEPS = ("ncr", "rca")
 REPORT_FORMAT = "Issue Report"
+#: the customer-facing version in the HCC design (hcc_erp_edits), used when installed
+CUSTOMER_REPORT_FORMAT = "HCC Customer Complaint Report"
+
+
+def report_format():
+	"""The print format attached to customer emails: the HCC customer version when the
+	site has it, else the Issue Report. Both read the same parts (ncr, rca, capa)."""
+	import frappe
+	if frappe.db.exists("Print Format", {"name": CUSTOMER_REPORT_FORMAT, "disabled": 0}):
+		return CUSTOMER_REPORT_FORMAT
+	return REPORT_FORMAT
 #: what can be attached to an email to the customer: each is the Issue Report
 #: print format showing its own part. (key, label, what it holds)
 DOCUMENTS = (
