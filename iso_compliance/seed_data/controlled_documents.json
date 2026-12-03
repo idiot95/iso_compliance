@@ -928,21 +928,21 @@
       "step_no": "1",
       "step_title": "Plan",
       "responsible": "Production Lead",
-      "step_content": "<p>Plan from confirmed Sales Orders: delivery dates, material, machines and people.</p>",
-      "erp_record": "Production Plan (to confirm)"
+      "step_content": "<p>Plan each confirmed Sales Order: in a Production Plan, Get Sales Orders, check material and the delivery date, then make the Work Orders and material requests from it.</p>",
+      "erp_record": "Production Plan"
      },
      {
       "step_no": "2",
       "step_title": "Release",
       "responsible": "Production Lead",
-      "step_content": "<p>Make the Work Order with its BOM and planned dates.</p>",
-      "erp_record": "Work Order (FRM-042); REG-016"
+      "step_content": "<p>Submit the Work Order with its BOM and planned dates. Print it on the Work Order form (FRM-042) and send it with the job; the form number and revision print on it.</p>",
+      "erp_record": "Work Order; Work Order form (FRM-042)"
      },
      {
       "step_no": "3",
       "step_title": "Track",
       "responsible": "Production Lead",
-      "step_content": "<p>Follow progress against the plan. Replan late orders and tell Sales.</p>",
+      "step_content": "<p>Follow progress in the Production Register: planned against actual dates, quantities, final inspection, and on-time delivery against the promised date. Replan late orders and tell Sales.</p>",
       "erp_record": "Production Register (REG-016)"
      },
      {
@@ -956,14 +956,14 @@
     "records_generated": [
      {
       "number": "FRM042",
-      "title": "FRM042"
+      "title": "Work Order"
      },
      {
       "number": "REG016",
       "title": "Production Register"
      }
     ],
-    "workflow": "Sales Order → Plan → Work Order → Track progress → Changes agreed"
+    "workflow": "Sales Order → Production Plan → Work Order (FRM-042) → Track in REG-016 → Changes agreed"
    },
    "revision_date": "2026-12-03"
   },
@@ -3794,6 +3794,24 @@
    "print_columns": null
   },
   {
+   "name": "HCCPL/QMS/FRM-042",
+   "legacy_document_number": "FRM042",
+   "title": "Work Order",
+   "document_type": "FRM",
+   "clause_reference": "8.5.1",
+   "department_label": "Production",
+   "approval_authority": "Director",
+   "issue_number": "01",
+   "issue_date": "2026-11-17",
+   "revision_number": "00",
+   "body_mode": "Mapped Data",
+   "has_source_file": false,
+   "mapped_doctype": "Work Order",
+   "mapped_filters": null,
+   "mapped_report": null,
+   "print_columns": null
+  },
+  {
    "name": "HCCPL/QMS/REG-001",
    "legacy_document_number": "REG001",
    "title": "Master Document Register",
@@ -4794,56 +4812,86 @@
    "has_source_file": true,
    "mapped_doctype": "Work Order",
    "mapped_filters": null,
-   "mapped_report": null,
+   "mapped_report": "Production Register",
    "print_columns": [
     {
-     "fieldname": "bom_no",
-     "label": "BOM No.",
+     "fieldname": "name",
+     "label": "Work Order",
+     "width": "8%"
+    },
+    {
+     "fieldname": "sales_order",
+     "label": "Sales Order",
+     "width": "9%"
+    },
+    {
+     "fieldname": "customer_name",
+     "label": "Customer",
      "width": "10%"
     },
     {
      "fieldname": "item_name",
-     "label": "Material Description"
+     "label": "Item"
     },
     {
-     "fieldname": "production_item",
-     "label": "HCC Part No.",
-     "width": "9%"
-    },
-    {
-     "fieldname": null,
-     "label": "Priority",
-     "width": "5%"
-    },
-    {
-     "fieldname": "qty",
-     "label": "Quantity Planned",
-     "width": "6%"
-    },
-    {
-     "fieldname": "produced_qty",
-     "label": "Quantity Produced",
-     "width": "6%"
-    },
-    {
-     "fieldname": null,
-     "label": "Quantity Accepted",
-     "width": "6%"
-    },
-    {
-     "fieldname": null,
-     "label": "Quantity Rejected",
-     "width": "6%"
-    },
-    {
-     "fieldname": "status",
-     "label": "Production Status",
+     "fieldname": "drawing",
+     "label": "Drawing / Rev.",
      "width": "8%"
     },
     {
-     "fieldname": null,
-     "label": "Remarks",
+     "fieldname": "batch",
+     "label": "Batch",
      "width": "7%"
+    },
+    {
+     "fieldname": "qty",
+     "label": "Planned",
+     "width": "5%"
+    },
+    {
+     "fieldname": "produced_qty",
+     "label": "Produced",
+     "width": "5%"
+    },
+    {
+     "fieldname": "accepted_qty",
+     "label": "Accepted",
+     "width": "5%"
+    },
+    {
+     "fieldname": "rejected_qty",
+     "label": "Rejected",
+     "width": "5%"
+    },
+    {
+     "fieldname": "actual_start",
+     "label": "Started",
+     "width": "6%"
+    },
+    {
+     "fieldname": "actual_end",
+     "label": "Finished",
+     "width": "6%"
+    },
+    {
+     "fieldname": "final_inspection",
+     "label": "Final Insp.",
+     "width": "8%"
+    },
+    {
+     "fieldname": "promised",
+     "label": "Promised",
+     "width": "6%"
+    },
+    {
+     "fieldname": "delivered_on",
+     "label": "Delivered",
+     "width": "6%"
+    },
+    {
+     "fieldname": "on_time",
+     "label": "On Time",
+     "width": "5%"
     }
    ]
   },
