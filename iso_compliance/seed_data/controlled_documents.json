@@ -892,7 +892,7 @@
    "approval_authority": "Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "01",
+   "revision_number": "02",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -915,12 +915,8 @@
     "definitions": [],
     "responsibilities": [
      {
-      "role": "Production Manager",
-      "responsibility": "Plans and schedules; allocates people and machines."
-     },
-     {
       "role": "Production Lead",
-      "responsibility": "Runs the Work Orders (SOP-008)."
+      "responsibility": "Plans and schedules; allocates people and machines; runs the Work Orders (SOP-008)."
      },
      {
       "role": "Storekeeper",
@@ -931,35 +927,28 @@
      {
       "step_no": "1",
       "step_title": "Plan",
-      "responsible": "Production Manager",
+      "responsible": "Production Lead",
       "step_content": "<p>Plan from confirmed Sales Orders: delivery dates, material, machines and people.</p>",
       "erp_record": "Production Plan (to confirm)"
      },
      {
       "step_no": "2",
       "step_title": "Release",
-      "responsible": "Production Manager",
+      "responsible": "Production Lead",
       "step_content": "<p>Make the Work Order with its BOM and planned dates.</p>",
       "erp_record": "Work Order (FRM-042); REG-016"
      },
      {
       "step_no": "3",
-      "step_title": "Check readiness",
-      "responsible": "Production Lead",
-      "step_content": "<p>Start only when material, drawing, work instruction, machine and instruments are ready.</p>",
-      "erp_record": "Work Order"
-     },
-     {
-      "step_no": "4",
       "step_title": "Track",
-      "responsible": "Production Manager",
+      "responsible": "Production Lead",
       "step_content": "<p>Follow progress against the plan. Replan late orders and tell Sales.</p>",
       "erp_record": "Production Register (REG-016)"
      },
      {
-      "step_no": "5",
+      "step_no": "4",
       "step_title": "Change",
-      "responsible": "Production Manager",
+      "responsible": "Production Lead",
       "step_content": "<p>Agree any change to process, material or specification with Quality and Sales before it is made.</p>",
       "erp_record": "Not yet in ERPNext"
      }
@@ -974,9 +963,9 @@
       "title": "Production Register"
      }
     ],
-    "workflow": "Sales Order → Plan → Work Order → Readiness check → Track progress → Changes agreed"
+    "workflow": "Sales Order → Plan → Work Order → Track progress → Changes agreed"
    },
-   "revision_date": "2026-12-01"
+   "revision_date": "2026-12-03"
   },
   {
    "name": "HCCPL/QMS/SOP-008",
