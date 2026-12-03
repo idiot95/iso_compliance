@@ -20,3 +20,4 @@ iso_compliance.patches.issue_complaint_check_back
 iso_compliance.patches.issue_registers_reports
 iso_compliance.patches.sop_redraft_2026_12_01
 iso_compliance.patches.issue_rich_text
+iso_compliance.patches.retire_design_development

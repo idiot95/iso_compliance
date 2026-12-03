@@ -16,7 +16,9 @@
    "mapped_doctype": null,
    "mapped_filters": null,
    "mapped_report": null,
-   "print_columns": null
+   "print_columns": null,
+   "body_content": "<h3>Scope of the quality management system</h3><p>Manufacture and supply of carbon brushes, brush holders, springs, copper shunts and related electrical parts, made to customer drawings and specifications, at Hatim Carbon Co. Pvt. Ltd., Kolkata.</p><h3>Clause 8.3 Design and development: not applicable</h3><p>We make products to drawings and specifications that the customer owns and approves. We do not design products and we do not decide product function or performance.</p><p>When a customer sends a sample or an old part instead of a drawing, Engineering draws it, and the customer approves the drawing in writing before production (SOP-004). The customer, not HCCPL, is responsible for the design.</p><p>Leaving out clause 8.3 does not affect our ability to supply conforming product. Customer drawings are controlled as external documents (SOP-001, REG-026), reviewed at order (SOP-004) and turned into inspection plans (SOP-012).</p><p>If we ever take responsibility for a product design, this exclusion is withdrawn and a design and development procedure is written first.</p><h3>Still to write</h3><p>[to write] Context, policy, roles, process map and the rest of the manual.</p>",
+   "revision_date": "2026-12-03"
   },
   {
    "name": "HCCPL/QMS/POL-001",
@@ -80,7 +82,7 @@
    "approval_authority": "Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "02",
+   "revision_number": "03",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -167,9 +169,9 @@
      },
      {
       "step_no": "6",
-      "step_title": "Control drawings",
+      "step_title": "Control customer drawings",
       "responsible": "Engineer",
-      "step_content": "<p>Keep each customer drawing on the item's inspection plan with its revision. A new drawing revision gets a new plan revision.</p>",
+      "step_content": "<p>Keep each customer drawing and specification on the item's inspection plan with its revision, and list it in REG-026. Use only the customer-approved revision. A new revision gets a new plan revision; the old plan is locked and marked superseded so nobody inspects to it.</p>",
       "erp_record": "Inspection plan; REG-026"
      },
      {
@@ -206,7 +208,7 @@
      }
     ]
    },
-   "revision_date": "2026-12-01"
+   "revision_date": "2026-12-03"
   },
   {
    "name": "HCCPL/QMS/SOP-002",
@@ -443,7 +445,7 @@
    "approval_authority": "Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "01",
+   "revision_number": "02",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -513,34 +515,41 @@
      },
      {
       "step_no": "3",
+      "step_title": "Get the drawing approved",
+      "responsible": "Sales Executive; Engineer",
+      "step_content": "<p>We make to the customer's drawing. If the customer sends only a sample or an old part, the Engineer draws it and the customer approves the drawing in writing before we quote a firm delivery. Attach the approved drawing to the Quotation.</p>",
+      "erp_record": "Quotation (attachment); REG-026"
+     },
+     {
+      "step_no": "4",
       "step_title": "Decide",
       "responsible": "Sales Executive",
       "step_content": "<p>Record the decision: Accept, Accept with Conditions, Clarification Required or Reject.</p>",
       "erp_record": "FRM-036"
      },
      {
-      "step_no": "4",
+      "step_no": "5",
       "step_title": "Quote",
       "responsible": "Sales Executive",
       "step_content": "<p>Send the quotation: specification, price, delivery, validity and terms.</p>",
       "erp_record": "Quotation"
      },
      {
-      "step_no": "5",
+      "step_no": "6",
       "step_title": "Accept the order",
       "responsible": "Sales Executive",
       "step_content": "<p>Check the customer's PO against the quotation, settle any difference, and submit the Sales Order. The order uses the quotation's review.</p>",
       "erp_record": "Sales Order; Order Acknowledgement (FRM-044)"
      },
      {
-      "step_no": "6",
+      "step_no": "7",
       "step_title": "Handle changes",
       "responsible": "Sales Executive",
       "step_content": "<p>Check the effect on cost, delivery and production, then amend the order.</p>",
       "erp_record": "Sales Order (amended); REG-022"
      },
      {
-      "step_no": "7",
+      "step_no": "8",
       "step_title": "Complaints",
       "responsible": "Sales Executive",
       "step_content": "<p>Use Report Issue on the Sales Order, Delivery Note or Invoice. Reply to the customer in their own email thread, give the NCR and the root cause to Engineering or Quality, send the outcome with the reports, and close it when the customer confirms (SOP-013, SOP-014).</p>",
@@ -582,10 +591,14 @@
      {
       "number": "REG025",
       "title": "Customer Feedback Register"
+     },
+     {
+      "number": "REG026",
+      "title": "Customer Drawing Register"
      }
     ]
    },
-   "revision_date": "2026-12-01"
+   "revision_date": "2026-12-03"
   },
   {
    "name": "HCCPL/QMS/SOP-005",
@@ -1095,151 +1108,6 @@
     ],
     "workflow": "Work Order → Issue by batch → Job Card → First Check → Random / Last Check → Finish → Final inspection (SOP-012)"
    },
-   "revision_date": "2026-12-01"
-  },
-  {
-   "name": "HCCPL/QMS/SOP-009",
-   "legacy_document_number": "SOP009",
-   "title": "Design & Development",
-   "document_type": "SOP",
-   "clause_reference": "8. 3",
-   "department_label": "Design / Engineering",
-   "approval_authority": "Director",
-   "issue_number": "01",
-   "issue_date": "2026-04-01",
-   "revision_number": "01",
-   "body_mode": "Structured SOP",
-   "has_source_file": true,
-   "mapped_doctype": null,
-   "mapped_filters": null,
-   "mapped_report": null,
-   "print_columns": null,
-   "sop": {
-    "declared_number": "SOP009",
-    "declared_title": "Design & Development Procedure",
-    "purpose": "<p>Design new or changed products so they meet the customer's and legal requirements.</p>",
-    "scope": "<p>New products, customer modifications, reverse engineering, tooling and engineering changes.</p>",
-    "references": [
-     {
-      "reference": "ISO 9001:2015 Clause 8.3"
-     },
-     {
-      "reference": "SOP001 – Control of Documented Information"
-     },
-     {
-      "reference": "SOP004 – Customer Communication, Sales & Contract Review"
-     },
-     {
-      "reference": "SOP012 – Monitoring, Measurement, Inspection & Testing"
-     }
-    ],
-    "definitions": [
-     {
-      "term": "Verification",
-      "definition": "The design matches its inputs."
-     },
-     {
-      "term": "Validation",
-      "definition": "The product works in use."
-     }
-    ],
-    "responsibilities": [
-     {
-      "role": "Managing Director",
-      "responsibility": "Approves major projects and design changes."
-     },
-     {
-      "role": "Design Engineer",
-      "responsibility": "Makes drawings, BOMs and calculations."
-     },
-     {
-      "role": "Quality Manager",
-      "responsibility": "Reviews designs against requirements."
-     },
-     {
-      "role": "Production Head",
-      "responsibility": "Checks the design can be made."
-     },
-     {
-      "role": "Sales Executive",
-      "responsibility": "Brings customer requirements and approvals."
-     }
-    ],
-    "procedure_steps": [
-     {
-      "step_no": "1",
-      "step_title": "Request",
-      "responsible": "Sales / Design Engineer",
-      "step_content": "<p>Record the design request and the customer's requirements.</p>",
-      "erp_record": "FRM-011: Not yet in ERPNext"
-     },
-     {
-      "step_no": "2",
-      "step_title": "Inputs",
-      "responsible": "Design Engineer",
-      "step_content": "<p>List the inputs (drawings, specifications, samples, standards) and check they are complete.</p>",
-      "erp_record": "FRM-012: Not yet in ERPNext"
-     },
-     {
-      "step_no": "3",
-      "step_title": "Design",
-      "responsible": "Design Engineer",
-      "step_content": "<p>Make the drawing, BOM and material specification.</p>",
-      "erp_record": "Item; BOM; drawing"
-     },
-     {
-      "step_no": "4",
-      "step_title": "Review",
-      "responsible": "Design Engineer; Quality Manager; Production Head",
-      "step_content": "<p>Review requirements, manufacturability, inspection and cost.</p>",
-      "erp_record": "FRM-013: Not yet in ERPNext"
-     },
-     {
-      "step_no": "5",
-      "step_title": "Verify",
-      "responsible": "Design Engineer",
-      "step_content": "<p>Check the outputs against the inputs: dimensions and calculations.</p>",
-      "erp_record": "FRM-014: Not yet in ERPNext"
-     },
-     {
-      "step_no": "6",
-      "step_title": "Validate",
-      "responsible": "Quality Manager; Sales",
-      "step_content": "<p>Test a prototype or sample. Get customer approval where needed.</p>",
-      "erp_record": "FRM-015: Not yet in ERPNext"
-     },
-     {
-      "step_no": "7",
-      "step_title": "Approve and release",
-      "responsible": "Managing Director",
-      "step_content": "<p>Approve, release the drawing and BOM, and build the inspection plan (SOP-012).</p>",
-      "erp_record": "FRM-017: Not yet in ERPNext; REG-017"
-     },
-     {
-      "step_no": "8",
-      "step_title": "Change",
-      "responsible": "Design Engineer",
-      "step_content": "<p>Review and approve any change before use. Issue a new drawing revision.</p>",
-      "erp_record": "FRM-016: Not yet in ERPNext"
-     }
-    ],
-    "records_generated": [
-     {
-      "number": "FRM011",
-      "title": "Design & Development Request"
-     },
-     {
-      "number": "FRM017",
-      "title": "Design Approval Record"
-     },
-     {
-      "number": "REG017",
-      "title": "Design & Development Register"
-     }
-    ],
-    "workflow": "Request → Inputs → Design → Review → Verify → Validate → Approve and release → Changes"
-   },
-   "workflow_state": "Draft",
    "revision_date": "2026-12-01"
   },
   {
@@ -3298,132 +3166,6 @@
    ]
   },
   {
-   "name": "HCCPL/QMS/FRM-011",
-   "legacy_document_number": "FRM011",
-   "title": "Design & Development Request",
-   "document_type": "FRM",
-   "clause_reference": "8.3",
-   "department_label": "Design / Engineering",
-   "approval_authority": "QA Manager",
-   "issue_number": "01",
-   "issue_date": "2026-04-01",
-   "revision_number": "00",
-   "body_mode": "Mapped Data",
-   "has_source_file": false,
-   "mapped_doctype": null,
-   "mapped_filters": null,
-   "mapped_report": null,
-   "print_columns": null
-  },
-  {
-   "name": "HCCPL/QMS/FRM-012",
-   "legacy_document_number": "FRM012",
-   "title": "Design Input Checklist",
-   "document_type": "FRM",
-   "clause_reference": "8.3",
-   "department_label": "Design / Engineering",
-   "approval_authority": "QA Manager",
-   "issue_number": "01",
-   "issue_date": "2026-04-01",
-   "revision_number": "00",
-   "body_mode": "Mapped Data",
-   "has_source_file": false,
-   "mapped_doctype": null,
-   "mapped_filters": null,
-   "mapped_report": null,
-   "print_columns": null
-  },
-  {
-   "name": "HCCPL/QMS/FRM-013",
-   "legacy_document_number": "FRM013",
-   "title": "Design Review Record",
-   "document_type": "FRM",
-   "clause_reference": "8.3",
-   "department_label": "Design / Engineering",
-   "approval_authority": "QA Manager",
-   "issue_number": "01",
-   "issue_date": "2026-04-01",
-   "revision_number": "00",
-   "body_mode": "Mapped Data",
-   "has_source_file": false,
-   "mapped_doctype": null,
-   "mapped_filters": null,
-   "mapped_report": null,
-   "print_columns": null
-  },
-  {
-   "name": "HCCPL/QMS/FRM-014",
-   "legacy_document_number": "FRM014",
-   "title": "Design Verification Record",
-   "document_type": "FRM",
-   "clause_reference": "8.3",
-   "department_label": "Design / Engineering",
-   "approval_authority": "QA Manager",
-   "issue_number": "01",
-   "issue_date": "2026-04-01",
-   "revision_number": "00",
-   "body_mode": "Mapped Data",
-   "has_source_file": false,
-   "mapped_doctype": null,
-   "mapped_filters": null,
-   "mapped_report": null,
-   "print_columns": null
-  },
-  {
-   "name": "HCCPL/QMS/FRM-015",
-   "legacy_document_number": "FRM015",
-   "title": "Design Validation Record",
-   "document_type": "FRM",
-   "clause_reference": "8.3",
-   "department_label": "Design / Engineering",
-   "approval_authority": "QA Manager",
-   "issue_number": "01",
-   "issue_date": "2026-04-01",
-   "revision_number": "00",
-   "body_mode": "Mapped Data",
-   "has_source_file": false,
-   "mapped_doctype": null,
-   "mapped_filters": null,
-   "mapped_report": null,
-   "print_columns": null
-  },
-  {
-   "name": "HCCPL/QMS/FRM-016",
-   "legacy_document_number": "FRM016",
-   "title": "Design Change Request",
-   "document_type": "FRM",
-   "clause_reference": "8.3",
-   "department_label": "Design / Engineering",
-   "approval_authority": "QA Manager",
-   "issue_number": "01",
-   "issue_date": "2026-04-01",
-   "revision_number": "00",
-   "body_mode": "Mapped Data",
-   "has_source_file": false,
-   "mapped_doctype": null,
-   "mapped_filters": null,
-   "mapped_report": null,
-   "print_columns": null
-  },
-  {
-   "name": "HCCPL/QMS/FRM-017",
-   "legacy_document_number": "FRM017",
-   "title": "Design Approval Record",
-   "document_type": "FRM",
-   "clause_reference": "8.3",
-   "department_label": "Design / Engineering",
-   "approval_authority": "QA Manager",
-   "issue_number": "01",
-   "issue_date": "2026-04-01",
-   "revision_number": "00",
-   "body_mode": "Mapped Data",
-   "has_source_file": false,
-   "mapped_doctype": null,
-   "mapped_filters": null,
-   "mapped_report": null,
-   "print_columns": null
-  },
-  {
    "name": "HCCPL/QMS/FRM-018",
    "legacy_document_number": "FRM018",
    "title": "Packing Checklist",
@@ -5117,50 +4859,6 @@
    ]
   },
   {
-   "name": "HCCPL/QMS/REG-017",
-   "legacy_document_number": "REG017",
-   "title": "Design & Development Register",
-   "document_type": "REG",
-   "clause_reference": "8.3",
-   "department_label": "Design / Engineering",
-   "approval_authority": "Director",
-   "issue_number": "01",
-   "issue_date": "2026-04-01",
-   "revision_number": "00",
-   "body_mode": "Mapped Data",
-   "has_source_file": true,
-   "static_table": {
-    "columns": [
-     "Project No.",
-     "Product Name",
-     "Customer Name",
-     "Product Category",
-     "Project Start Date",
-     "Planned Completion Date",
-     "Actual Completion Date",
-     "Design Leader",
-     "Project Team",
-     "Revision No."
-    ],
-    "rows": [
-     [
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      ""
-     ]
-    ]
-   },
-   "print_layout": "Form",
-   "workflow_state": "Draft"
-  },
-  {
    "name": "HCCPL/QMS/REG-018",
    "legacy_document_number": "REG018",
    "title": "Corrective Action Records",
@@ -5633,10 +5331,10 @@
   {
    "name": "HCCPL/QMS/REG-026",
    "legacy_document_number": "REG026",
-   "title": "Drawing Revision Register",
+   "title": "Customer Drawing Register",
    "document_type": "REG",
-   "clause_reference": "8.3",
-   "department_label": "Design / Engineering",
+   "clause_reference": "7.5",
+   "department_label": "QA",
    "approval_authority": "Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
