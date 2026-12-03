@@ -11,6 +11,10 @@ import frappe
 
 
 def execute():
+	# A site that never had Report Issue has no steps field yet (iso_compliance's
+	# after_migrate creates it after the patches run), so there is nothing to fix.
+	if not frappe.db.has_column("Issue", "custom_steps"):
+		return
 	for name, raw in frappe.get_all("Issue", filters={"custom_steps": ["like", '%"close"%'], "status": ["!=", "Closed"]},
 	                                fields=["name", "custom_steps"], as_list=True):
 		steps = json.loads(raw)
