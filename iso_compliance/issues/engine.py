@@ -1092,7 +1092,7 @@ def get_state(issue):
 		"links": [{"label": label, "doctype": dt, "name": doc.get(field)} for label, dt, field in LINKS if doc.get(field)],
 		"ca_forced": ca_forced(doc) if current and current["key"] in ("fix", "resolve") else None,
 		"owner": frappe.utils.get_fullname(doc.custom_issue_owner) if doc.get("custom_issue_owner") else None,
-		"mail_steps": routes.MAIL_STEPS, "report_format": routes.REPORT_FORMAT,
+		"mail_steps": routes.MAIL_STEPS, "report_format": routes.report_format(),
 		"documents": mail.documents(doc), "complaint": cint(doc.get("custom_customer_complaint")),
 		"reassign": None, "people": people,
 	}
