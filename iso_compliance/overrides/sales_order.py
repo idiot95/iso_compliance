@@ -51,6 +51,57 @@ def enforce_techno_commercial_review(doc, method=None):
 	"""
 	quotations = sorted({row.prevdoc_docname for row in doc.get("items") or [] if row.get("prevdoc_docname")})
 	_gate(doc, _reviews(sales_orders=_with_predecessor(doc), quotations=quotations), _("order"))
+	_expired_quotation_check(doc)
+
+
+def expired_quotation_reviews(doc):
+	"""The quotations this order relies on for its review that had expired by the order's date:
+	[{quotation, valid_till, review}]. Empty when the order has an approved review of its own,
+	which is a fresh check (Abdeali, 05-12-2026)."""
+	quotations = sorted({row.prevdoc_docname for row in doc.get("items") or [] if row.get("prevdoc_docname")})
+	if not quotations:
+		return []
+	own = [r for r in _reviews(sales_orders=_with_predecessor(doc)) if r.docstatus == 1]
+	if own:
+		return []
+	approved = {r.quotation: r.name for r in _reviews(quotations=quotations) if r.docstatus == 1 and r.get("quotation")}
+	if not approved:
+		return []
+	on = frappe.utils.getdate(doc.transaction_date or frappe.utils.nowdate())
+	out = []
+	for q in frappe.get_all("Quotation", filters={"name": ["in", list(approved)]}, fields=["name", "valid_till"]):
+		if q.valid_till and frappe.utils.getdate(q.valid_till) < on:
+			out.append({"quotation": q.name, "valid_till": str(q.valid_till), "review": approved[q.name]})
+	return out
+
+
+@frappe.whitelist()
+def expired_quotation_reviews_for(sales_order: str):
+	"""For the Sales Order form, before it submits."""
+	doc = frappe.get_doc("Sales Order", sales_order)
+	doc.check_permission("read")
+	return expired_quotation_reviews(doc)
+
+
+def _expired_quotation_check(doc):
+	"""An order from an expired quotation is not blocked for re-review: the person submitting ticks
+	that the review (costing, terms) was checked again, or starts a new review on the order
+	(Abdeali, 05-12-2026). Without the tick it still goes through, and the order says so."""
+	expired = expired_quotation_reviews(doc)
+	if not expired:
+		return
+	what = ", ".join(_("{0} (expired {1}, review {2})").format(e["quotation"], frappe.utils.formatdate(e["valid_till"]), e["review"]) for e in expired)
+	if cint(doc.get("custom_tcr_rechecked")):
+		doc.custom_tcr_rechecked_by = frappe.session.user
+		doc.custom_tcr_rechecked_on = frappe.utils.now_datetime()
+		doc.add_comment("Info", _("Expired quotation {0}: Techno-Commercial Review re-checked by {1} before submitting.").format(
+			what, frappe.utils.get_fullname(frappe.session.user)))
+	else:
+		doc.add_comment("Info", _("Submitted from expired quotation {0} without ticking that its Techno-Commercial Review was re-checked.").format(what))
+		frappe.msgprint(
+			_("Quotation {0} had expired. Re-check its Techno-Commercial Review (costing, terms), or start a new review on this order.").format(what),
+			title=_("Expired Quotation"), indicator="orange",
+		)
 
 
 def enforce_quotation_review(doc, method=None):
@@ -76,7 +127,7 @@ def _reviews(sales_orders=None, quotations=None):
 		"Techno Commercial Review",
 		filters={"docstatus": ("<", 2)},
 		or_filters=or_filters,
-		fields=["name", "docstatus", "review_tier", "outcome"],
+		fields=["name", "docstatus", "review_tier", "outcome", "quotation", "sales_order"],
 		order_by="modified desc",
 	)
 
