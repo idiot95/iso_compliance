@@ -7,7 +7,7 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 from frappe.model.naming import make_autoname
-from frappe.utils import cint, cstr, now_datetime, nowdate
+from frappe.utils import cint, cstr, getdate, now_datetime, nowdate
 
 #: Fields of a Document Revision row that constitute the audit record. Once a row
 #: exists, none of these may change.
@@ -40,6 +40,54 @@ REVISION_EVIDENCE_FIELDS = (
 	"approved_by",
 	"approved_on",
 )
+
+
+# Registers that log events print the current financial year (Abdeali, 5 Dec 2026). A standing list
+# (documents, suppliers, employees, risks, equipment, assets) is not filtered by year.
+FY_DOCTYPES = {
+	"Issue", "Non Conformance", "Internal Audit", "Training Event", "Training Event Employee", "Quality Action",
+	"Quality Meeting", "Quality Feedback", "Sales Order", "Delivery Note", "Work Order", "Purchase Receipt",
+}
+FY_REPORTS = {
+	"Customer Complaint Register", "Nonconforming Product Register", "Corrective Action Records",
+	"Incoming Material Register", "Production Register", "Customer PO Amendment Register", "Training Attendance Register",
+}
+# The entry's own date, first one the doctype has; else when it was entered.
+DATE_FIELDS = ("posting_date", "transaction_date", "opening_date", "audit_date", "date", "start_time", "planned_start_date")
+
+
+def current_fy():
+	"""(start, end) of the financial year today falls in; 1 April to 31 March if none is set up."""
+	today = getdate(nowdate())
+	try:
+		from erpnext.accounts.utils import get_fiscal_year
+
+		company = frappe.defaults.get_user_default("Company") or frappe.db.get_single_value("Global Defaults", "default_company")
+		fy = get_fiscal_year(today, company=company, as_dict=True)
+		return getdate(fy.year_start_date), getdate(fy.year_end_date)
+	except Exception:
+		year = today.year if today.month >= 4 else today.year - 1
+		return getdate(f"{year}-04-01"), getdate(f"{year + 1}-03-31")
+
+
+def fy_label(start, end):
+	return f"FY {start.year}-{str(end.year)[-2:]}"
+
+
+def _period_for(doctype, meta, filters):
+	"""(field to order by, period label or None). Adds the current-FY filter to `filters` for an event register."""
+	date_field = next((f for f in DATE_FIELDS if meta.has_field(f)), "creation")
+	if doctype not in FY_DOCTYPES:
+		return date_field, None
+	start, end = current_fy()
+	timed = date_field == "creation" or (meta.get_field(date_field) and meta.get_field(date_field).fieldtype == "Datetime")
+	span = [f"{start} 00:00:00", f"{end} 23:59:59.999999"] if timed else [str(start), str(end)]
+	if isinstance(filters, list):  # mapped filters may be a list of [field, op, value]
+		if not any(f and f[0] == date_field for f in filters):
+			filters.append([date_field, "between", span])
+	elif date_field not in filters:
+		filters[date_field] = ["between", span]
+	return date_field, fy_label(start, end)
 
 
 class ControlledDocument(Document):
@@ -392,7 +440,7 @@ class ControlledDocument(Document):
 	# Live register content
 	# ------------------------------------------------------------------
 
-	def get_register_rows(self, limit: int = 200) -> dict:
+	def get_register_rows(self, limit: int | None = None) -> dict:
 		"""Return the live ERPNext rows this document is a controlled cover for.
 
 		A Form or Register declares the DocType it is filled in through, so the
@@ -404,6 +452,12 @@ class ControlledDocument(Document):
 		instead. That is what lets a register be derived from what the system already
 		recorded -- an amendment register is a comparison between two orders plus the
 		framework's own change log -- rather than re-entered into a second form.
+
+		A register that logs events (complaints, nonconformities, receipts, audits,
+		trainings...) prints the current financial year, latest first, in full. A
+		standing list (documents, suppliers, employees, risks, equipment) prints
+		every entry, latest first: filtering it by year would drop entries that are
+		still in force. `limit` is only for tests and previews.
 		"""
 		if self.static_table:
 			return self.get_static_rows()
@@ -441,15 +495,16 @@ class ControlledDocument(Document):
 		if meta.istable:
 			return self._child_table_rows(columns, filters, limit)
 
+		date_field, period = _period_for(self.mapped_doctype, meta, filters)
 		total = frappe.db.count(self.mapped_doctype, filters)
 		rows = frappe.get_all(
 			self.mapped_doctype,
 			filters=filters,
 			fields=[c["fieldname"] for c in columns if c["fieldname"]],
-			order_by="creation asc",
-			limit_page_length=limit,
+			order_by=f"`{date_field}` desc, creation desc",
+			limit_page_length=limit or 0,
 		)
-		return {"columns": columns, "rows": _shape(rows), "total": total, "shown": len(rows), "limit": limit}
+		return {"columns": columns, "rows": _shape(rows), "total": total, "shown": len(rows), "limit": limit, "period": period}
 
 	def get_form_layout(self) -> dict:
 		"""The mapped doctype's fields as a blank form template.
@@ -620,18 +675,19 @@ class ControlledDocument(Document):
 		if parent_dt:
 			filters["parenttype"] = parent_dt
 
+		date_field, period = _period_for(self.mapped_doctype, frappe.get_meta(self.mapped_doctype), filters)
 		total = frappe.db.count(self.mapped_doctype, filters)
 		rows = frappe.get_all(
 			self.mapped_doctype,
 			filters=filters,
 			fields=[c["fieldname"] for c in columns if c["fieldname"]],
-			order_by="creation asc",
-			limit_page_length=limit,
+			order_by=f"`{date_field}` desc, creation desc",
+			limit_page_length=limit or 0,
 			parent_doctype=parent_dt,
 		)
-		return {"columns": columns, "rows": _shape(rows), "total": total, "shown": len(rows), "limit": limit}
+		return {"columns": columns, "rows": _shape(rows), "total": total, "shown": len(rows), "limit": limit, "period": period}
 
-	def get_report_rows(self, limit: int = 200) -> dict:
+	def get_report_rows(self, limit: int | None = None) -> dict:
 		"""Run the declared report and shape it like register content."""
 		if not frappe.db.exists("Report", self.mapped_report):
 			return {"columns": [], "rows": [], "total": 0, "error": _("Mapped Report no longer exists.")}
@@ -647,9 +703,20 @@ class ControlledDocument(Document):
 			except ValueError:
 				return {"columns": [], "rows": [], "total": 0, "error": _("Mapped Filters is not valid JSON.")}
 
+		period = None
+		if self.mapped_report in FY_REPORTS:
+			start, end = current_fy()
+			filters.setdefault("from_date", str(start))
+			filters.setdefault("to_date", str(end))
+			period = fy_label(start, end)
 		result = report.execute_script_report(frappe._dict(filters))
 		columns = result[0] or []
 		rows = result[1] or []
+		# Latest first, by the report's first date column (the entry's own date).
+		date_col = next((c.get("fieldname") for c in columns
+			if isinstance(c, dict) and c.get("fieldtype") in ("Date", "Datetime") and c.get("fieldname")), None)
+		if date_col:
+			rows = sorted(rows, key=lambda r: str((r.get(date_col) if isinstance(r, dict) else None) or ""), reverse=True)
 
 		# Reports return column dicts; normalise to the same shape the DocType path
 		# produces so the print macro does not care which kind of register this is.
@@ -691,13 +758,15 @@ class ControlledDocument(Document):
 					# declaration cannot push the page past what it can print.
 					norm_columns = declared[:18]
 
+		shown = rows[:limit] if limit else rows
 		return {
 			"columns": norm_columns,
-			"rows": _shape(rows[:limit]),
+			"rows": _shape(shown),
 			"total": len(rows),
-			"shown": min(len(rows), limit),
+			"shown": len(shown),
 			"limit": limit,
 			"source": self.mapped_report,
+			"period": period,
 		}
 
 	def append_revision(self, description_of_change: str, clause_section_affected: str | None = None):

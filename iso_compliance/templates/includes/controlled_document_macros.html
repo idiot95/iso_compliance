@@ -397,8 +397,9 @@
 			{%- else -%}
 			Live register, completed in ERPNext as <strong>{{ doc.mapped_doctype }}</strong>.
 			{%- endif -%}
-			{%- if data.total %} {{ data.total }} entr{{ "y" if data.total == 1 else "ies" }} at time of printing.
-			{%- if data.shown < data.total %} First {{ data.shown }} shown.{% endif %}{% endif %}
+			{%- if data.period %} Entries for {{ data.period }}, latest first: {{ data.total }} at time of printing.
+			{%- elif data.total %} {{ data.total }} entr{{ "y" if data.total == 1 else "ies" }} at time of printing, latest first.{% endif %}
+			{%- if data.total and data.shown < data.total %} First {{ data.shown }} shown.{% endif %}
 		</p>
 
 		{%- if data.error -%}
