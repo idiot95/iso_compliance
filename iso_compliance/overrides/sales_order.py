@@ -61,7 +61,9 @@ def expired_quotation_reviews(doc):
 	quotations = sorted({row.prevdoc_docname for row in doc.get("items") or [] if row.get("prevdoc_docname")})
 	if not quotations:
 		return []
-	own = [r for r in _reviews(sales_orders=_with_predecessor(doc)) if r.docstatus == 1]
+	# The quotation's own review is linked to the order on its first save (refresh_open_reviews):
+	# only a review raised on the order itself is a fresh check.
+	own = [r for r in _reviews(sales_orders=_with_predecessor(doc)) if r.docstatus == 1 and r.get("quotation") not in quotations]
 	if own:
 		return []
 	approved = {r.quotation: r.name for r in _reviews(quotations=quotations) if r.docstatus == 1 and r.get("quotation")}

@@ -113,8 +113,10 @@ doctype_js = {
 	"Quality Inspection Template": "public/js/qi_template.js",
 	# SOP-006 material identification labels. material_labels.js holds the sheet
 	# dialog both sides share; the per-doctype file only names the button.
+	# purchase_order.js: the supplier's standing, also on a receipt or invoice without a PO (SOP-005).
 	"Purchase Receipt": ["public/js/material_labels.js", "public/js/purchase_receipt.js", "public/js/qi_purchase_receipt.js",
-	                     "public/js/inspection_waiting.js"],
+	                     "public/js/inspection_waiting.js", "public/js/purchase_order.js"],
+	"Purchase Invoice": "public/js/purchase_order.js",
 	"Delivery Note": ["public/js/material_labels.js", "public/js/delivery_note.js"],
 	# Report Issue: the steps of an Issue raised through it, drawn on the form.
 	"Issue": "public/js/issue_steps.js",
@@ -271,15 +273,24 @@ doc_events = {
 	# SOP-005: warn when ordering from a supplier who is not Approved;
 	# a Suspended supplier blocks.
 	"Purchase Order": {
+		# A raw-material line ticks the supplier for evaluation.
+		"validate": "iso_compliance.overrides.purchase_order.tick_raw_material_supplier",
 		"before_submit": "iso_compliance.overrides.purchase_order.check_supplier_approval",
+	},
+	# The same supplier check and raw-material tick when buying without a Purchase Order.
+	"Purchase Invoice": {
+		"validate": "iso_compliance.overrides.purchase_order.tick_raw_material_supplier",
+		"before_submit": "iso_compliance.overrides.purchase_order.check_supplier_without_order",
 	},
 	# SOP-006: segregate rejected quantities, and warn when a consignment that
 	# should carry a Material Test Certificate arrives without one.
 	# SOP-006 (2026-10-14): QC rows post into Inspection Required after the
 	# receiving checks; posting flags the receipt for Engineering's inspection.
 	"Purchase Receipt": {
-		"validate": ["iso_compliance.overrides.purchase_receipt.validate", "iso_compliance.overrides.inspection_flow.pr_validate"],
-		"before_submit": ["iso_compliance.overrides.purchase_receipt.before_submit", "iso_compliance.overrides.inspection_flow.pr_before_submit"],
+		"validate": ["iso_compliance.overrides.purchase_receipt.validate", "iso_compliance.overrides.inspection_flow.pr_validate",
+			"iso_compliance.overrides.purchase_order.tick_raw_material_supplier"],
+		"before_submit": ["iso_compliance.overrides.purchase_receipt.before_submit", "iso_compliance.overrides.inspection_flow.pr_before_submit",
+			"iso_compliance.overrides.purchase_order.check_supplier_without_order"],
 		"on_submit": "iso_compliance.overrides.inspection_flow.pr_on_submit",
 	},
 	# Finished goods of QC groups wait in Inspection Required; only their

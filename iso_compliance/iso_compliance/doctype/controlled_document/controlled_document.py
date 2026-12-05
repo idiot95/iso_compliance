@@ -495,11 +495,17 @@ class ControlledDocument(Document):
 		if meta.istable:
 			return self._child_table_rows(columns, filters, limit)
 
+		# {"or": [...]}: conditions of which any one must hold, e.g. REG-007's evaluated suppliers.
+		or_filters = filters.pop("or", None) if isinstance(filters, dict) else None
 		date_field, period = _period_for(self.mapped_doctype, meta, filters)
-		total = frappe.db.count(self.mapped_doctype, filters)
+		if or_filters:
+			total = len(frappe.get_all(self.mapped_doctype, filters=filters, or_filters=or_filters, pluck="name"))
+		else:
+			total = frappe.db.count(self.mapped_doctype, filters)
 		rows = frappe.get_all(
 			self.mapped_doctype,
 			filters=filters,
+			or_filters=or_filters,
 			fields=[c["fieldname"] for c in columns if c["fieldname"]],
 			order_by=f"{date_field} desc, creation desc",  # Frappe 16 refuses bare backticks here
 			limit_page_length=limit or 0,

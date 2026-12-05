@@ -79,6 +79,9 @@ def _count(row):
 		import json
 
 		filters = json.loads(row["mapped_filters"]) if row.get("mapped_filters") else {}
+		or_filters = filters.pop("or", None) if isinstance(filters, dict) else None
+		if or_filters:
+			return len(frappe.get_all(row["mapped_doctype"], filters=filters, or_filters=or_filters, pluck="name"))
 		return frappe.db.count(row["mapped_doctype"], filters)
 	except Exception:
 		return 0

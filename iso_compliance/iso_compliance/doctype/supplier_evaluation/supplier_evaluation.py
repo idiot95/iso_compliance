@@ -16,7 +16,7 @@ state, and REG-007 reads the master.
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import add_days, add_months, cint, flt, today
+from frappe.utils import add_days, add_months, cint, flt, getdate, today
 
 ACCEPTANCE = "Acceptance % from receipts"
 ON_TIME = "On-time % from receipts"
@@ -28,8 +28,21 @@ LEGACY_AUTO = {
 	"On-time delivery / service": ON_TIME,
 }
 
+#: The raw-material item groups whose suppliers are evaluated (Abdeali, 05-12-2026): ticked by the
+#: supplier_evaluation_scope patch, and by any Purchase Order with a line from them (overrides/purchase_order.py).
+RAW_MATERIAL_GROUPS = (
+	"Carbon Block",
+	"Terminal",
+	"Copper Wire",
+	"Sheet Metal",
+	"Spring Assemblies",
+	"Brush Holder",
+)
+
 #: Score-to-decision suggestion shown beside the evaluator's own choice.
 DECISION_BANDS = ((80, "Approved"), (60, "Provisional"), (0, "Not Approved"))
+#: Decisions from best to worst: one above the suggestion needs a reason.
+DECISION_RANK = ("Suspended", "Not Approved", "Provisional", "Approved")
 
 #: Percentage-to-rating bands for the computed criteria.
 RATING_BANDS = ((95, "5"), (90, "4"), (80, "3"), (60, "2"), (0, "1"))
@@ -65,9 +78,48 @@ class SupplierEvaluation(Document):
 				),
 				title=_("Evaluation Incomplete"),
 			)
+		if (
+			self.recommended_status in DECISION_RANK
+			and DECISION_RANK.index(self.approval_status) > DECISION_RANK.index(self.recommended_status)
+			and not (self.summary or "").strip()
+		):
+			frappe.throw(_("Give the reason for approving above the score"), title=_("Reason Missing"))
 
 	def on_submit(self):
 		self.write_to_supplier()
+
+	def on_cancel(self):
+		"""If the supplier shows this evaluation's decision, it goes back to the latest evaluation still
+		submitted, or to none. Cancelling one it does not show leaves the supplier as it is."""
+		shown = frappe.db.get_value(
+			"Supplier", self.supplier, ["custom_approval_status", "custom_score", "custom_reapproval_due"], as_dict=True
+		)
+		if not shown or (shown.custom_approval_status, flt(shown.custom_score), shown.custom_reapproval_due) != (
+			self.approval_status, flt(self.overall_score), getdate(self.next_review_date) if self.next_review_date else None
+		):
+			return
+		latest = frappe.get_all(
+			"Supplier Evaluation",
+			filters={"supplier": self.supplier, "docstatus": 1, "name": ["!=", self.name]},
+			pluck="name",
+			order_by="evaluation_date desc, creation desc",
+			limit=1,
+		)
+		if latest:
+			frappe.get_doc("Supplier Evaluation", latest[0]).write_to_supplier(restoring=True)
+			return
+		frappe.db.set_value(
+			"Supplier",
+			self.supplier,
+			{
+				"custom_approval_status": None,
+				"custom_score": 0,
+				"custom_rating": 0,
+				"custom_approved_on": None,
+				"custom_approved_by": None,
+				"custom_reapproval_due": None,
+			},
+		)
 
 	def default_category(self):
 		if not self.category and self.supplier:
@@ -185,16 +237,30 @@ class SupplierEvaluation(Document):
 		)
 		self.next_review_date = add_months(self.evaluation_date or today(), months)
 
-	def write_to_supplier(self):
+	def write_to_supplier(self, restoring=False):
 		"""The submitted decision becomes the supplier's state. db.set_value,
 		because the evaluator's authority over the evaluation is the approval;
-		they need no write permission on the Supplier master itself."""
+		they need no write permission on the Supplier master itself. Put back
+		on cancelling a later one (on_cancel), it keeps its own approval: when and
+		by whom it was submitted, as Frappe recorded it (Version)."""
+		approved_on, approved_by = today(), frappe.session.user
+		if restoring:
+			submitted = frappe.get_all(
+				"Version",
+				filters={"ref_doctype": self.doctype, "docname": self.name, "data": ["like", '%"docstatus",0,1%']},
+				fields=["creation", "owner"],
+				order_by="creation desc",
+				limit=1,
+			)
+			approved_on, approved_by = (
+				(getdate(submitted[0].creation), submitted[0].owner) if submitted else (self.evaluation_date, self.owner)
+			)
 		updates = {
 			"custom_approval_status": self.approval_status,
 			"custom_score": self.overall_score,
 			"custom_rating": flt(self.overall_score) / 100,
-			"custom_approved_on": today(),
-			"custom_approved_by": frappe.session.user,
+			"custom_approved_on": approved_on,
+			"custom_approved_by": approved_by,
 			"custom_reapproval_due": self.next_review_date,
 		}
 		if self.category:

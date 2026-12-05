@@ -11,7 +11,7 @@ evaluated only if "Evaluate this supplier" is ticked (custom_evaluation_required
 Set once, idempotent, then the ticks are Purchase's and Quality's to change:
 
 1. Tick every supplier with a submitted Purchase Order in the last 12 months
-   carrying an item from the raw-material groups below, and make them Critical.
+   carrying an item from the raw-material groups (RAW_MATERIAL_GROUPS), and make them Critical.
    A Critical supplier whose re-approval was set two years out by a Non-Critical
    evaluation is brought forward to its approval date plus the Critical interval.
 2. Delete the draft evaluations of every supplier left unticked. They were made
@@ -22,14 +22,7 @@ Set once, idempotent, then the ticks are Purchase's and Quality's to change:
 import frappe
 from frappe.utils import add_days, add_months, cint, getdate, today
 
-RAW_MATERIAL_GROUPS = (
-	"Carbon Block",
-	"Terminal",
-	"Copper Wire",
-	"Sheet Metal",
-	"Spring Assemblies",
-	"Brush Holder",
-)
+from iso_compliance.iso_compliance.doctype.supplier_evaluation.supplier_evaluation import RAW_MATERIAL_GROUPS
 
 
 def execute():

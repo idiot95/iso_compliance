@@ -4209,7 +4209,7 @@
    "body_mode": "Mapped Data",
    "has_source_file": true,
    "mapped_doctype": "Supplier",
-   "mapped_filters": "{\"disabled\": 0}",
+   "mapped_filters": "{\"disabled\": 0, \"or\": [[\"custom_evaluation_required\", \"=\", 1], [\"custom_approval_status\", \"is\", \"set\"]]}",
    "mapped_report": null,
    "print_columns": [
     {
