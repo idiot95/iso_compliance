@@ -18,12 +18,14 @@ function hcc_show_supplier_standing(frm) {
 			"custom_approval_status",
 			"custom_score",
 			"custom_reapproval_due",
+			"custom_evaluation_required",
 		])
 		.then((r) => {
 			const s = r && r.message;
 			if (!s) return;
 			const status = s.custom_approval_status;
-			const approved = status === "Approved";
+			// A supplier not ticked for evaluation is outside SOP-005: no lock.
+			const approved = status === "Approved" || !s.custom_evaluation_required;
 			// The override is only meaningful for a supplier that needs one;
 			// a submitted order keeps showing it if it was used.
 			frm.toggle_display("custom_supplier_override", !approved && status !== "Suspended" && (frm.doc.docstatus === 0 || frm.doc.custom_supplier_override));
@@ -33,7 +35,9 @@ function hcc_show_supplier_standing(frm) {
 			if (frm.doc.docstatus !== 0) return;
 			frm.set_intro("");
 			const score = s.custom_score ? ` — ${(s.custom_score / 20).toFixed(1)}★` : "";
-			if (approved) {
+			if (!s.custom_evaluation_required) {
+				return;
+			} else if (approved) {
 				frm.set_intro(__("Supplier is Approved{0} (REG-007).", [score]), "green");
 			} else if (status === "Suspended") {
 				frm.set_intro(__("Supplier is Suspended: this order can't be submitted (SOP-005)."), "red");

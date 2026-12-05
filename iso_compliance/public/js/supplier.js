@@ -28,7 +28,7 @@ function hcc_supplier_card(frm) {
 		const last = done && done[0];
 		const draft = open && open[0];
 		const status = frm.doc.custom_approval_status;
-		const colour = HCC_STATUS_COLOUR[status] || "orange";
+		const colour = HCC_STATUS_COLOUR[status] || (frm.doc.custom_evaluation_required ? "orange" : "gray");
 		const score = frm.doc.custom_score;
 		const stars = score ? "★".repeat(Math.round(score / 20)) + "☆".repeat(5 - Math.round(score / 20)) : "";
 		const due = frm.doc.custom_reapproval_due;
@@ -60,8 +60,9 @@ function hcc_supplier_card(frm) {
 			const label = last ? __("Re-evaluate") : __("Evaluate supplier");
 			action = `<button class="btn btn-primary btn-sm hcc-sc__go">${label}</button>`;
 		}
-		const note =
-			status === "Approved"
+		const note = !frm.doc.custom_evaluation_required
+			? __("Not evaluated under SOP-005. Tick Evaluate this supplier to start evaluations.")
+			: status === "Approved"
 				? __("Purchase Orders can be placed.")
 				: status === "Suspended"
 				? __("No Purchase Orders can be placed.")
@@ -70,7 +71,7 @@ function hcc_supplier_card(frm) {
 		const html = `
 			<div class="hcc-sc">
 				<div class="hcc-sc__main">
-					<span class="indicator-pill ${colour}">${status ? __(status) : __("Not evaluated")}</span>
+					<span class="indicator-pill ${colour}">${status ? __(status) : frm.doc.custom_evaluation_required ? __("Not evaluated") : __("Evaluation not required")}</span>
 					${stars ? `<span class="hcc-sc__stars" title="${Math.round(score)}%">${stars}</span>` : ""}
 					<span class="hcc-sc__note">${note}</span>
 				</div>
@@ -118,6 +119,9 @@ frappe.ui.form.on("Supplier", {
 		hcc_inject_supplier_styles();
 	},
 	refresh(frm) {
+		hcc_supplier_card(frm);
+	},
+	custom_evaluation_required(frm) {
 		hcc_supplier_card(frm);
 	},
 });
