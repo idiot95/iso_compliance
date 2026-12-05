@@ -9,7 +9,9 @@ Purchase Manager or Quality Manager submits it -- their name is stamped on
 the order and the reason goes on its timeline, so every exception is
 evidence rather than a quiet workaround. A Suspended supplier is never
 overridden: suspension is a deliberate decision, reversed only by a new
-evaluation (FRM-005).
+evaluation (FRM-005). A supplier not ticked "Evaluate this supplier" is
+outside SOP-005's control (ISO 9001 8.4: control matched to risk) and is
+never locked.
 """
 
 import frappe
@@ -20,7 +22,11 @@ OVERRIDE_ROLES = ("Purchase Manager", "Quality Manager", "System Manager")
 
 
 def check_supplier_approval(doc, method=None):
-	status = frappe.db.get_value("Supplier", doc.supplier, "custom_approval_status")
+	status, required = frappe.db.get_value(
+		"Supplier", doc.supplier, ["custom_approval_status", "custom_evaluation_required"]
+	) or (None, None)
+	if not required:
+		return
 	supplier = frappe.bold(doc.supplier_name or doc.supplier)
 	if status == "Approved":
 		return

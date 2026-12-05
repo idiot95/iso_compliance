@@ -8,15 +8,17 @@ from frappe.utils import add_days, today
 
 
 def create_due_supplier_evaluations():
-	"""A supplier whose re-approval date is within a week (or past) gets a
-	drafted FRM-005 evaluation, once -- an existing draft for the supplier
-	blocks a duplicate. The 'Supplier Evaluation Due' notification fires on
-	the insert and tells Purchase and Quality."""
+	"""A supplier ticked for evaluation whose re-approval date is within a week
+	(or past), or who has never been evaluated, gets a drafted FRM-005
+	evaluation, once -- an existing draft for the supplier blocks a duplicate.
+	The 'Supplier Evaluation Due' notification fires on the insert and tells
+	Purchase and Quality."""
 	due = frappe.get_all(
 		"Supplier",
-		filters={
-			"disabled": 0,
+		filters={"disabled": 0, "custom_evaluation_required": 1},
+		or_filters={
 			"custom_reapproval_due": ("<=", add_days(today(), 7)),
+			"custom_approval_status": ("is", "not set"),
 		},
 		fields=["name", "custom_category"],
 		limit_page_length=0,

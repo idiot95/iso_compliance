@@ -183,6 +183,31 @@
  },
  {
   "doctype": "Custom Field",
+  "name": "Supplier-custom_evaluation_required",
+  "dt": "Supplier",
+  "fieldname": "custom_evaluation_required",
+  "fieldtype": "Check",
+  "label": "Evaluate this supplier",
+  "insert_after": "custom_qualification_method",
+  "module": "ISO Compliance",
+  "default": "0",
+  "description": "Ticked: FRM-005 evaluations are drafted on schedule and Purchase Orders need this supplier Approved. Unticked: no evaluations, no PO lock."
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Supplier-custom_evaluation_every",
+  "dt": "Supplier",
+  "fieldname": "custom_evaluation_every",
+  "fieldtype": "Select",
+  "label": "Evaluate every (months)",
+  "options": "\n6\n12\n24\n36",
+  "insert_after": "custom_evaluation_required",
+  "module": "ISO Compliance",
+  "depends_on": "eval:doc.custom_evaluation_required",
+  "description": "Blank: the category's interval (Supplier Evaluation Template)."
+ },
+ {
+  "doctype": "Custom Field",
   "name": "Non Conformance-custom_nonconformity_section",
   "dt": "Non Conformance",
   "fieldname": "custom_nonconformity_section",
