@@ -84,3 +84,60 @@ frappe.ui.form.on("Sales Order", {
 			});
 	},
 });
+
+// An order from an expired quotation (Abdeali, 05-12-2026): its review was done while the quotation
+// was valid, so before submitting, confirm it was checked again (costing, terms), or start a new
+// review on this order. Nothing is blocked: the tick is recorded with who and when.
+frappe.ui.form.on("Sales Order", {
+	refresh(frm) {
+		if (frm.doc.docstatus !== 0 || frm.is_new()) return;
+		frappe.xcall("iso_compliance.overrides.sales_order.expired_quotation_reviews_for", { sales_order: frm.doc.name }).then((rows) => {
+			if (!rows || !rows.length || frm.doc.custom_tcr_rechecked) return;
+			frm.dashboard.set_headline_alert(
+				__("Quotation {0} has expired. Re-check its Techno-Commercial Review before submitting, or start a new review on this order.",
+					[rows.map((r) => frappe.utils.escape_html(r.quotation)).join(", ")]),
+				"orange"
+			);
+		});
+	},
+	before_submit(frm) {
+		if (frm.doc.custom_tcr_rechecked || frm.__iso_expired_ok) return;
+		return frappe.xcall("iso_compliance.overrides.sales_order.expired_quotation_reviews_for", { sales_order: frm.doc.name }).then((rows) => {
+			if (!rows || !rows.length) return;
+			frappe.validated = false; // asked first; submitted again from the dialog
+			iso_expired_quotation_dialog(frm, rows);
+		});
+	},
+});
+
+function iso_expired_quotation_dialog(frm, rows) {
+	const esc = frappe.utils.escape_html;
+	const list = rows.map((r) => `<li>${__("Quotation {0}, valid till {1}: review {2}", [
+		`<b>${esc(r.quotation)}</b>`, esc(frappe.datetime.str_to_user(r.valid_till)),
+		`<a href="/app/techno-commercial-review/${encodeURIComponent(r.review)}" target="_blank">${esc(r.review)}</a>`])}</li>`).join("");
+	const d = new frappe.ui.Dialog({
+		title: __("Quotation Expired"),
+		fields: [
+			{ fieldtype: "HTML", options: `<p>${__("This order relies on a Techno-Commercial Review done while the quotation was valid:")}</p><ul>${list}</ul><p class="text-muted small">${__("Check the costing and terms again before accepting the order, or start a new review on it.")}</p>` },
+			{ fieldname: "rechecked", fieldtype: "Check", label: __("I have re-checked the Techno-Commercial Review (costing and terms) for this order") },
+		],
+		primary_action_label: __("Submit Order"),
+		primary_action: async (v) => {
+			if (!v.rechecked) {
+				frappe.msgprint(__("Tick that the review was re-checked, or start a new review on this order."));
+				return;
+			}
+			d.hide();
+			await frm.set_value("custom_tcr_rechecked", 1);
+			frm.__iso_expired_ok = true;
+			frm.savesubmit();
+		},
+		secondary_action_label: __("Start New Review on This Order"),
+		secondary_action: () => {
+			d.hide();
+			frappe.route_options = { sales_order: frm.doc.name };
+			frappe.new_doc("Techno Commercial Review");
+		},
+	});
+	d.show();
+}
