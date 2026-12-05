@@ -501,7 +501,7 @@ class ControlledDocument(Document):
 			self.mapped_doctype,
 			filters=filters,
 			fields=[c["fieldname"] for c in columns if c["fieldname"]],
-			order_by=f"`{date_field}` desc, creation desc",
+			order_by=f"{date_field} desc, creation desc",  # Frappe 16 refuses bare backticks here
 			limit_page_length=limit or 0,
 		)
 		return {"columns": columns, "rows": _shape(rows), "total": total, "shown": len(rows), "limit": limit, "period": period}
@@ -681,7 +681,7 @@ class ControlledDocument(Document):
 			self.mapped_doctype,
 			filters=filters,
 			fields=[c["fieldname"] for c in columns if c["fieldname"]],
-			order_by=f"`{date_field}` desc, creation desc",
+			order_by=f"{date_field} desc, creation desc",  # Frappe 16 refuses bare backticks here
 			limit_page_length=limit or 0,
 			parent_doctype=parent_dt,
 		)
