@@ -15,6 +15,7 @@ one names a specific thing somebody has to go and do.
 
 import frappe
 from frappe import _
+from frappe.query_builder.functions import Count
 from frappe.utils import add_days, getdate, nowdate
 
 #: The ERPNext DocTypes each ISO area is actually recorded in on this site.
@@ -129,6 +130,30 @@ def instruments_not_in_service(filters=None):
 	)
 
 
+def _live_tasks(due, calibration_only: bool) -> int:
+	"""Asset Maintenance Tasks whose next due date meets `due`, not cancelled, on an asset still in use
+	(not scrapped, sold or cancelled); optionally Calibration only."""
+	task, plan, asset = (frappe.qb.DocType(d) for d in ("Asset Maintenance Task", "Asset Maintenance", "Asset"))
+	query = (
+		frappe.qb.from_(task)
+		.join(plan)
+		.on(plan.name == task.parent)
+		.join(asset)
+		.on(asset.name == plan.asset_name)
+		.select(Count("*"))
+		.where(due(task.next_due_date) & (task.maintenance_status != "Cancelled"))
+		.where(asset.status.notin(["Scrapped", "Sold", "Cancelled"]) & (asset.docstatus != 2))
+	)
+	if calibration_only:
+		query = query.where(task.maintenance_type == "Calibration")
+	return query.run()[0][0]
+
+
+def _overdue_tasks(calibration_only: bool) -> int:
+	"""Asset Maintenance Tasks past their due date, optionally Calibration only."""
+	return _live_tasks(lambda d: d < nowdate(), calibration_only)
+
+
 @frappe.whitelist()
 def calibration_overdue(filters=None):
 	"""Maintenance or calibration tasks past their due date.
@@ -138,25 +163,12 @@ def calibration_overdue(filters=None):
 	Nothing needed adding to Asset to make calibration reportable -- the schema
 	was there and unused.
 	"""
-	return _card(
-		frappe.db.count(
-			"Asset Maintenance Task",
-			{"next_due_date": ("<", nowdate()), "maintenance_status": ("!=", "Cancelled")},
-		)
-	)
+	return _card(_overdue_tasks(True))
 
 
 @frappe.whitelist()
 def calibration_due_soon(filters=None, days: int = 30):
-	return _card(
-		frappe.db.count(
-			"Asset Maintenance Task",
-			{
-				"next_due_date": ("between", [nowdate(), add_days(nowdate(), days)]),
-				"maintenance_status": ("!=", "Cancelled"),
-			},
-		)
-	)
+	return _card(_live_tasks(lambda d: d.between(nowdate(), add_days(nowdate(), days)), True))
 
 
 @frappe.whitelist()
@@ -261,7 +273,7 @@ def get_gap_rows() -> list[dict]:
 			"area": _("Calibration"),
 			"clause": "7.1.5",
 			"finding": _("Maintenance or calibration tasks past their due date"),
-			"count": calibration_overdue()["value"],
+			"count": _overdue_tasks(False),
 			"action": _("Carry out the task and record an Asset Maintenance Log against it."),
 			"doctype": "Asset Maintenance Task",
 		},
