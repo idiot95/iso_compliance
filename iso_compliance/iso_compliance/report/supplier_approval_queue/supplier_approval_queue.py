@@ -56,6 +56,7 @@ def rows(filters):
 		join `tabPurchase Order` po on po.supplier = s.name and po.docstatus = 1
 			and po.transaction_date >= %(since)s
 		where s.disabled = 0
+			and s.custom_evaluation_required = 1
 			and (ifnull(s.custom_approval_status, '') != 'Approved'
 				or s.custom_reapproval_due is null or s.custom_reapproval_due <= %(review_soon)s)
 			{conditions}

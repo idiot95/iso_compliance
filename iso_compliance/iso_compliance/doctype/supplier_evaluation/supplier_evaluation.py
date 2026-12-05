@@ -173,11 +173,16 @@ class SupplierEvaluation(Document):
 			self.recommended_status = next(status for floor, status in DECISION_BANDS if total >= floor)
 
 	def default_next_review(self):
-		"""Always the evaluation date plus the template's interval, so the date
-		on the form is the one the supplier will carry."""
+		"""Always the evaluation date plus the supplier's own interval if set,
+		else the template's, so the date on the form is the one the supplier
+		will carry."""
 		if self.docstatus != 0:
 			return
-		months = cint(frappe.db.get_value("Supplier Evaluation Template", self.category, "review_months")) or 12
+		months = (
+			cint(frappe.db.get_value("Supplier", self.supplier, "custom_evaluation_every"))
+			or cint(frappe.db.get_value("Supplier Evaluation Template", self.category, "review_months"))
+			or 12
+		)
 		self.next_review_date = add_months(self.evaluation_date or today(), months)
 
 	def write_to_supplier(self):

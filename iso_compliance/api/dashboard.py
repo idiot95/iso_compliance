@@ -183,7 +183,8 @@ def assets_without_maintenance_plan(filters=None):
 
 @frappe.whitelist()
 def suppliers_without_approval(filters=None):
-	"""Suppliers that have been ordered from without a recorded approval.
+	"""Suppliers ticked for evaluation that have been ordered from without a
+	recorded approval.
 
 	Scoped to suppliers with a purchase order, because the register that matters
 	is the list actually being bought from, not every party ever created.
@@ -193,6 +194,12 @@ def suppliers_without_approval(filters=None):
 		return _card(0)
 	if not frappe.db.has_column("Supplier", "custom_approval_status"):
 		return _card(len(ordered))
+	if frappe.db.has_column("Supplier", "custom_evaluation_required"):
+		ordered = frappe.get_all(
+			"Supplier", filters={"name": ("in", ordered), "custom_evaluation_required": 1}, pluck="name"
+		)
+		if not ordered:
+			return _card(0)
 	approved = frappe.db.count(
 		"Supplier", {"name": ("in", ordered), "custom_approval_status": "Approved"}
 	)
@@ -436,6 +443,7 @@ def suppliers_trading_unclassified() -> int:
 		where po.docstatus = 1
 			and po.transaction_date >= date_sub(curdate(), interval 12 month)
 			and s.disabled = 0
+			and s.custom_evaluation_required = 1
 			and ifnull(s.custom_approval_status, '') = ''
 		"""
 	)[0][0]
@@ -444,7 +452,7 @@ def suppliers_trading_unclassified() -> int:
 def suppliers_past_reapproval() -> int:
 	return frappe.db.count(
 		"Supplier",
-		{"disabled": 0, "custom_reapproval_due": ("<", frappe.utils.today())},
+		{"disabled": 0, "custom_evaluation_required": 1, "custom_reapproval_due": ("<", frappe.utils.today())},
 	)
 
 
