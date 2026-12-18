@@ -200,6 +200,13 @@ def _advance_naming_series(documents: list[dict]) -> dict:
 	return advanced
 
 
+def _on_site(target: str | None) -> str | None:
+	"""The seed names every document, but a site holds only those created so far: a patch that
+	reseeds one SOP also re-links all the others, and must not link to a form a later patch
+	creates (FRM-042 on the live site, 9 and 15 Dec 2026: the migrate stopped on the link)."""
+	return target if target and frappe.db.exists("Controlled Document", target) else None
+
+
 def _resolve_cross_references(documents: list[dict], resolve: dict) -> int:
 	linked = 0
 	for entry in documents:
@@ -214,6 +221,7 @@ def _resolve_cross_references(documents: list[dict], resolve: dict) -> int:
 				)
 				if not target:
 					target = _resolve_placeholder(row.document_title, resolve)
+				target = _on_site(target)
 				if target and row.document != target:
 					row.document = target
 					if not row.document_number or row.document_number == row.document_title:
@@ -225,7 +233,7 @@ def _resolve_cross_references(documents: list[dict], resolve: dict) -> int:
 		# Quality Manual") link to the controlled document itself; standards and
 		# other external citations stay as text.
 		for row in doc.get("references") or []:
-			target = _reference_target(row.reference, resolve)
+			target = _on_site(_reference_target(row.reference, resolve))
 			if target and row.linked_document != target:
 				row.linked_document = target
 				changed = True
