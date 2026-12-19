@@ -2034,7 +2034,7 @@
    "approval_authority": "Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "02",
+   "revision_number": "03",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -2086,15 +2086,15 @@
       "step_no": "2",
       "step_title": "Set the interval",
       "responsible": "Quality Manager",
-      "step_content": "<p>Set the calibration interval and next due date.</p>",
-      "erp_record": "Calibration task"
+      "step_content": "<p>Add a Calibration task with its interval to the instrument's Asset Maintenance. ERPNext sets the next due date.</p>",
+      "erp_record": "Asset Maintenance (Calibration task)"
      },
      {
       "step_no": "3",
       "step_title": "Calibrate",
       "responsible": "Quality Manager",
-      "step_content": "<p>Calibrate against a traceable standard or at a lab. Attach the certificate.</p>",
-      "erp_record": "Calibration Record (FRM-025)"
+      "step_content": "<p>Calibrate against a traceable standard or at a lab. Complete the job in the Asset Maintenance Log and attach the certificate there. The Asset shows its open jobs and latest certificate.</p>",
+      "erp_record": "Calibration Record (FRM-025); Asset Maintenance Log"
      },
      {
       "step_no": "4",
@@ -2107,8 +2107,8 @@
       "step_no": "5",
       "step_title": "Watch due dates",
       "responsible": "Quality Manager",
-      "step_content": "<p>Calibrate before the due date.</p>",
-      "erp_record": "Calibration Due report"
+      "step_content": "<p>Calibration Due on the Engineering &amp; Quality desk lists every instrument due within 30 days; Calibration Overdue counts those past due. ERPNext gives the Quality Manager a ToDo 10 days before each due date.</p>",
+      "erp_record": "Engineering & Quality desk; Maintenance and Calibration Due report"
      },
      {
       "step_no": "6",
@@ -2130,7 +2130,7 @@
     ],
     "workflow": "Register → Set interval → Calibrate → Check before use → Overdue or damaged: stop and check past results"
    },
-   "revision_date": "2026-12-01"
+   "revision_date": "2026-12-19"
   },
   {
    "name": "HCCPL/QMS/SOP-018",
@@ -2142,7 +2142,7 @@
    "approval_authority": "Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "01",
+   "revision_number": "02",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -2165,12 +2165,12 @@
     "definitions": [],
     "responsibilities": [
      {
-      "role": "Engineer",
-      "responsibility": "Plans and does the maintenance."
+      "role": "Production Lead",
+      "responsibility": "Plans and does preventive maintenance; reports problems and stops unsafe machines."
      },
      {
-      "role": "Production Lead",
-      "responsibility": "Reports problems and stops unsafe machines."
+      "role": "Engineer",
+      "responsibility": "Repairs breakdowns and tests the machine before release."
      },
      {
       "role": "Department Heads",
@@ -2181,44 +2181,51 @@
      {
       "step_no": "1",
       "step_title": "Register",
-      "responsible": "Maintenance",
-      "step_content": "<p>List every machine with its ID.</p>",
-      "erp_record": "REG-020: Not yet in ERPNext"
+      "responsible": "Production Lead",
+      "step_content": "<p>Tick Maintenance Required on the machine's Workstation. ERPNext gives it a Machine ID (MCH-type-number) and an Asset of the same name.</p>",
+      "erp_record": "Workstation; Asset (REG-020)"
      },
      {
       "step_no": "2",
       "step_title": "Plan PM",
-      "responsible": "Maintenance",
-      "step_content": "<p>Schedule preventive maintenance from the maker's advice, usage and breakdown history.</p>",
-      "erp_record": "Not yet in ERPNext"
+      "responsible": "Production Lead",
+      "step_content": "<p>List the PM tasks and intervals on the Workstation, from the maker's advice, usage and breakdown history. ERPNext keeps them as the machine's Asset Maintenance schedule.</p>",
+      "erp_record": "Workstation; Asset Maintenance"
      },
      {
       "step_no": "3",
-      "step_title": "Do PM",
-      "responsible": "Maintenance",
-      "step_content": "<p>Follow the checklist and record what was done.</p>",
-      "erp_record": "FRM-027: Not yet in ERPNext"
+      "step_title": "Watch due dates",
+      "responsible": "Production Lead",
+      "step_content": "<p>Machine Maintenance Due on the Production desk lists the jobs due within 30 days. ERPNext gives the Production Lead a ToDo 10 days before each due date.</p>",
+      "erp_record": "Production desk"
      },
      {
       "step_no": "4",
-      "step_title": "Breakdown",
+      "step_title": "Do PM",
       "responsible": "Production Lead",
-      "step_content": "<p>Stop the machine safely and use Report Issue (Equipment Breakdown) on it. It opens an Asset Repair; if production was affected, what was made is inspected.</p>",
-      "erp_record": "Issue; Asset RepairNot yet in ERPNext"
+      "step_content": "<p>Follow the checklist and complete the job in the Asset Maintenance Log.</p>",
+      "erp_record": "Asset Maintenance Log (FRM-027)"
      },
      {
       "step_no": "5",
-      "step_title": "Repair and release",
-      "responsible": "Maintenance",
-      "step_content": "<p>Repair, test, check the safety devices, and release it to production.</p>",
-      "erp_record": "REG-021: Not yet in ERPNext"
+      "step_title": "Breakdown",
+      "responsible": "Production Lead",
+      "step_content": "<p>Stop the machine safely and use Report Issue (Equipment Breakdown) on it. It opens an Asset Repair; if production was affected, what was made is inspected.</p>",
+      "erp_record": "Issue; Asset Repair (FRM-026)"
      },
      {
       "step_no": "6",
+      "step_title": "Repair and release",
+      "responsible": "Engineer",
+      "step_content": "<p>Repair, test, check the safety devices, and release it to production.</p>",
+      "erp_record": "Asset Repair (FRM-026)"
+     },
+     {
+      "step_no": "7",
       "step_title": "Review",
-      "responsible": "Maintenance",
-      "step_content": "<p>Review the history for repeat failures.</p>",
-      "erp_record": "REG-021"
+      "responsible": "Production Lead",
+      "step_content": "<p>Review the Maintenance Register for repeat failures.</p>",
+      "erp_record": "Maintenance Register (REG-021)"
      }
     ],
     "records_generated": [
@@ -2239,9 +2246,9 @@
       "title": "Maintenance Checklist / Preventive Maintenance Record"
      }
     ],
-    "workflow": "Register machine → PM schedule → Do PM → Breakdown: report, repair, test, release → Review history"
+    "workflow": "Register machine → PM schedule → Due on the desk → Do PM → Breakdown: report, repair, test, release → Review history"
    },
-   "revision_date": "2026-12-01"
+   "revision_date": "2026-12-19"
   },
   {
    "name": "HCCPL/QMS/WI-001",
