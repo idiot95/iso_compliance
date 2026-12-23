@@ -689,7 +689,7 @@ def start_receipt_inspection(purchase_receipt: str, row: str, sample_size: int |
 				item.idx, frappe.utils.get_link_to_form(QI, legacy)),
 			title=_("Already inspected"),
 		)
-	lot = flt(item.received_qty) or flt(item.qty)
+	lot = flt(item.received_stock_qty) or flt(item.stock_qty)  # sheets or metres, not the Kg bought
 	if sample_size is not None and not 1 <= cint(sample_size) <= max(1, lot):
 		frappe.throw(_("The sample must be between 1 and the lot ({0}).").format(frappe.format(lot)))
 	template = plan_or_one_off(item.item_code)
