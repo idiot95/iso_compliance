@@ -66,7 +66,7 @@ SOP_NOTES = {
 	"SOP-013": "Decluttered to the SOP writing rules: job titles, one action per step, plain wording, no contractions. The Managing Director approves every NCR and its disposition; the Sales Executive gets the customer's concession.",
 	"SOP-014": "Decluttered to the SOP writing rules: job titles, one action per step, plain wording, no contractions. Rules that raise a CAR stated in full; the Engineer finds the root cause.",
 	"SOP-015": "Decluttered to the SOP writing rules: job titles, one action per step, plain wording, no contractions. Internal audits recorded in Internal Audit (REG-010, FRM-023); FRM-022 withdrawn; auditor defined.",
-	"SOP-016": "Decluttered to the SOP writing rules: job titles, one action per step, plain wording, no contractions. Chaired by the Managing Director; when an extra review is held; changes to the QMS added to the decisions.",
+	"SOP-016": "Decluttered to the SOP writing rules: job titles, one action per step, plain wording, no contractions. Chaired by the Managing Director; changes to the QMS added to the decisions.",
 	"SOP-017": "Decluttered to the SOP writing rules: job titles, one action per step, plain wording, no contractions. Calibration at a traceable standard or accredited lab; damaged instruments reported at once.",
 	"SOP-018": "Decluttered to the SOP writing rules: job titles, one action per step, plain wording, no contractions. Isolation before maintenance (WARNING); machines, PM and repairs recorded in Asset, Asset Maintenance, FRM-027 and FRM-026.",
 }
