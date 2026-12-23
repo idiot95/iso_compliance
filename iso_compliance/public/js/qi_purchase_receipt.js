@@ -30,7 +30,7 @@ frappe.ui.form.on("Purchase Receipt", {
 				// a new inspection asks how many pieces; one already started opens as it is
 				const start = async (row) => {
 					const r = frm.doc.items.find((x) => x.name === row);
-					const lot = flt(r.received_qty) || flt(r.qty);
+					const lot = flt(r.received_stock_qty) || flt(r.stock_qty);
 					const { message: started } = await frappe.db.get_value("Quality Inspection",
 						{ reference_type: "Purchase Receipt", reference_name: frm.doc.name, child_row_reference: row, docstatus: ["<", 2] }, "name");
 					if (started && started.name) return call(row);
@@ -47,7 +47,7 @@ frappe.ui.form.on("Purchase Receipt", {
 							fieldtype: "Select",
 							label: __("Row"),
 							reqd: 1,
-							options: rows.map((r) => ({ value: r.name, label: `#${r.idx} ${r.item_code} · ${r.received_qty || r.qty}` })),
+							options: rows.map((r) => ({ value: r.name, label: `#${r.idx} ${r.item_code} · ${r.received_stock_qty || r.stock_qty} ${r.stock_uom}` })),
 						},
 					],
 					primary_action_label: __("Inspect"),

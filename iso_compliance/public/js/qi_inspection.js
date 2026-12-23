@@ -237,7 +237,7 @@ function qi_start_dialog(frm) {
 		if (!pr) return;
 		const { message: doc } = await frappe.call({ method: "frappe.client.get", args: { doctype: "Purchase Receipt", name: pr } });
 		st.rows = doc.items;
-		d.set_df_property("pr_row", "options", doc.items.map((i) => ({ value: i.name, label: `${i.idx}. ${i.item_code} · ${i.item_name} · ${i.received_qty || i.qty} ${i.uom}` })));
+		d.set_df_property("pr_row", "options", doc.items.map((i) => ({ value: i.name, label: `${i.idx}. ${i.item_code} · ${i.item_name} · ${i.received_stock_qty || i.stock_qty} ${i.stock_uom}` })));
 		d.set_value("pr_row", doc.items[0] && doc.items[0].name);
 	};
 	d.fields_dict.pr_row.df.onchange = () => {
@@ -299,7 +299,7 @@ function qi_start_dialog(frm) {
 		if (call.ask && !call.args.sample_size && !(started && started.name)) {
 			// a receipt row: how many pieces of it to measure
 			const r = (st.rows || []).find((x) => x.name === v.pr_row) || {};
-			const lot = flt(r.received_qty) || flt(r.qty);
+			const lot = flt(r.received_stock_qty) || flt(r.stock_qty);
 			const { message: pct } = await frappe.db.get_single_value("Inspection Settings", "default_sample_percent");
 			await frappe.require("/assets/iso_compliance/js/qi_sample.js");
 			return window.iso_qi_sample.ask({

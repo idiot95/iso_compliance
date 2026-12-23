@@ -52,7 +52,7 @@ def rows(filters):
 		"""
 		select 'Incoming' as stage, 'Purchase Receipt' as reference_type, pr.name as reference_name,
 			pr.posting_date, pr.supplier_name as party, pri.name as row_name,
-			pri.item_code, pri.item_name, pri.qty
+			pri.item_code, pri.item_name, pri.stock_qty as qty
 		from `tabPurchase Receipt Item` pri
 		join `tabPurchase Receipt` pr on pr.name = pri.parent and pr.docstatus = 1 and pr.is_return = 0
 		join `tabWarehouse` w on w.name = pri.warehouse and w.warehouse_name = %(wh)s
@@ -65,7 +65,7 @@ def rows(filters):
 		"""
 		select 'Final' as stage, 'Stock Entry' as reference_type, se.name as reference_name,
 			se.posting_date, se.work_order as party, sed.name as row_name,
-			sed.item_code, sed.item_name, sed.qty
+			sed.item_code, sed.item_name, sed.transfer_qty as qty
 		from `tabStock Entry Detail` sed
 		join `tabStock Entry` se on se.name = sed.parent and se.docstatus = 1 and se.purpose = 'Manufacture'
 		join `tabWarehouse` w on w.name = sed.t_warehouse and w.warehouse_name = %(wh)s

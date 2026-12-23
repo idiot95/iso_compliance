@@ -36,6 +36,9 @@ from frappe.utils import cint, flt
 INSPECTION_WAREHOUSE = "Inspection Required"
 QI = "Quality Inspection"
 MODULE = "ISO Compliance"
+# A lot counts in the stock unit, which Inspection Required holds and the release
+# moves: sheets or metres for an item bought in Kg, never `qty` in the bought unit.
+STOCK_QTY = {"Purchase Receipt": "stock_qty", "Stock Entry": "transfer_qty"}
 
 FIELDS = {
 	"Item Group": [
@@ -345,9 +348,10 @@ def waiting(reference_type: str, reference_name: str) -> list[dict]:
 			continue
 		qi = frappe.db.get_value(QI, {"reference_type": reference_type, "reference_name": reference_name,
 		                              "child_row_reference": r.name, "docstatus": ("<", 2)}, ["name", "docstatus"], as_dict=True)
-		out.append({"row": r.name, "idx": r.idx, "item_code": r.item_code, "item_name": r.item_name, "qty": flt(r.qty),
-		            "default_sample": default_sample(flt(r.qty)),
-		            "uom": r.get("stock_uom") or r.get("uom"), "release": r.get("custom_release_warehouse"),
+		lot = flt(r.get(STOCK_QTY[reference_type]))
+		out.append({"row": r.name, "idx": r.idx, "item_code": r.item_code, "item_name": r.item_name, "qty": lot,
+		            "default_sample": default_sample(lot),
+		            "uom": r.stock_uom, "release": r.get("custom_release_warehouse"),
 		            "inspection": qi and qi.name, "state": "done" if qi and qi.docstatus == 1 else "started" if qi else "todo"})
 	return out
 
@@ -404,11 +408,11 @@ def start_inspection(reference_type: str, reference_name: str, row: str, sample_
 	if reference_type == "Purchase Receipt":
 		return _open_inspection(
 			inspection_type="Incoming", stage="Incoming", reference_type=reference_type, reference_name=reference_name,
-			row=row, item_code=src.item_code, lot=flt(src.qty), batch_no=_row_batch(src), sample=sample_size,
+			row=row, item_code=src.item_code, lot=w["qty"], batch_no=_row_batch(src), sample=sample_size,
 			extra={"custom_supplier_cert": doc.get("custom_material_test_certificate")})
 	return _open_inspection(
 		inspection_type="Outgoing", stage="Final", reference_type=reference_type, reference_name=reference_name,
-		row=row, item_code=src.item_code, lot=flt(src.qty), batch_no=_row_batch(src), bom_no=doc.get("bom_no"), sample=sample_size,
+		row=row, item_code=src.item_code, lot=w["qty"], batch_no=_row_batch(src), bom_no=doc.get("bom_no"), sample=sample_size,
 		extra={"custom_work_order": doc.get("work_order"), "bom_no": doc.get("bom_no"),
 		       "custom_customer": _wo_customer(doc.get("work_order"))})
 
@@ -432,7 +436,7 @@ def qi_validate(doc, method=None):
 	"""The lot of an inspection whose stock waits in Inspection Required."""
 	src = _source_row(doc)
 	if src and doc.docstatus == 0 and not flt(doc.get("custom_lot_qty")):
-		doc.custom_lot_qty = flt(src.qty)
+		doc.custom_lot_qty = src.lot
 
 
 def qi_before_submit(doc, method=None):
@@ -440,7 +444,7 @@ def qi_before_submit(doc, method=None):
 	if not src:
 		return
 	doc.inspected_by = frappe.session.user  # whoever submits is the inspector of record
-	lot = flt(doc.custom_lot_qty) or flt(src.qty)
+	lot = flt(doc.custom_lot_qty) or src.lot
 	doc.custom_lot_qty = lot
 	# left blank: the whole lot follows the verdict
 	if not flt(doc.custom_accepted_qty) and not flt(doc.custom_rejected_qty):
@@ -503,10 +507,12 @@ def _source_row(doc):
 		return None
 	child = "Purchase Receipt Item" if doc.reference_type == "Purchase Receipt" else "Stock Entry Detail"
 	field = "warehouse" if doc.reference_type == "Purchase Receipt" else "t_warehouse"
+	lot_field = STOCK_QTY[doc.reference_type]
 	filters = {"parent": doc.reference_name, "item_code": doc.item_code}
 	if doc.child_row_reference:
 		filters["name"] = doc.child_row_reference
-	row = frappe.db.get_value(child, filters, ["name", "qty", field, "custom_release_warehouse"], as_dict=True)
+	row = frappe.db.get_value(child, filters, ["name", lot_field, field, "custom_release_warehouse"], as_dict=True)
 	if not row or not _is_inspection_warehouse(row.get(field)):
 		return None
+	row.lot = flt(row[lot_field])
 	return row
