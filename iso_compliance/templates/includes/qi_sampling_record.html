@@ -40,7 +40,7 @@
 {%- set decision = "Draft" if rec.docstatus == 0 else rec.disposition -%}
 <div class="rp">
 {%- call rp.page(lh, "Inspection Report", "No. " ~ rec.name ~ " · " ~ date,
-	rec.form_no ~ " Issue 01 / Rev 00 · " ~ lh.address, rec.name) %}
+	rec.form_no ~ " " ~ rec.issue ~ " · " ~ lh.address, rec.name) %}
 
 {{ rp.details([
 	("Item", rec.item_code, rec.item_name, true),

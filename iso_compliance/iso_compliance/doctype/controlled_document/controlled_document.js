@@ -10,6 +10,9 @@ const CD_GUARDED = ["Approved", "Active", "Superseded", "Obsolete"];
 
 frappe.ui.form.on("Controlled Document", {
 	refresh(frm) {
+		if (!frm.is_new()) {
+			frm.add_custom_button(__("With related documents"), () => print_pack(frm), __("Print"));
+		}
 		if (frm.is_new() || frm.doc.docstatus !== 0 || !CD_GUARDED.includes(frm.doc.workflow_state)) return;
 
 		if (frm.doc.change_request) {
@@ -56,3 +59,31 @@ frappe.ui.form.on("Controlled Document", {
 			});
 	},
 });
+
+// The document, then the WIs, forms and registers it references or generates,
+// in one PDF. A pack over 25 documents compiles in a worker (bulk_print.py).
+function print_pack(frm) {
+	frappe.call({
+		method: "iso_compliance.api.bulk_print.preview_pack",
+		args: { name: frm.doc.name },
+		callback(r) {
+			const count = (r.message && r.message.count) || 1;
+			if (count <= 25) {
+				window.open(
+					`/api/method/iso_compliance.api.bulk_print.print_pack?name=${encodeURIComponent(frm.doc.name)}`
+				);
+				return;
+			}
+			frappe.call({
+				method: "iso_compliance.api.bulk_print.print_pack",
+				args: { name: frm.doc.name },
+				callback() {
+					frappe.show_alert({
+						message: __("Compiling {0} documents. The download will start when ready.", [count]),
+						indicator: "blue",
+					});
+				},
+			});
+		},
+	});
+}

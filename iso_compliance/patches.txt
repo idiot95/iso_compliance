@@ -24,3 +24,4 @@ iso_compliance.patches.retire_design_development
 iso_compliance.patches.sop_007_production_lead
 iso_compliance.patches.supplier_evaluation_scope
 iso_compliance.patches.reg_007_evaluated_suppliers
+iso_compliance.patches.qms_review_2026_12_23

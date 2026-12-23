@@ -7,7 +7,7 @@
    "document_type": "QM",
    "clause_reference": "All",
    "department_label": "QA",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -27,7 +27,7 @@
    "document_type": "POL",
    "clause_reference": "5.2",
    "department_label": "Mgmt.",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -46,7 +46,7 @@
    "document_type": "POL",
    "clause_reference": "6.2",
    "department_label": "Mgmt.",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -79,10 +79,10 @@
    "document_type": "SOP",
    "clause_reference": "7.5",
    "department_label": "QA",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "03",
+   "revision_number": "04",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -156,7 +156,7 @@
      {
       "step_no": "4",
       "step_title": "Approve and issue",
-      "responsible": "Director / Quality Manager",
+      "responsible": "Managing Director",
       "step_content": "<p>Approve it. ERPNext sets the new revision and logs the change.</p>",
       "erp_record": "Controlled Document"
      },
@@ -204,11 +204,11 @@
      },
      {
       "number": "REG026",
-      "title": "Drawing Revision Register"
+      "title": "Customer Drawing Register"
      }
     ]
    },
-   "revision_date": "2026-12-03"
+   "revision_date": "2026-12-23"
   },
   {
    "name": "HCCPL/QMS/SOP-002",
@@ -217,10 +217,10 @@
    "document_type": "SOP",
    "clause_reference": "6.1",
    "department_label": "QA",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "01",
+   "revision_number": "02",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -317,7 +317,7 @@
      }
     ]
    },
-   "revision_date": "2026-12-01"
+   "revision_date": "2026-12-23"
   },
   {
    "name": "HCCPL/QMS/SOP-003",
@@ -326,10 +326,10 @@
    "document_type": "SOP",
    "clause_reference": "7.1–7.3",
    "department_label": "HR",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "01",
+   "revision_number": "02",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -392,7 +392,7 @@
       "step_title": "Train",
       "responsible": "HR",
       "step_content": "<p>Plan and run the training. Record attendance.</p>",
-      "erp_record": "Training Event (REG-012, REG-023, REG-027)"
+      "erp_record": "Training Event (REG-023, REG-027)"
      },
      {
       "step_no": "5",
@@ -406,10 +406,6 @@
      {
       "number": "REG006",
       "title": "Employee Competency Matrix"
-     },
-     {
-      "number": "REG012",
-      "title": "Training Register"
      },
      {
       "number": "REG023",
@@ -433,7 +429,7 @@
      }
     ]
    },
-   "revision_date": "2026-12-01"
+   "revision_date": "2026-12-23"
   },
   {
    "name": "HCCPL/QMS/SOP-004",
@@ -442,10 +438,10 @@
    "document_type": "SOP",
    "clause_reference": "8.2",
    "department_label": "Sales",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "02",
+   "revision_number": "03",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -532,7 +528,7 @@
       "step_title": "Quote",
       "responsible": "Sales Executive",
       "step_content": "<p>Send the quotation: specification, price, delivery, validity and terms.</p>",
-      "erp_record": "Quotation"
+      "erp_record": "Quotation (FRM-046)"
      },
      {
       "step_no": "6",
@@ -570,7 +566,7 @@
      },
      {
       "number": "FRM044",
-      "title": "FRM044"
+      "title": "Order Acknowledgement"
      },
      {
       "number": "REG022",
@@ -595,10 +591,14 @@
      {
       "number": "REG026",
       "title": "Customer Drawing Register"
+     },
+     {
+      "number": "FRM046",
+      "title": "Quotation"
      }
     ]
    },
-   "revision_date": "2026-12-03"
+   "revision_date": "2026-12-23"
   },
   {
    "name": "HCCPL/QMS/SOP-005",
@@ -607,10 +607,10 @@
    "document_type": "SOP",
    "clause_reference": "8.4",
    "department_label": "Purchase",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "01",
+   "revision_number": "02",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -682,7 +682,7 @@
       "step_title": "Order",
       "responsible": "Purchase Executive",
       "step_content": "<p>Raise the PO with grade, drawing, delivery date and quality requirements.</p>",
-      "erp_record": "Purchase Order"
+      "erp_record": "Purchase Order (FRM-045)"
      },
      {
       "step_no": "5",
@@ -709,7 +709,7 @@
       "step_no": "",
       "step_title": "Rules",
       "responsible": "",
-      "step_content": "<ul><li>Order only from approved suppliers. An urgent exception needs a written reason and a Purchase Manager or Quality Manager. Never order from a suspended supplier.</li><li>Outsourced work is bought and inspected like material.</li></ul>",
+      "step_content": "<ul><li>Order only from approved suppliers. An urgent exception needs a written reason and a Purchase Manager or Quality Manager. Never order from a suspended supplier.</li><li>Outsourced work is bought and inspected like material.</li><li>Rating: each criterion of the supplier's template (Critical or Non-Critical) is rated 1 to 5 and weighted. Quality and on-time ratings are filled from the last 12 months of receipts: 95% or more is 5, 90% is 4, 80% is 3, 60% is 2, below 60% is 1.</li><li>Decision: a score of 80% or more is Approved, 60% to 79% Provisional, below 60% Not Approved. Approving above the score needs a written reason.</li></ul>",
       "erp_record": ""
      }
     ],
@@ -729,10 +729,14 @@
      {
       "number": "FRM021",
       "title": "Corrective Action Request (CAR)"
+     },
+     {
+      "number": "FRM045",
+      "title": "Purchase Order"
      }
     ]
    },
-   "revision_date": "2026-12-01"
+   "revision_date": "2026-12-23"
   },
   {
    "name": "HCCPL/QMS/SOP-006",
@@ -741,10 +745,10 @@
    "document_type": "SOP",
    "clause_reference": "8.4, 8.6",
    "department_label": "QA",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "03",
+   "revision_number": "04",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -872,7 +876,7 @@
      },
      {
       "number": "FRM043",
-      "title": "FRM043"
+      "title": "Goods Receipt Note"
      },
      {
       "number": "REG015",
@@ -880,7 +884,7 @@
      }
     ]
    },
-   "revision_date": "2026-12-01"
+   "revision_date": "2026-12-23"
   },
   {
    "name": "HCCPL/QMS/SOP-007",
@@ -889,10 +893,10 @@
    "document_type": "SOP",
    "clause_reference": "8.1",
    "department_label": "Production",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "02",
+   "revision_number": "03",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -950,7 +954,7 @@
       "step_title": "Change",
       "responsible": "Production Lead",
       "step_content": "<p>Agree any change to process, material or specification with Quality and Sales before it is made.</p>",
-      "erp_record": "Not yet in ERPNext"
+      "erp_record": "Report Issue: Document Change Request on the WI or inspection plan (FRM-001)"
      }
     ],
     "records_generated": [
@@ -965,7 +969,7 @@
     ],
     "workflow": "Sales Order → Production Plan → Work Order (FRM-042) → Track in REG-016 → Changes agreed"
    },
-   "revision_date": "2026-12-03"
+   "revision_date": "2026-12-23"
   },
   {
    "name": "HCCPL/QMS/SOP-008",
@@ -974,7 +978,7 @@
    "document_type": "SOP",
    "clause_reference": "8.5.1",
    "department_label": "Production",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "02",
@@ -1106,10 +1110,10 @@
    "document_type": "SOP",
    "clause_reference": "8.5.4",
    "department_label": "Stores",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "02",
+   "revision_number": "03",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -1182,7 +1186,7 @@
       "step_title": "Pack and label",
       "responsible": "Storekeeper",
       "step_content": "<p>Pack to the customer's requirement and label each package.</p>",
-      "erp_record": "Dispatch labels; Packing Checklist (FRM-018): Not yet in ERPNext"
+      "erp_record": "Shipment: Packing List (FRM-047); box labels"
      },
      {
       "step_no": "5",
@@ -1203,7 +1207,7 @@
       "step_title": "Transport",
       "responsible": "Storekeeper",
       "step_content": "<p>Load in a covered vehicle. Record the vehicle and LR number.</p>",
-      "erp_record": "Delivery Note; Dispatch Checklist (FRM-019): Not yet in ERPNext"
+      "erp_record": "Delivery Note: vehicle and LR no. (FRM-019)"
      },
      {
       "step_no": "",
@@ -1233,11 +1237,19 @@
      {
       "number": "FRM038",
       "title": "Sampling & Inspection Record"
+     },
+     {
+      "number": "FRM047",
+      "title": "Packing List"
+     },
+     {
+      "number": "FRM019",
+      "title": "Dispatch Checklist"
      }
     ],
     "workflow": "Released stock → Delivery Note by batch → Pack and label → Certificates ready → Dispatch email → Transport"
    },
-   "revision_date": "2026-12-01"
+   "revision_date": "2026-12-23"
   },
   {
    "name": "HCCPL/QMS/SOP-011",
@@ -1246,10 +1258,10 @@
    "document_type": "SOP",
    "clause_reference": "8.5.2",
    "department_label": "QA",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "02",
+   "revision_number": "03",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -1371,7 +1383,7 @@
     ],
     "workflow": "Label at receipt → Status by warehouse and sticker → Issue by batch → Work Order and Job Card → Label finished batch → Delivery Note by batch"
    },
-   "revision_date": "2026-12-01"
+   "revision_date": "2026-12-23"
   },
   {
    "name": "HCCPL/QMS/SOP-012",
@@ -1380,10 +1392,10 @@
    "document_type": "SOP",
    "clause_reference": "8.6, 9.1",
    "department_label": "QA",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "02",
+   "revision_number": "03",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -1403,16 +1415,16 @@
       "reference": "SOP006 – Incoming Material Inspection & Material Identification"
      },
      {
-      "reference": "008"
+      "reference": "SOP008 – Manufacturing Process Control"
      },
      {
-      "reference": "010"
+      "reference": "SOP010 – Preservation, Storage, Packing & Dispatch"
      },
      {
-      "reference": "013"
+      "reference": "SOP013 – Control of Nonconforming Outputs"
      },
      {
-      "reference": "017"
+      "reference": "SOP017 – Control of Monitoring & Measuring Equipment (Calibration)"
      }
     ],
     "definitions": [
@@ -1546,7 +1558,7 @@
     ],
     "workflow": "Plan from drawing → Incoming → In-process → Final → Decide → Release → Certificates (SOP-010)"
    },
-   "revision_date": "2026-12-01"
+   "revision_date": "2026-12-23"
   },
   {
    "name": "HCCPL/QMS/SOP-013",
@@ -1555,10 +1567,10 @@
    "document_type": "SOP",
    "clause_reference": "8.7",
    "department_label": "QA",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "02",
+   "revision_number": "03",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -1698,7 +1710,7 @@
     ],
     "workflow": "Found → NCR → Segregate → Decide → Return / Rework / Re-grade / Concession / Scrap → Re-inspect → Close → Corrective action if needed"
    },
-   "revision_date": "2026-12-01"
+   "revision_date": "2026-12-23"
   },
   {
    "name": "HCCPL/QMS/SOP-014",
@@ -1707,10 +1719,10 @@
    "document_type": "SOP",
    "clause_reference": "10.2",
    "department_label": "QA",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "01",
+   "revision_number": "02",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -1809,7 +1821,7 @@
     ],
     "workflow": "Problem → CAR → Root cause → Action plan → Do → Check it worked → Close"
    },
-   "revision_date": "2026-12-01"
+   "revision_date": "2026-12-23"
   },
   {
    "name": "HCCPL/QMS/SOP-015",
@@ -1818,10 +1830,10 @@
    "document_type": "SOP",
    "clause_reference": "9. 2",
    "department_label": "M gmt.",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "01",
+   "revision_number": "02",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -1862,21 +1874,21 @@
       "step_title": "Plan the year",
       "responsible": "Quality Manager",
       "step_content": "<p>Plan the audits: every process at least once a year, more often where problems are.</p>",
-      "erp_record": "Internal Audit Register (REG-010): Not yet in ERPNext"
+      "erp_record": "Internal Audit (REG-010)"
      },
      {
       "step_no": "2",
       "step_title": "Audit",
       "responsible": "Internal Auditor",
       "step_content": "<p>Audit with the checklist: interview, observe, check records. Never audit your own area.</p>",
-      "erp_record": "Audit Checklist (FRM-022): Not yet in ERPNext"
+      "erp_record": "Internal Audit: findings (FRM-023)"
      },
      {
       "step_no": "3",
       "step_title": "Report",
       "responsible": "Internal Auditor",
       "step_content": "<p>Record each finding as a nonconformity, observation or improvement, and issue the report.</p>",
-      "erp_record": "Audit Report (FRM-023): Not yet in ERPNext"
+      "erp_record": "Internal Audit: report (FRM-023)"
      },
      {
       "step_no": "4",
@@ -1899,10 +1911,6 @@
       "title": "Internal Audit Register"
      },
      {
-      "number": "FRM022",
-      "title": "Internal Audit Checklist"
-     },
-     {
       "number": "FRM023",
       "title": "Internal Audit Report"
      },
@@ -1913,7 +1921,7 @@
     ],
     "workflow": "Annual programme → Audit → Report → Fix → Verify → Close"
    },
-   "revision_date": "2026-12-01"
+   "revision_date": "2026-12-23"
   },
   {
    "name": "HCCPL/QMS/SOP-016",
@@ -1922,10 +1930,10 @@
    "document_type": "SOP",
    "clause_reference": "9.3",
    "department_label": "M gmt.",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "01",
+   "revision_number": "02",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -2022,7 +2030,7 @@
     ],
     "workflow": "Schedule → Collect inputs → Meet → Decide actions → Follow up"
    },
-   "revision_date": "2026-12-01"
+   "revision_date": "2026-12-23"
   },
   {
    "name": "HCCPL/QMS/SOP-017",
@@ -2031,10 +2039,10 @@
    "document_type": "SOP",
    "clause_reference": "7.1.5",
    "department_label": "QA",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "02",
+   "revision_number": "03",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -2130,7 +2138,7 @@
     ],
     "workflow": "Register → Set interval → Calibrate → Check before use → Overdue or damaged: stop and check past results"
    },
-   "revision_date": "2026-12-01"
+   "revision_date": "2026-12-23"
   },
   {
    "name": "HCCPL/QMS/SOP-018",
@@ -2139,10 +2147,10 @@
    "document_type": "SOP",
    "clause_reference": "7.1.3",
    "department_label": "Maintenance",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "01",
+   "revision_number": "02",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -2181,42 +2189,42 @@
      {
       "step_no": "1",
       "step_title": "Register",
-      "responsible": "Maintenance",
+      "responsible": "Engineer",
       "step_content": "<p>List every machine with its ID.</p>",
-      "erp_record": "REG-020: Not yet in ERPNext"
+      "erp_record": "Asset (REG-020)"
      },
      {
       "step_no": "2",
       "step_title": "Plan PM",
-      "responsible": "Maintenance",
+      "responsible": "Engineer",
       "step_content": "<p>Schedule preventive maintenance from the maker's advice, usage and breakdown history.</p>",
-      "erp_record": "Not yet in ERPNext"
+      "erp_record": "Asset Maintenance: PM schedule per machine"
      },
      {
       "step_no": "3",
       "step_title": "Do PM",
-      "responsible": "Maintenance",
+      "responsible": "Engineer",
       "step_content": "<p>Follow the checklist and record what was done.</p>",
-      "erp_record": "FRM-027: Not yet in ERPNext"
+      "erp_record": "Asset Maintenance Log (FRM-027)"
      },
      {
       "step_no": "4",
       "step_title": "Breakdown",
       "responsible": "Production Lead",
       "step_content": "<p>Stop the machine safely and use Report Issue (Equipment Breakdown) on it. It opens an Asset Repair; if production was affected, what was made is inspected.</p>",
-      "erp_record": "Issue; Asset RepairNot yet in ERPNext"
+      "erp_record": "Issue; Asset Repair (FRM-026)"
      },
      {
       "step_no": "5",
       "step_title": "Repair and release",
-      "responsible": "Maintenance",
+      "responsible": "Engineer",
       "step_content": "<p>Repair, test, check the safety devices, and release it to production.</p>",
-      "erp_record": "REG-021: Not yet in ERPNext"
+      "erp_record": "Asset Repair (FRM-026); Maintenance Register (REG-021)"
      },
      {
       "step_no": "6",
       "step_title": "Review",
-      "responsible": "Maintenance",
+      "responsible": "Engineer",
       "step_content": "<p>Review the history for repeat failures.</p>",
       "erp_record": "REG-021"
      }
@@ -2241,7 +2249,7 @@
     ],
     "workflow": "Register machine → PM schedule → Do PM → Breakdown: report, repair, test, release → Review history"
    },
-   "revision_date": "2026-12-01"
+   "revision_date": "2026-12-23"
   },
   {
    "name": "HCCPL/QMS/WI-001",
@@ -2250,7 +2258,7 @@
    "document_type": "WI",
    "clause_reference": "8.4 , 8.5.2",
    "department_label": "Stores",
-   "approval_authority": "QA Manager",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -2374,7 +2382,7 @@
    "document_type": "WI",
    "clause_reference": "8.4 , 8.6",
    "department_label": "QA",
-   "approval_authority": "QA Manager",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -2506,31 +2514,13 @@
    }
   },
   {
-   "name": "HCCPL/QMS/WI-003",
-   "legacy_document_number": "WI003",
-   "title": "Material Issue to Production",
-   "document_type": "WI",
-   "clause_reference": "8.5.1",
-   "department_label": "Stores",
-   "approval_authority": "QA Manager",
-   "issue_number": "01",
-   "issue_date": "2026-04-01",
-   "revision_number": "00",
-   "body_mode": "Structured SOP",
-   "has_source_file": false,
-   "mapped_doctype": null,
-   "mapped_filters": null,
-   "mapped_report": null,
-   "print_columns": null
-  },
-  {
    "name": "HCCPL/QMS/WI-004",
    "legacy_document_number": "WI004",
    "title": "Carbon Brush Manufacturing",
    "document_type": "WI",
    "clause_reference": "8.5.1",
    "department_label": "Production",
-   "approval_authority": "QA Manager",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -2539,7 +2529,8 @@
    "mapped_doctype": null,
    "mapped_filters": null,
    "mapped_report": null,
-   "print_columns": null
+   "print_columns": null,
+   "parent_procedure": "SOP-008"
   },
   {
    "name": "HCCPL/QMS/WI-005",
@@ -2548,7 +2539,7 @@
    "document_type": "WI",
    "clause_reference": "8.5.1",
    "department_label": "Production",
-   "approval_authority": "QA Manager",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -2557,7 +2548,8 @@
    "mapped_doctype": null,
    "mapped_filters": null,
    "mapped_report": null,
-   "print_columns": null
+   "print_columns": null,
+   "parent_procedure": "SOP-008"
   },
   {
    "name": "HCCPL/QMS/WI-006",
@@ -2566,7 +2558,7 @@
    "document_type": "WI",
    "clause_reference": "8.5.1",
    "department_label": "Production",
-   "approval_authority": "QA Manager",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -2575,7 +2567,8 @@
    "mapped_doctype": null,
    "mapped_filters": null,
    "mapped_report": null,
-   "print_columns": null
+   "print_columns": null,
+   "parent_procedure": "SOP-008"
   },
   {
    "name": "HCCPL/QMS/WI-007",
@@ -2584,7 +2577,7 @@
    "document_type": "WI",
    "clause_reference": "8.5.1",
    "department_label": "Production",
-   "approval_authority": "QA Manager",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -2593,7 +2586,8 @@
    "mapped_doctype": null,
    "mapped_filters": null,
    "mapped_report": null,
-   "print_columns": null
+   "print_columns": null,
+   "parent_procedure": "SOP-008"
   },
   {
    "name": "HCCPL/QMS/WI-008",
@@ -2602,7 +2596,7 @@
    "document_type": "WI",
    "clause_reference": "8.6",
    "department_label": "QA",
-   "approval_authority": "QA Manager",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -2611,7 +2605,8 @@
    "mapped_doctype": null,
    "mapped_filters": null,
    "mapped_report": null,
-   "print_columns": null
+   "print_columns": null,
+   "parent_procedure": "SOP-008"
   },
   {
    "name": "HCCPL/QMS/WI-009",
@@ -2620,7 +2615,7 @@
    "document_type": "WI",
    "clause_reference": "8.6",
    "department_label": "QA",
-   "approval_authority": "QA Manager",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -2740,31 +2735,13 @@
    }
   },
   {
-   "name": "HCCPL/QMS/WI-010",
-   "legacy_document_number": "WI010",
-   "title": "Control of Nonconforming Product",
-   "document_type": "WI",
-   "clause_reference": "8.7",
-   "department_label": "QA",
-   "approval_authority": "QA Manager",
-   "issue_number": "01",
-   "issue_date": "2026-04-01",
-   "revision_number": "00",
-   "body_mode": "Structured SOP",
-   "has_source_file": false,
-   "mapped_doctype": null,
-   "mapped_filters": null,
-   "mapped_report": null,
-   "print_columns": null
-  },
-  {
    "name": "HCCPL/QMS/WI-011",
    "legacy_document_number": "WI011",
    "title": "Final Packing & Labelling",
    "document_type": "WI",
    "clause_reference": "8.5.4",
    "department_label": "Stores",
-   "approval_authority": "QA Manager",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -2773,7 +2750,8 @@
    "mapped_doctype": null,
    "mapped_filters": null,
    "mapped_report": null,
-   "print_columns": null
+   "print_columns": null,
+   "parent_procedure": "SOP-010"
   },
   {
    "name": "HCCPL/QMS/WI-012",
@@ -2782,7 +2760,7 @@
    "document_type": "WI",
    "clause_reference": "8.5.4 , 8.6",
    "department_label": "Dispatch",
-   "approval_authority": "QA Manager",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -2791,7 +2769,8 @@
    "mapped_doctype": null,
    "mapped_filters": null,
    "mapped_report": null,
-   "print_columns": null
+   "print_columns": null,
+   "parent_procedure": "SOP-010"
   },
   {
    "name": "HCCPL/QMS/WI-013",
@@ -2800,7 +2779,7 @@
    "document_type": "WI",
    "clause_reference": "7.1.5",
    "department_label": "QA",
-   "approval_authority": "QA Manager",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -2809,7 +2788,8 @@
    "mapped_doctype": null,
    "mapped_filters": null,
    "mapped_report": null,
-   "print_columns": null
+   "print_columns": null,
+   "parent_procedure": "SOP-017"
   },
   {
    "name": "HCCPL/QMS/WI-014",
@@ -2818,7 +2798,7 @@
    "document_type": "WI",
    "clause_reference": "7.1.3",
    "department_label": "Maintenance",
-   "approval_authority": "QA Manager",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -2827,25 +2807,8 @@
    "mapped_doctype": null,
    "mapped_filters": null,
    "mapped_report": null,
-   "print_columns": null
-  },
-  {
-   "name": "HCCPL/QMS/WI-015",
-   "legacy_document_number": "WI015",
-   "title": "Machine Breakdown Reporting",
-   "document_type": "WI",
-   "clause_reference": "7.1.3",
-   "department_label": "Maintenance",
-   "approval_authority": "QA Manager",
-   "issue_number": "01",
-   "issue_date": "2026-04-01",
-   "revision_number": "00",
-   "body_mode": "Structured SOP",
-   "has_source_file": false,
-   "mapped_doctype": null,
-   "mapped_filters": null,
-   "mapped_report": null,
-   "print_columns": null
+   "print_columns": null,
+   "parent_procedure": "SOP-018"
   },
   {
    "name": "HCCPL/QMS/FRM-001",
@@ -2854,7 +2817,7 @@
    "document_type": "FRM",
    "clause_reference": "7.5",
    "department_label": "QA",
-   "approval_authority": "QA Manager",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -2893,7 +2856,7 @@
    "document_type": "FRM",
    "clause_reference": "8.4",
    "department_label": "Purchase",
-   "approval_authority": "QA Manager",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -2932,7 +2895,7 @@
    "document_type": "FRM",
    "clause_reference": "8.4",
    "department_label": "Purchase",
-   "approval_authority": "QA Manager",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -2950,7 +2913,7 @@
    "document_type": "FRM",
    "clause_reference": "8.6",
    "department_label": "QA",
-   "approval_authority": "QA Manager",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -2993,7 +2956,7 @@
    "document_type": "FRM",
    "clause_reference": "8.1",
    "department_label": "Production",
-   "approval_authority": "QA Manager",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -3040,7 +3003,7 @@
    "document_type": "FRM",
    "clause_reference": "8.1",
    "department_label": "Production",
-   "approval_authority": "QA Manager",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -3075,7 +3038,7 @@
    "document_type": "FRM",
    "clause_reference": "8.6",
    "department_label": "QA",
-   "approval_authority": "QA Manager",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -3118,7 +3081,7 @@
    "document_type": "FRM",
    "clause_reference": "8.6",
    "department_label": "QA",
-   "approval_authority": "QA Manager",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -3155,48 +3118,13 @@
    ]
   },
   {
-   "name": "HCCPL/QMS/FRM-018",
-   "legacy_document_number": "FRM018",
-   "title": "Packing Checklist",
-   "document_type": "FRM",
-   "clause_reference": "8.5.4",
-   "department_label": "Stores",
-   "approval_authority": "QA Manager",
-   "issue_number": "01",
-   "issue_date": "2026-04-01",
-   "revision_number": "00",
-   "body_mode": "Mapped Data",
-   "has_source_file": false,
-   "mapped_doctype": "Packing Slip",
-   "mapped_filters": null,
-   "mapped_report": null,
-   "print_columns": [
-    [
-     "delivery_note",
-     "Delivery Note"
-    ],
-    [
-     "from_case_no",
-     "From Case"
-    ],
-    [
-     "to_case_no",
-     "To Case"
-    ],
-    [
-     "gross_weight_pkg",
-     "Gross Wt."
-    ]
-   ]
-  },
-  {
    "name": "HCCPL/QMS/FRM-019",
    "legacy_document_number": "FRM019",
    "title": "Dispatch Checklist",
    "document_type": "FRM",
    "clause_reference": "8.5.4",
    "department_label": "Dispatch",
-   "approval_authority": "QA Manager",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -3214,7 +3142,7 @@
    "document_type": "FRM",
    "clause_reference": "8.7",
    "department_label": "QA",
-   "approval_authority": "QA Manager",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -3257,7 +3185,7 @@
    "document_type": "FRM",
    "clause_reference": "10.2",
    "department_label": "QA",
-   "approval_authority": "QA Manager",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -3286,52 +3214,13 @@
    ]
   },
   {
-   "name": "HCCPL/QMS/FRM-022",
-   "legacy_document_number": "FRM022",
-   "title": "Internal Audit Checklist",
-   "document_type": "FRM",
-   "clause_reference": "9.2",
-   "department_label": "QA",
-   "approval_authority": "QA Manager",
-   "issue_number": "01",
-   "issue_date": "2026-04-01",
-   "revision_number": "00",
-   "body_mode": "Mapped Data",
-   "has_source_file": false,
-   "mapped_doctype": "Internal Audit",
-   "mapped_filters": null,
-   "mapped_report": null,
-   "print_columns": [
-    [
-     "audit_date",
-     "Date"
-    ],
-    [
-     "audit_title",
-     "Audit"
-    ],
-    [
-     "audit_type",
-     "Type"
-    ],
-    [
-     "lead_auditor",
-     "Lead Auditor"
-    ],
-    [
-     "department",
-     "Department"
-    ]
-   ]
-  },
-  {
    "name": "HCCPL/QMS/FRM-023",
    "legacy_document_number": "FRM023",
    "title": "Internal Audit Report",
    "document_type": "FRM",
    "clause_reference": "9.2",
    "department_label": "QA",
-   "approval_authority": "QA Manager",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -3370,7 +3259,7 @@
    "document_type": "FRM",
    "clause_reference": "9.3",
    "department_label": "Mgmt.",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -3397,7 +3286,7 @@
    "document_type": "FRM",
    "clause_reference": "7.1.5",
    "department_label": "QA",
-   "approval_authority": "QA Manager",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -3436,7 +3325,7 @@
    "document_type": "FRM",
    "clause_reference": "7.1.3",
    "department_label": "Maintenance",
-   "approval_authority": "Maintenance Head",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -3471,7 +3360,7 @@
    "document_type": "FRM",
    "clause_reference": "7.1.3",
    "department_label": "Maintenance",
-   "approval_authority": "Maintenance Head",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -3514,7 +3403,7 @@
    "document_type": "FRM",
    "clause_reference": "8.2.1 , 10.2",
    "department_label": "QA",
-   "approval_authority": "QA Manager",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -3553,7 +3442,7 @@
    "document_type": "FRM",
    "clause_reference": "8.6",
    "department_label": "QA",
-   "approval_authority": "QA Manager",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -3588,7 +3477,7 @@
    "document_type": "FRM",
    "clause_reference": "8.6",
    "department_label": "QA",
-   "approval_authority": "QA Manager",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -3606,7 +3495,7 @@
    "document_type": "FRM",
    "clause_reference": "",
    "department_label": "QA",
-   "approval_authority": "QA Manager",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -3633,7 +3522,7 @@
    "document_type": "FRM",
    "clause_reference": "6.1",
    "department_label": "QA",
-   "approval_authority": "QA Manager",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-08-19",
    "revision_number": "00",
@@ -3652,7 +3541,7 @@
    "document_type": "FRM",
    "clause_reference": "7.2",
    "department_label": "HR",
-   "approval_authority": "QA Manager",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-08-20",
    "revision_number": "00",
@@ -3671,7 +3560,7 @@
    "document_type": "FRM",
    "clause_reference": "7.2, 7.3",
    "department_label": "HR",
-   "approval_authority": "QA Manager",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-08-20",
    "revision_number": "00",
@@ -3690,7 +3579,7 @@
    "document_type": "FRM",
    "clause_reference": "8.2.3",
    "department_label": "Sales",
-   "approval_authority": "QA Manager",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-09-04",
    "revision_number": "00",
@@ -3709,7 +3598,7 @@
    "document_type": "FRM",
    "clause_reference": "8.2.1, 9.1.2",
    "department_label": "Sales",
-   "approval_authority": "QA Manager",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-09-04",
    "revision_number": "00",
@@ -3728,7 +3617,7 @@
    "document_type": "FRM",
    "clause_reference": "8.6",
    "department_label": "QA",
-   "approval_authority": "QA Manager",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-10-13",
    "revision_number": "00",
@@ -3746,27 +3635,9 @@
    "document_type": "FRM",
    "clause_reference": "8.6",
    "department_label": "QA",
-   "approval_authority": "QA Manager",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-10-13",
-   "revision_number": "00",
-   "body_mode": "Mapped Data",
-   "has_source_file": false,
-   "mapped_doctype": "Delivery Note",
-   "mapped_filters": null,
-   "mapped_report": null,
-   "print_columns": null
-  },
-  {
-   "name": "HCCPL/QMS/FRM-040",
-   "legacy_document_number": "FRM040",
-   "title": "2.1 Certificate of Conformity (EN 10204)",
-   "document_type": "FRM",
-   "clause_reference": "8.6",
-   "department_label": "QA",
-   "approval_authority": "QA Manager",
-   "issue_number": "01",
-   "issue_date": "2026-10-14",
    "revision_number": "00",
    "body_mode": "Mapped Data",
    "has_source_file": false,
@@ -3782,7 +3653,7 @@
    "document_type": "FRM",
    "clause_reference": "8.6",
    "department_label": "QA",
-   "approval_authority": "QA Manager",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-10-14",
    "revision_number": "00",
@@ -3800,7 +3671,7 @@
    "document_type": "FRM",
    "clause_reference": "8.5.1",
    "department_label": "Production",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-11-17",
    "revision_number": "00",
@@ -3812,13 +3683,108 @@
    "print_columns": null
   },
   {
+   "name": "HCCPL/QMS/FRM-043",
+   "legacy_document_number": "FRM043",
+   "title": "Goods Receipt Note",
+   "document_type": "FRM",
+   "clause_reference": "8.4",
+   "department_label": "Stores",
+   "approval_authority": "Managing Director",
+   "issue_number": "01",
+   "issue_date": "2026-12-23",
+   "revision_number": "00",
+   "body_mode": "Mapped Data",
+   "has_source_file": false,
+   "workflow_state": "Active",
+   "mapped_doctype": "Purchase Receipt",
+   "mapped_filters": null,
+   "mapped_report": null,
+   "print_columns": null
+  },
+  {
+   "name": "HCCPL/QMS/FRM-044",
+   "legacy_document_number": "FRM044",
+   "title": "Order Acknowledgement",
+   "document_type": "FRM",
+   "clause_reference": "8.2.3",
+   "department_label": "Sales",
+   "approval_authority": "Managing Director",
+   "issue_number": "01",
+   "issue_date": "2026-12-23",
+   "revision_number": "00",
+   "body_mode": "Mapped Data",
+   "has_source_file": false,
+   "workflow_state": "Active",
+   "mapped_doctype": "Sales Order",
+   "mapped_filters": null,
+   "mapped_report": null,
+   "print_columns": null
+  },
+  {
+   "name": "HCCPL/QMS/FRM-045",
+   "legacy_document_number": "FRM045",
+   "title": "Purchase Order",
+   "document_type": "FRM",
+   "clause_reference": "8.4.3",
+   "department_label": "Purchase",
+   "approval_authority": "Managing Director",
+   "issue_number": "01",
+   "issue_date": "2026-12-23",
+   "revision_number": "00",
+   "body_mode": "Mapped Data",
+   "has_source_file": false,
+   "workflow_state": "Active",
+   "mapped_doctype": "Purchase Order",
+   "mapped_filters": null,
+   "mapped_report": null,
+   "print_columns": null
+  },
+  {
+   "name": "HCCPL/QMS/FRM-046",
+   "legacy_document_number": "FRM046",
+   "title": "Quotation",
+   "document_type": "FRM",
+   "clause_reference": "8.2.3",
+   "department_label": "Sales",
+   "approval_authority": "Managing Director",
+   "issue_number": "01",
+   "issue_date": "2026-12-23",
+   "revision_number": "00",
+   "body_mode": "Mapped Data",
+   "has_source_file": false,
+   "workflow_state": "Active",
+   "mapped_doctype": "Quotation",
+   "mapped_filters": null,
+   "mapped_report": null,
+   "print_columns": null
+  },
+  {
+   "name": "HCCPL/QMS/FRM-047",
+   "legacy_document_number": "FRM047",
+   "title": "Packing List",
+   "document_type": "FRM",
+   "clause_reference": "8.5.4",
+   "department_label": "Stores",
+   "approval_authority": "Managing Director",
+   "issue_number": "01",
+   "issue_date": "2026-12-23",
+   "revision_number": "00",
+   "body_mode": "Mapped Data",
+   "has_source_file": false,
+   "workflow_state": "Active",
+   "mapped_doctype": "Shipment",
+   "mapped_filters": null,
+   "mapped_report": null,
+   "print_columns": null
+  },
+  {
    "name": "HCCPL/QMS/REG-001",
    "legacy_document_number": "REG001",
    "title": "Master Document Register",
    "document_type": "REG",
    "clause_reference": "7.5",
    "department_label": "QA",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -3886,7 +3852,7 @@
    "document_type": "REG",
    "clause_reference": "4.1",
    "department_label": "Mgmt.",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -3942,7 +3908,7 @@
    "document_type": "REG",
    "clause_reference": "4.2",
    "department_label": "Mgmt.",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -3998,7 +3964,7 @@
    "document_type": "REG",
    "clause_reference": "6.1",
    "department_label": "All",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -4094,7 +4060,7 @@
    "document_type": "REG",
    "clause_reference": "4.2, 4.4, 8.2, 8.4, 8.5, 9.1",
    "department_label": "Mgmt.",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -4156,7 +4122,7 @@
    "document_type": "REG",
    "clause_reference": "7.2",
    "department_label": "HR",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -4202,7 +4168,7 @@
    "document_type": "REG",
    "clause_reference": "8.4",
    "department_label": "Purchase",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -4256,7 +4222,7 @@
    "document_type": "REG",
    "clause_reference": "8.2.1, 9.1.2",
    "department_label": "QA",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -4319,7 +4285,7 @@
    "document_type": "REG",
    "clause_reference": "8.7",
    "department_label": "QA",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -4387,7 +4353,7 @@
    "document_type": "REG",
    "clause_reference": "9.2",
    "department_label": "QA",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -4440,7 +4406,7 @@
    "document_type": "REG",
    "clause_reference": "7.1.5",
    "department_label": "QA",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -4500,55 +4466,13 @@
    ]
   },
   {
-   "name": "HCCPL/QMS/REG-012",
-   "legacy_document_number": "REG012",
-   "title": "Training Register",
-   "document_type": "REG",
-   "clause_reference": "7.2",
-   "department_label": "HR",
-   "approval_authority": "Director",
-   "issue_number": "01",
-   "issue_date": "2026-04-01",
-   "revision_number": "00",
-   "body_mode": "Mapped Data",
-   "has_source_file": true,
-   "mapped_doctype": "Training Event",
-   "mapped_report": null,
-   "print_columns": [
-    {
-     "fieldname": "event_name",
-     "label": "Training Topic"
-    },
-    {
-     "fieldname": "type",
-     "label": "Training Type",
-     "width": "9%"
-    },
-    {
-     "fieldname": "start_time",
-     "label": "Training Date",
-     "width": "9%"
-    },
-    {
-     "fieldname": null,
-     "label": "Effectiveness Evaluation Date",
-     "width": "9%"
-    },
-    {
-     "fieldname": null,
-     "label": "Remarks",
-     "width": "10%"
-    }
-   ]
-  },
-  {
    "name": "HCCPL/QMS/REG-013",
    "legacy_document_number": "REG013",
    "title": "Roles, Responsibilities and Authorities",
    "document_type": "REG",
    "clause_reference": "5.3",
    "department_label": "HR",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -4585,10 +4509,10 @@
    "document_type": "REG",
    "clause_reference": "7.5.3",
    "department_label": "QA",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "00",
+   "revision_number": "01",
    "body_mode": "Mapped Data",
    "has_source_file": true,
    "static_table": {
@@ -4605,116 +4529,597 @@
     "rows": [
      [
       "1",
-      "POL-001",
-      "Quality Policy",
-      "QA",
-      "MR",
-      "Soft Copy / Hard Copy",
-      "Obsolete version + Current",
-      "Shred / Delete"
+      "POL, QM, SOP, WI",
+      "All controlled documents (current and superseded revisions)",
+      "Quality",
+      "Quality Manager (Engineer)",
+      "ERPNext: Controlled Document",
+      "Current + all superseded revisions",
+      "Not deleted"
      ],
      [
       "2",
-      "QM-001",
-      "Quality Manual",
-      "QA",
-      "MR",
-      "Soft Copy / Hard Copy",
-      "Obsolete version + Current",
-      "Shred / Delete"
+      "FRM-001",
+      "Document Change Request",
+      "Quality",
+      "Quality Manager (Engineer)",
+      "ERPNext: Document Change Request",
+      "3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
       "3",
-      "SOP-001",
-      "Control of Documented Information",
-      "QA",
-      "MR",
-      "Soft Copy",
-      "Obsolete version + Current",
-      "Delete"
+      "FRM-004",
+      "Purchase Requisition",
+      "Purchase",
+      "Purchase Executive",
+      "ERPNext: Material Request",
+      "3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
       "4",
-      "FRM-040",
-      "Incoming Material Inspection Report",
-      "QA",
-      "QA Incharge",
-      "QA File / ERPNext",
-      "3 Years",
-      "Shred"
+      "FRM-005",
+      "Supplier Evaluation Form",
+      "Purchase",
+      "Purchase Executive",
+      "ERPNext: Supplier Evaluation",
+      "3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
       "5",
-      "FRM-042",
-      "Final Inspection Report",
-      "QA",
-      "QA Incharge",
-      "QA File / ERPNext",
-      "3 Years",
-      "Shred"
+      "FRM-006",
+      "Incoming Inspection Report",
+      "Quality",
+      "Quality Manager (Engineer)",
+      "ERPNext: Quality Inspection",
+      "3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
       "6",
-      "FRM-046",
-      "Nonconformance Report (NCR)",
-      "QA",
-      "QA Incharge",
-      "QA File",
-      "5 Years",
-      "Shred"
+      "FRM-007",
+      "Job Card",
+      "Production",
+      "Production Lead",
+      "ERPNext: Job Card",
+      "3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
       "7",
-      "FRM-051",
-      "Corrective Action Request",
-      "QA",
-      "MR",
-      "QA File",
-      "5 Years",
-      "Shred"
+      "FRM-008",
+      "Material Requisition Slip",
+      "Production",
+      "Production Lead",
+      "ERPNext: Stock Entry",
+      "3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
       "8",
-      "FRM-058",
-      "Internal Audit Report",
-      "QA",
-      "MR",
-      "QA File",
-      "5 Years",
-      "Shred"
+      "FRM-009",
+      "In-Process Inspection Report",
+      "Quality",
+      "Quality Manager (Engineer)",
+      "ERPNext: Quality Inspection",
+      "3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
       "9",
-      "FRM-063",
-      "Management Review Minutes",
-      "Top Management",
-      "MR",
-      "Management File",
-      "10 Years",
-      "N/A"
+      "FRM-010",
+      "Final Inspection Report (PDI)",
+      "Quality",
+      "Quality Manager (Engineer)",
+      "ERPNext: Quality Inspection",
+      "3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
       "10",
-      "FRM-066",
-      "Calibration Record",
-      "QA",
-      "QA Incharge",
-      "Calibration File",
-      "3 Years",
-      "Shred"
+      "FRM-019",
+      "Dispatch Checklist",
+      "Sales",
+      "Sales Executive",
+      "ERPNext: Delivery Note",
+      "3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
       "11",
-      "FRM-073",
-      "Breakdown Maintenance Report",
-      "Maintenance",
-      "Maintenance Head",
-      "Maintenance File",
-      "3 Years",
-      "Shred"
+      "FRM-020",
+      "Nonconforming Product Report (NCR)",
+      "Quality",
+      "Quality Manager (Engineer)",
+      "ERPNext: Non Conformance",
+      "5 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "12",
+      "FRM-021",
+      "Corrective Action Request (CAR)",
+      "Quality",
+      "Quality Manager (Engineer)",
+      "ERPNext: Quality Action",
+      "5 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "13",
+      "FRM-023",
+      "Internal Audit Report",
+      "Quality",
+      "Quality Manager (Engineer)",
+      "ERPNext: Internal Audit",
+      "5 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "14",
+      "FRM-024",
+      "Management Review Minutes",
+      "Management",
+      "Managing Director",
+      "ERPNext: Quality Meeting",
+      "10 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "15",
+      "FRM-025",
+      "Calibration Record",
+      "Quality",
+      "Quality Manager (Engineer)",
+      "ERPNext: Asset",
+      "3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "16",
+      "FRM-026",
+      "Maintenance Request",
+      "Production",
+      "Production Lead",
+      "ERPNext: Asset Repair",
+      "3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "17",
+      "FRM-027",
+      "Maintenance Checklist / Preventive Maintenance Record",
+      "Production",
+      "Production Lead",
+      "ERPNext: Asset Maintenance Log",
+      "3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "18",
+      "FRM-028",
+      "Customer Complaint Report",
+      "Quality",
+      "Quality Manager (Engineer)",
+      "ERPNext: Issue",
+      "5 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "19",
+      "FRM-029",
+      "Product Release Note",
+      "Quality",
+      "Quality Manager (Engineer)",
+      "ERPNext: Delivery Note",
+      "3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "20",
+      "FRM-030",
+      "Certificate of Conformity (CoC)",
+      "Quality",
+      "Quality Manager (Engineer)",
+      "ERPNext: Delivery Note",
+      "3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "21",
+      "FRM-031",
+      "Training Evaluation & Effectiveness Record",
+      "Quality",
+      "Quality Manager (Engineer)",
+      "ERPNext: Training Result",
+      "3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "22",
+      "FRM-032",
+      "Risk & Opportunity Assessment",
+      "Quality",
+      "Quality Manager (Engineer)",
+      "ERPNext: Risk and Opportunity",
+      "3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "23",
+      "FRM-033",
+      "Employee Competency Evaluation Record",
+      "Management",
+      "Managing Director",
+      "ERPNext: Employee Skill Map",
+      "3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "24",
+      "FRM-034",
+      "Induction Training Checklist",
+      "Management",
+      "Managing Director",
+      "ERPNext: Employee Onboarding",
+      "3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "25",
+      "FRM-036",
+      "Techno-Commercial Review Form",
+      "Sales",
+      "Sales Executive",
+      "ERPNext: Techno Commercial Review",
+      "3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "26",
+      "FRM-037",
+      "Quality Feedback Form",
+      "Sales",
+      "Sales Executive",
+      "ERPNext: Quality Feedback",
+      "3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "27",
+      "FRM-038",
+      "Sampling & Inspection Record",
+      "Quality",
+      "Quality Manager (Engineer)",
+      "ERPNext: Quality Inspection",
+      "3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "28",
+      "FRM-039",
+      "3.1 Detailed Inspection Report (EN 10204)",
+      "Quality",
+      "Quality Manager (Engineer)",
+      "ERPNext: Delivery Note",
+      "3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "29",
+      "FRM-041",
+      "2.2 Inspection Report (EN 10204)",
+      "Quality",
+      "Quality Manager (Engineer)",
+      "ERPNext: Delivery Note",
+      "3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "30",
+      "FRM-042",
+      "Work Order",
+      "Production",
+      "Production Lead",
+      "ERPNext: Work Order",
+      "3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "31",
+      "FRM-043",
+      "Goods Receipt Note",
+      "Stores",
+      "Storekeeper",
+      "ERPNext: Purchase Receipt",
+      "3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "32",
+      "FRM-044",
+      "Order Acknowledgement",
+      "Sales",
+      "Sales Executive",
+      "ERPNext: Sales Order",
+      "3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "33",
+      "FRM-045",
+      "Purchase Order",
+      "Purchase",
+      "Purchase Executive",
+      "ERPNext: Purchase Order",
+      "3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "34",
+      "FRM-046",
+      "Quotation",
+      "Sales",
+      "Sales Executive",
+      "ERPNext: Quotation",
+      "3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "35",
+      "FRM-047",
+      "Packing List",
+      "Stores",
+      "Storekeeper",
+      "ERPNext: Shipment",
+      "3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "36",
+      "REG-001",
+      "Master Document Register",
+      "Quality",
+      "Quality Manager (Engineer)",
+      "ERPNext: Controlled Document",
+      "While in force + 3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "37",
+      "REG-002",
+      "Internal & External Issues Register",
+      "Management",
+      "Managing Director",
+      "ERPNext: Internal External Issue",
+      "While in force + 3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "38",
+      "REG-003",
+      "Interested Parties Review Register",
+      "Management",
+      "Managing Director",
+      "ERPNext: Interested Party",
+      "While in force + 3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "39",
+      "REG-004",
+      "Risk & Opportunity Register",
+      "Management",
+      "Managing Director",
+      "ERPNext: Risk and Opportunity",
+      "While in force + 3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "40",
+      "REG-005",
+      "Legal & Statutory Requirements Register",
+      "Management",
+      "Managing Director",
+      "ERPNext: Legal Requirement",
+      "While in force + 3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "41",
+      "REG-006",
+      "Employee Competency Matrix",
+      "Management",
+      "Managing Director",
+      "ERPNext: Employee Competency Matrix",
+      "While in force + 3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "42",
+      "REG-007",
+      "Approved Suppliers Register",
+      "Purchase",
+      "Purchase Executive",
+      "ERPNext: Supplier",
+      "While in force + 3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "43",
+      "REG-008",
+      "Customer Complaint Register",
+      "Quality",
+      "Quality Manager (Engineer)",
+      "ERPNext: Issue",
+      "5 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "44",
+      "REG-009",
+      "Nonconforming Product Register",
+      "Quality",
+      "Quality Manager (Engineer)",
+      "ERPNext: Non Conformance",
+      "5 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "45",
+      "REG-010",
+      "Internal Audit Register",
+      "Quality",
+      "Quality Manager (Engineer)",
+      "ERPNext: Internal Audit",
+      "5 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "46",
+      "REG-011",
+      "Monitoring & Measuring Instruments Register",
+      "Quality",
+      "Quality Manager (Engineer)",
+      "ERPNext: Measuring Equipment Register",
+      "While in force + 3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "47",
+      "REG-013",
+      "Roles, Responsibilities and Authorities",
+      "Management",
+      "Managing Director",
+      "ERPNext: Employee",
+      "While in force + 3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "48",
+      "REG-015",
+      "Incoming Material Register",
+      "Quality",
+      "Quality Manager (Engineer)",
+      "ERPNext: Incoming Material Register",
+      "3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "49",
+      "REG-016",
+      "Production Register",
+      "Production",
+      "Production Lead",
+      "ERPNext: Work Order",
+      "3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "50",
+      "REG-018",
+      "Corrective Action Records",
+      "Quality",
+      "Quality Manager (Engineer)",
+      "ERPNext: Quality Action",
+      "5 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "51",
+      "REG-019",
+      "Management Review Register",
+      "Management",
+      "Managing Director",
+      "ERPNext: Quality Meeting",
+      "10 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "52",
+      "REG-020",
+      "Machine & Equipment Register",
+      "Production",
+      "Production Lead",
+      "ERPNext: Asset",
+      "While in force + 3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "53",
+      "REG-021",
+      "Maintenance Register",
+      "Production",
+      "Production Lead",
+      "ERPNext: Maintenance Register",
+      "3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "54",
+      "REG-022",
+      "PO Amendment Record Register",
+      "Sales",
+      "Sales Executive",
+      "ERPNext: Sales Order",
+      "3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "55",
+      "REG-023",
+      "Annual Training Calendar",
+      "Management",
+      "Managing Director",
+      "ERPNext: Training Event",
+      "3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "56",
+      "REG-024",
+      "Dispatch Register",
+      "Sales",
+      "Sales Executive",
+      "ERPNext: Delivery Note",
+      "3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "57",
+      "REG-025",
+      "Customer Feedback Register",
+      "Sales",
+      "Sales Executive",
+      "ERPNext: Quality Feedback",
+      "3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "58",
+      "REG-026",
+      "Customer Drawing Register",
+      "Quality",
+      "Quality Manager (Engineer)",
+      "ERPNext: Controlled Document (this register)",
+      "While in force + 3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "59",
+      "REG-027",
+      "Training Attendance Register",
+      "Management",
+      "Managing Director",
+      "ERPNext: Training Attendance Register",
+      "3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
      ]
     ]
-   }
+   },
+   "revision_date": "2026-12-23"
   },
   {
    "name": "HCCPL/QMS/REG-015",
@@ -4723,7 +5128,7 @@
    "document_type": "REG",
    "clause_reference": "8.4, 8.6",
    "department_label": "QA",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -4804,7 +5209,7 @@
    "document_type": "REG",
    "clause_reference": "8.5.1",
    "department_label": "Production",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -4902,7 +5307,7 @@
    "document_type": "REG",
    "clause_reference": "10.2",
    "department_label": "QA",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -4975,7 +5380,7 @@
    "document_type": "REG",
    "clause_reference": "9.3",
    "department_label": "Mgmt.",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -5032,7 +5437,7 @@
    "document_type": "REG",
    "clause_reference": "7.1.3",
    "department_label": "Maintenance",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -5099,7 +5504,7 @@
    "document_type": "REG",
    "clause_reference": "7.1.3",
    "department_label": "Maintenance",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -5160,7 +5565,7 @@
    "document_type": "REG",
    "clause_reference": "8.2",
    "department_label": "Sales",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -5228,7 +5633,7 @@
    "document_type": "REG",
    "clause_reference": "7.2, 7.3",
    "department_label": "HR",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -5271,7 +5676,7 @@
    "document_type": "REG",
    "clause_reference": "8.6",
    "department_label": "Stores / Dispatch",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -5314,7 +5719,7 @@
    "document_type": "REG",
    "clause_reference": "8.2.1, 9.1.2",
    "department_label": "Sales",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -5372,7 +5777,7 @@
    "document_type": "REG",
    "clause_reference": "7.5",
    "department_label": "QA",
-   "approval_authority": "Director",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
    "revision_number": "00",
@@ -5481,7 +5886,7 @@
    "document_type": "REG",
    "clause_reference": "7.2",
    "department_label": "HR",
-   "approval_authority": "QA Manager",
+   "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-08-20",
    "revision_number": "00",

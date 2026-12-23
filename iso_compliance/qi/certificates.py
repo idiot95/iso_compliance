@@ -22,6 +22,7 @@ import frappe
 from frappe import _
 from frappe.utils import cint, flt
 
+from iso_compliance.issues.report import _revision
 from iso_compliance.qi import tolerance as T
 from iso_compliance.qi.inspection import calibration, drawing_rows, measurements
 from iso_compliance.qi.template import ROWS, is_drawing_template
@@ -198,6 +199,7 @@ def qi_record(name: str) -> dict | None:
 	return {
 		"name": qi.name,
 		"form_no": RECORD_FORM_NO,
+		"issue": _revision(RECORD_FORM_NO),
 		"item_code": qi.item_code,
 		"item_name": qi.item_name,
 		"batch_no": qi.batch_no,
@@ -413,9 +415,9 @@ def mtc_row(row) -> dict | None:
 #: Certificate of Conformity (FRM-030), which replaced the separate 2.1
 #: declaration (FRM-040, retired 2026-10-25).
 EN10204 = {
-	"2.1": {"title": "Certificate of Conformity", "form_no": "HCCPL/QMS/FRM-030", "issue": "Issue 01 / Rev 01"},
-	"2.2": {"title": "Test Report", "form_no": "HCCPL/QMS/FRM-041", "issue": "Issue 01 / Rev 00"},
-	"3.1": {"title": "Inspection Certificate", "form_no": "HCCPL/QMS/FRM-039", "issue": "Issue 01 / Rev 00"},
+	"2.1": {"title": "Certificate of Conformity", "form_no": "HCCPL/QMS/FRM-030"},
+	"2.2": {"title": "Test Report", "form_no": "HCCPL/QMS/FRM-041"},
+	"3.1": {"title": "Inspection Certificate", "form_no": "HCCPL/QMS/FRM-039"},
 }
 
 
@@ -609,7 +611,7 @@ def en10204(delivery_note, doc_type: str, only_rows: list[str] | None = None) ->
 		"type": doc_type,
 		"title": spec["title"],
 		"form_no": spec["form_no"],
-		"issue": spec["issue"],
+		"issue": _revision(spec["form_no"]),
 		"number": f"{dn.name}/{doc_type}",
 		"ref": dn.name,
 		"issued": dn.posting_date,
@@ -682,7 +684,7 @@ def qi_en10204(name: str, doc_type: str) -> dict:
 		"type": doc_type,
 		"title": spec["title"],
 		"form_no": spec["form_no"],
-		"issue": spec["issue"],
+		"issue": _revision(spec["form_no"]),
 		"number": f"{qi.name}/{doc_type}",
 		"ref": qi.name,
 		"issued": qi.report_date,

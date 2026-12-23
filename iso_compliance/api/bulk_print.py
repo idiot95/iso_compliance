@@ -125,6 +125,67 @@ def queue_print_all(
 	return result
 
 
+#: The documents a procedure's pack carries besides the procedure itself.
+PACK_TYPES = ("WI", "FRM", "REG")
+
+
+def get_pack(name: str) -> list[str]:
+	"""A document and what hangs off it, in print order.
+
+	The document first; then the work instructions, forms and registers it
+	references or generates; then the work instructions that name it as their
+	parent, with the forms and registers those generate. Other SOPs, the manual
+	and policies are not pulled in: they print as their own packs. Retired
+	documents are left out. Ordering is explicit (WI, FRM, REG, then number).
+	"""
+	def linked(doc_names):
+		out = set()
+		for child, field in (("Document Link Item", "document"), ("Document Reference", "linked_document")):
+			out.update(frappe.get_all(child, filters={"parenttype": "Controlled Document", "parent": ("in", doc_names),
+				field: ("is", "set")}, pluck=field))
+		return out
+
+	wis = {p for p in frappe.get_all("Document Reference", filters={"parenttype": "Controlled Document",
+		"linked_document": name}, pluck="parent") if p.split("/")[-1].startswith("WI-")}
+	members = linked([name]) | wis
+	members |= linked([n for n in members if n.split("/")[-1].startswith("WI-")] or ["-"])
+	members.discard(name)
+	if not members:
+		return [name]
+	rows = frappe.get_all("Controlled Document", filters={"name": ("in", list(members)),
+		"document_type": ("in", PACK_TYPES), "workflow_state": ("not in", RETIRED_STATES)},
+		fields=["name", "document_type"], order_by="name asc", limit_page_length=0)
+	rows.sort(key=lambda r: (PACK_TYPES.index(r.document_type), r.name))
+	return [name] + [r.name for r in rows]
+
+
+@frappe.whitelist()
+def preview_pack(name: str):
+	"""What print_pack would produce, without building the PDF."""
+	frappe.has_permission("Controlled Document", "print", doc=name, throw=True)
+	names = get_pack(name)
+	return {"count": len(names), "documents": names}
+
+
+@frappe.whitelist()
+def print_pack(name: str, letterhead: str | None = None):
+	"""One PDF: the document and its related WIs, forms and registers."""
+	frappe.has_permission("Controlled Document", "print", doc=name, throw=True)
+	names = get_pack(name)
+	pack = {"doctype": {"Controlled Document": names}, "name": f"{name.split('/')[-1]}-pack-"
+		+ frappe.utils.now_datetime().strftime("%Y-%m-%d"), "format": PRINT_FORMAT, "letterhead": letterhead}
+	if len(names) > ASYNC_THRESHOLD:
+		from frappe.utils.print_format import download_multi_pdf_async
+
+		result = download_multi_pdf_async(**pack)
+		result["count"] = len(names)
+		return result
+
+	from frappe.utils.print_format import _download_multi_pdf
+
+	return _download_multi_pdf(**pack)
+
+
 def _filename(document_type: str | None) -> str:
 	stamp = frappe.utils.now_datetime().strftime("%Y-%m-%d")
 	scope = document_type or "QMS"
