@@ -290,10 +290,10 @@ def _reference_target(text: str | None, resolve: dict) -> str | None:
 #: Designation master gets one record per real role, not one per spelling.
 ROLE_CANON = {
 	# spelling folds
-	# The Engineer holds the Quality Manager role; there is no separate MR (Abdeali, 23 Dec 2026).
-	"Quality Manager / MR": "Quality Manager (Engineer)",
-	"Quality Manager / Management Representative": "Quality Manager (Engineer)",
-	"Quality Manager": "Quality Manager (Engineer)",
+	# The Engineer is the Quality Manager; there is no separate MR (Abdeali, 23 Dec 2026).
+	"Quality Manager / MR": "Quality Manager",
+	"Quality Manager / Management Representative": "Quality Manager",
+	"Quality Manager": "Quality Manager",
 	"Department Heads": "Department Head",
 	# folds onto designations real employees hold (the org chart is the truth):
 	"Management": "Managing Director",
@@ -315,8 +315,8 @@ ROLE_CANON = {
 	"Operators": "Technician",
 	"Equipment Users": "Technician",
 	# accountability folding: a department cannot be audited, its head can
-	"Quality Department": "Quality Manager (Engineer)",
-	"QA Manager": "Quality Manager (Engineer)",
+	"Quality Department": "Quality Manager",
+	"QA Manager": "Quality Manager",
 	"Stores Department": "Storekeeper",
 	"HR Department": "Business Development Manager",
 	# NOT folded: Internal Auditor is a real position awaiting a holder; Department Head is the one

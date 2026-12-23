@@ -12,6 +12,7 @@ frappe.ui.form.on("Controlled Document", {
 	refresh(frm) {
 		if (!frm.is_new()) {
 			frm.add_custom_button(__("With related documents"), () => print_pack(frm), __("Print"));
+			frm.add_custom_button(__("All {0}s", [frm.doc.document_type]), () => print_type(frm), __("Print"));
 		}
 		if (frm.is_new() || frm.doc.docstatus !== 0 || !CD_GUARDED.includes(frm.doc.workflow_state)) return;
 
@@ -77,6 +78,34 @@ function print_pack(frm) {
 			frappe.call({
 				method: "iso_compliance.api.bulk_print.print_pack",
 				args: { name: frm.doc.name },
+				callback() {
+					frappe.show_alert({
+						message: __("Compiling {0} documents. The download will start when ready.", [count]),
+						indicator: "blue",
+					});
+				},
+			});
+		},
+	});
+}
+
+// Every current document of this one's type (all SOPs, all forms ...), as Set by Type in the list.
+function print_type(frm) {
+	const args = { document_type: frm.doc.document_type, include_retired: 0 };
+	frappe.call({
+		method: "iso_compliance.api.bulk_print.preview_selection",
+		args,
+		callback(r) {
+			const count = (r.message && r.message.count) || 0;
+			if (count <= 25) {
+				window.open(
+					`/api/method/iso_compliance.api.bulk_print.print_all?${new URLSearchParams(args).toString()}`
+				);
+				return;
+			}
+			frappe.call({
+				method: "iso_compliance.api.bulk_print.queue_print_all",
+				args,
 				callback() {
 					frappe.show_alert({
 						message: __("Compiling {0} documents. The download will start when ready.", [count]),

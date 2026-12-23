@@ -112,7 +112,8 @@
 
 {{ rp.signatures([
 	(_("Prepared by") ~ ": " ~ ((r.rca_by[0] if r.one in ("rca", "capa") else r.ncr_by[0]) or r.owner or r.reported_by)),
-	(_("Approved by (Quality)") ~ ":"),
+	(_("Approved by (Quality)") ~ ":") if r.one in ("rca", "capa") else
+	(_("Approved by (Managing Director)") ~ ": " ~ (r.approve_by[0] ~ " · " ~ r.approve_by[1] if r.approve_by[0] else "")),
 ]) }}
 <div class="rp-note">{{ _("Printed from the ERP record {0} on {1} by {2}.").format(doc.name, r.printed, r.printed_by) }}</div>
 

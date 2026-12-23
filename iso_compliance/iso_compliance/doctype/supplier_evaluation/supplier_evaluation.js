@@ -7,6 +7,12 @@
 
 const SE_WORDS = [__("Unacceptable"), __("Poor"), __("Acceptable"), __("Good"), __("Excellent")];
 
+// What n stars means for this criterion (RATING_GUIDE in supplier_evaluation.py), or "".
+function se_guide(frm, criterion, n) {
+	const guide = ((frm.doc.__onload || {}).rating_guide || {})[criterion];
+	return guide && n ? `${n} · ${__(guide[n - 1])}` : "";
+}
+
 // Must match DECISION_BANDS in supplier_evaluation.py.
 const SE_BANDS = [
 	[80, "Approved"],
@@ -142,6 +148,7 @@ function se_render_panel(frm) {
 				<div class="se-crit">
 					<div class="se-crit__name">${frappe.utils.escape_html(r.criterion)}</div>
 					<div class="se-crit__meta">${r.weight}% ${auto}</div>
+					<div class="se-guide">${frappe.utils.escape_html(se_guide(frm, r.criterion, parseInt(r.rating) || 0))}</div>
 				</div>
 				<div class="se-rate">${se_stars(r, editable)}<div class="se-word">${word}</div></div>
 			</div>`;
@@ -193,6 +200,8 @@ function se_render_panel(frm) {
 				$(this).toggleClass("se-star--hover", parseInt($(this).attr("data-n")) <= n);
 			});
 		$(this).closest(".se-rate").find(".se-word").text(SE_WORDS[n - 1]);
+		const crit = (frm.doc.criteria || []).find((r) => r.name === $(this).attr("data-row"));
+		if (crit) $(this).closest(".se-row").find(".se-guide").text(se_guide(frm, crit.criterion, n));
 	});
 	field.$wrapper.find(".se-stars").on("mouseleave", function () {
 		$(this).find(".se-star").removeClass("se-star--hover");
@@ -201,6 +210,7 @@ function se_render_panel(frm) {
 			.closest(".se-rate")
 			.find(".se-word")
 			.text(row && row.rating ? SE_WORDS[parseInt(row.rating) - 1] : __("Not rated"));
+		if (row) $(this).closest(".se-row").find(".se-guide").text(se_guide(frm, row.criterion, parseInt(row.rating) || 0));
 	});
 	field.$wrapper.find(".se-dec").on("click", function () {
 		frm.set_value("approval_status", $(this).attr("data-status")).then(() => se_render_panel(frm));
@@ -228,6 +238,7 @@ function se_inject_styles() {
 	.se-crit__name { font-weight: 600; }
 	.se-crit__meta { font-size: var(--text-sm); color: var(--text-muted); }
 	.se-auto { margin-left: 6px; color: var(--blue-600); }
+	.se-guide { font-size: var(--text-sm); color: var(--text-color); min-height: 1.2em; }
 	.se-rate { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; }
 	.se-stars { display: flex; }
 	.se-star { background: none; border: none; padding: 0 2px; font-size: 26px; line-height: 1;

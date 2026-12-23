@@ -92,7 +92,7 @@ def run():
 			doc.custom_step_owner))
 		seen = _walk(a)
 		doc.reload()
-		results.append(_expect("A: walked, Check after Close", seen, ["email", "ncr", "rca", "outcome", "close", "check"]))
+		results.append(_expect("A: walked, Check after Close", seen, ["email", "ncr", "ncr_approve", "rca", "outcome", "close", "check"]))
 		results.append(_expect("A: closed", (doc.status, doc.custom_step), ("Closed", "Closed")))
 		results.append(_expect("A: NCR resolved, linked back", frappe.db.get_value(
 			"Non Conformance", doc.custom_non_conformance, ["status", "custom_issue", "custom_source"]),
@@ -116,14 +116,14 @@ def run():
 		b = _report("Delivery Note", dn, "Product / Material NC", custom_customer_complaint=1, custom_item=item)
 		seen = _walk(b, {"ncr": {"custom_justified": "No", "custom_containment": "", "custom_disposition": ""}})
 		doc = frappe.get_doc("Issue", b)
-		results.append(_expect("Not justified: 6 steps", seen, ["email", "ncr", "outcome", "close"]))
+		results.append(_expect("Not justified: no RCA or Check", seen, ["email", "ncr", "ncr_approve", "outcome", "close"]))
 		results.append(_expect("Not justified: NCR kept, no corrective action",
 			(bool(doc.custom_non_conformance), doc.custom_quality_action, doc.custom_ca_needed, doc.status), (True, None, "No", "Closed")))
 
 		# 3. rework adds a re-inspection
 		c = _report("Delivery Note", dn, "Product / Material NC", custom_customer_complaint=1, custom_item=item)
 		seen = _walk(c, {"ncr": {"custom_disposition": "Rework"}}, stop_at="check")
-		results.append(_expect("Rework: re-inspect added", seen, ["email", "ncr", "reinspect", "rca", "outcome", "close"]))
+		results.append(_expect("Rework: re-inspect added", seen, ["email", "ncr", "ncr_approve", "reinspect", "rca", "outcome", "close"]))
 		engine.complete_step(c, "check", json.dumps({"custom_effectiveness_verified": "No",
 			"custom_effectiveness_evidence": "Repeat complaint"}))
 		doc = frappe.get_doc("Issue", c)
@@ -139,9 +139,9 @@ def run():
 		# 4. internal, no inspection step: NCR then Resolve; Yes adds RCA and Check
 		d = _report("Work Order", wo, "Quantity or Item Discrepancy", custom_qty_received=90)
 		seen = _walk(d, {"resolve": {"custom_ca_needed": "Yes", "custom_ca_reason": "Second time"}})
-		results.append(_expect("Internal with corrective action", seen, ["ncr", "resolve", "rca", "check"]))
+		results.append(_expect("Internal with corrective action", seen, ["ncr", "ncr_approve", "resolve", "rca", "check"]))
 		e = _report("Work Order", wo, "Packaging or Handling Damage")
-		results.append(_expect("Internal without: 4 steps", _walk(e), ["ncr", "resolve"]))
+		results.append(_expect("Internal without corrective action", _walk(e), ["ncr", "ncr_approve", "resolve"]))
 		results.append(_expect("Internal: not a complaint, no customer",
 			frappe.db.get_value("Issue", e, ["custom_customer_complaint", "customer"]), (0, None)))
 

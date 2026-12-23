@@ -98,7 +98,7 @@ FIX_OWNER = {
 #: the Quality department plus everyone whose designation is Engineer or Quality
 #: Manager, wherever they sit. Inspection, the NCR, the root cause and the
 #: effectiveness check are all given from this pool.
-ENG_QUALITY = (("Engineer", "Quality Manager / Management Representative"), ("Quality Manager", "Quality Inspector"),
+ENG_QUALITY = (("Engineer", "Quality Manager"), ("Quality Manager", "Quality Inspector"),
                ("Quality",))
 #: kind of step -> (designations, roles, departments). The people who can be
 #: given it: anyone with one of the designations or in one of the departments
@@ -113,6 +113,8 @@ OWNERS = {
 	"accounts": (("Accountant",), ("Accounts Manager",)),
 	"purchase": (("Purchase Executive",), ("Purchase Manager",)),
 	"production": (("Production Lead", "Foreman"), ("Manufacturing Manager",)),
+	# SOP-013: the Managing Director approves every NCR and its disposition (Abdeali, 23 Dec 2026)
+	"md": (("Managing Director",), ()),
 }
 
 OWNER_LABEL = {
@@ -126,6 +128,7 @@ OWNER_LABEL = {
 	"accounts": "Accounts",
 	"purchase": "Purchase Executive",
 	"production": "Production Lead",
+	"md": "Managing Director",
 	"action_owner": "Action Owner",
 	"action_people": "people responsible for the actions",
 }
@@ -244,6 +247,12 @@ STEPS = {
 			F("custom_replacement", "Replacement", on="ncr", depends_on=MATERIAL + " && doc.custom_customer_complaint",
 			  description="What is being sent to the customer, and on which order."),
 		],
+	},
+	"ncr_approve": {
+		"label": "NCR Approval", "owner": "md", "due": (1, 1, 2), "action": "Approve NCR", "tab": "ncr",
+		"help": "The Managing Director checks the findings and the disposition, then approves. "
+		"Nothing is done with the material before this (SOP-013).",
+		"fields": [],
 	},
 	"reinspect": {
 		"label": "Re-inspect", "owner": "inspector", "due": (2, 3, 5), "action": "Save Re-inspection",
@@ -610,6 +619,8 @@ def build_route(issue_type, complaint=0, has_asset=False, production_affected=Fa
 		steps = ["email", *steps]
 		at = steps.index("check") if "check" in steps else len(steps)
 		steps[at:at] = ["outcome", "close"]
+	if "ncr" in steps:
+		steps.insert(steps.index("ncr") + 1, "ncr_approve")
 	return ["log", *steps, "closed"]
 
 
@@ -632,7 +643,8 @@ def drop_corrective(steps):
 def add_reinspect(steps):
 	steps = list(steps)
 	if "reinspect" not in steps:
-		steps.insert(steps.index("ncr") + 1, "reinspect")
+		after = "ncr_approve" if "ncr_approve" in steps else "ncr"
+		steps.insert(steps.index(after) + 1, "reinspect")
 	return steps
 
 

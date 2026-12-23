@@ -60,13 +60,13 @@ def print_all(
 	include_drafts: int | str = 1,
 	letterhead: str | None = None,
 ):
-	"""Stream one PDF containing every current controlled document.
+	"""Stream one PDF of every current controlled document of one type.
 
-	Called from the Controlled Document list view, or directly:
-	    /api/method/iso_compliance.api.bulk_print.print_all
+	Called from Print > Set by Type, or directly:
 	    /api/method/iso_compliance.api.bulk_print.print_all?document_type=SOP
 	"""
 	frappe.has_permission("Controlled Document", "print", throw=True)
+	_require_type(document_type)
 
 	names = get_current_documents(
 		document_type=document_type,
@@ -95,6 +95,13 @@ def print_all(
 	)
 
 
+def _require_type(document_type):
+	"""The whole QMS in one PDF took too long (Abdeali, 23 Dec 2026): one type, or one SOP's pack."""
+	if not document_type:
+		frappe.throw(_("Choose a document type, or print one SOP with its related documents."),
+			title=_("Document Type Missing"))
+
+
 @frappe.whitelist()
 def queue_print_all(
 	document_type: str | None = None,
@@ -104,6 +111,7 @@ def queue_print_all(
 ):
 	"""Compile the set in a background worker and publish a download link when done."""
 	frappe.has_permission("Controlled Document", "print", throw=True)
+	_require_type(document_type)
 
 	names = get_current_documents(
 		document_type=document_type,

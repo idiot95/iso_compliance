@@ -48,6 +48,68 @@ DECISION_RANK = ("Suspended", "Not Approved", "Provisional", "Approved")
 RATING_BANDS = ((95, "5"), (90, "4"), (80, "3"), (60, "2"), (0, "1"))
 
 
+#: What each star means, per criterion (SOP-005; Abdeali, 23 Dec 2026). Index 0 is one star.
+#: The two computed criteria follow RATING_BANDS; the rest are the evaluator's judgement
+#: over the last 12 months (or the trial order for a new supplier).
+RATING_GUIDE = {
+	"Quality of supplied product / service": [
+		"Below 60% accepted", "60-79% accepted", "80-89% accepted", "90-94% accepted", "95% or more accepted",
+	],
+	"On-time delivery / service": [
+		"Below 60% on time", "60-79% on time", "80-89% on time", "90-94% on time", "95% or more on time",
+	],
+	"Technical capability": [
+		"Cannot make to our drawing or specification",
+		"Makes to drawing only after repeated clarification; tolerances often missed",
+		"Makes to drawing; our incoming inspection still finds occasional errors",
+		"Makes to drawing and tolerance; inspects key characteristics and sends results",
+		"Makes to drawing and tolerance with own test equipment; suggests improvements",
+	],
+	"Price / commercial competitiveness": [
+		"Well above market with no reason given, or prices change without notice",
+		"More than 10% above the best comparable quote",
+		"Within 10% of the best comparable quote",
+		"Within 5% of the best comparable quote; terms as agreed",
+		"Best or within 2% of the best quote; holds price for the agreed period",
+	],
+	"Capacity / resource availability": [
+		"Cannot supply our normal monthly quantity",
+		"Normal quantity only with part deliveries",
+		"Normal quantity on time; peaks are late",
+		"Normal quantity on time; peaks with notice",
+		"Peaks at normal lead time, or keeps stock for us",
+	],
+	"Statutory / regulatory compliance": [
+		"GST registration cancelled or not valid, or a required licence missing",
+		"Repeated GST or e-way bill errors, or late filing that blocks our input credit",
+		"Some document errors, corrected when asked",
+		"One document error, corrected at once",
+		"GST, e-invoice, e-way bill and licences correct; no issues",
+	],
+	"Management system / certifications": [
+		"No quality checks",
+		"Basic checks, few or no records",
+		"No certificate, but documented inspection and test records",
+		"ISO 9001 certificate, renewal pending or from a body that is not accredited",
+		"Valid ISO 9001 (or IATF 16949) certificate from an accredited body",
+	],
+	"Communication & responsiveness": [
+		"Does not respond",
+		"Responds only after repeated follow-up",
+		"Responds after a reminder",
+		"Responds within 2 working days",
+		"Responds the same working day; warns of delays before the due date",
+	],
+	"Corrective action effectiveness": [
+		"No response to a complaint or CAR",
+		"Responded, but the problem came back",
+		"Responded late or without a root cause",
+		"Root cause and fix within 30 days; no recurrence",
+		"Root cause and fix within 15 days; no recurrence (or no complaint in 12 months)",
+	],
+}
+
+
 def _pct_to_rating(pct):
 	for floor, rating in RATING_BANDS:
 		if flt(pct) >= floor:
@@ -56,6 +118,9 @@ def _pct_to_rating(pct):
 
 
 class SupplierEvaluation(Document):
+	def onload(self):
+		self.set_onload("rating_guide", RATING_GUIDE)
+
 	def validate(self):
 		self.default_category()
 		self.seed_criteria()
@@ -77,6 +142,11 @@ class SupplierEvaluation(Document):
 					frappe.bold(len(unrated))
 				),
 				title=_("Evaluation Incomplete"),
+			)
+		if not (self.summary or "").strip():
+			frappe.throw(
+				_("Write the evaluator's remarks: what you saw that supports these ratings and the decision."),
+				title=_("Remarks Missing"),
 			)
 		if (
 			self.recommended_status in DECISION_RANK

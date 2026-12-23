@@ -22,7 +22,7 @@ frappe.listview_settings["Controlled Document"] = {
 	},
 
 	onload(listview) {
-		listview.page.add_inner_button(__("Print Set by Type"), () => {
+		listview.page.add_inner_button(__("Set by Type"), () => {
 			frappe.prompt(
 				[
 					{
@@ -40,10 +40,10 @@ frappe.listview_settings["Controlled Document"] = {
 					},
 				],
 				(values) => print_controlled_set(values.document_type, values.include_retired),
-				__("Print Controlled Set"),
+				__("Print Set by Type"),
 				__("Print")
 			);
-		});
+		}, __("Print"));
 	},
 };
 

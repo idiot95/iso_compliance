@@ -682,10 +682,20 @@ def _do_ncr(issue, steps):
 			issue.custom_ca_needed, issue.custom_ca_reason = "Yes", _("Justified customer complaint about the product.")
 	rework = "reinspect" in keys
 	ncr.custom_reinspection = "Pending" if rework else "Not Required"
-	ncr.custom_approved_by = frappe.session.user
+	if "ncr_approve" not in keys:  # an Issue routed before the approval step existed
+		ncr.custom_approved_by = frappe.session.user
 	ncr.flags.ignore_permissions = True
 	ncr.save()
 	return _set_keys(steps, keys), None
+
+
+def _do_ncr_approve(issue, steps):
+	"""SOP-013: the Managing Director signs the NCR and its disposition."""
+	ncr = frappe.get_doc("Non Conformance", issue.custom_non_conformance)
+	ncr.custom_approved_by = frappe.session.user
+	ncr.flags.ignore_permissions = True
+	ncr.save()
+	return steps, None
 
 
 def _do_reinspect(issue, steps):

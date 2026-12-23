@@ -105,6 +105,8 @@ doctype_js = {
 	"Work Order": ["public/js/inspection_waiting.js", "public/js/qi_work_order.js"],
 	# SOP-006: what waits in Inspection Required, with its Inspect button.
 	"Stock Entry": "public/js/inspection_waiting.js",
+	# SOP-013: Approve NCR and Disposition (Managing Director).
+	"Non Conformance": "public/js/non_conformance.js",
 	"Job Card": "public/js/qi_job_card.js",
 	# Drawing-based inspection: Create › Inspection template (EXTERNAL_CHANGES §5).
 	"BOM": "public/js/qi_start_template.js",
@@ -241,6 +243,10 @@ after_migrate = "iso_compliance.setup.install.after_migrate"
 # order in SOP-004's review slabs cannot be submitted without its approved
 # Techno-Commercial Review (FRM-036). Both logged in EXTERNAL_CHANGES.md.
 doc_events = {
+	# SOP-013: only the Managing Director signs an NCR's disposition, and none resolves unsigned.
+	"Non Conformance": {
+		"validate": "iso_compliance.overrides.non_conformance.validate",
+	},
 	# Drawing-based inspection: limits from tolerances, balloon checks, lock.
 	# Acts only on templates with drawing rows; legacy templates pass through.
 	"Quality Inspection Template": {

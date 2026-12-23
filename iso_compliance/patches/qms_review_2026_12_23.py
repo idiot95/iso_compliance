@@ -12,11 +12,9 @@
 - Forms the HCC print formats already carry get their controlled documents:
   FRM-043 Goods Receipt Note, FRM-044 Order Acknowledgement, FRM-045 Purchase
   Order, FRM-046 Quotation, FRM-047 Packing List.
-- Duplicates go: FRM-018 (Packing Slip, replaced by FRM-047), FRM-022 (same
-  Internal Audit record as FRM-023), FRM-040 (2.1 is printed as FRM-030 since
-  25 Oct 2026), REG-012 (the training records are REG-023 and REG-027), and the
-  empty WI-003, WI-010 and WI-015 (their steps are in SOP-006/008, SOP-013 and
-  SOP-018).
+- Duplicates are withdrawn, not deleted: each becomes Obsolete with Superseded
+  By set, its successor's Supersedes points back, both Change Histories say so,
+  and every row that cited the old number now cites the successor (SUCCESSOR).
 - REG-014 lists every current form and register under its current number.
 - Each unwritten WI names its parent procedure, so it prints in that SOP's pack."""
 
@@ -25,7 +23,6 @@ import json
 import frappe
 from frappe.utils import now_datetime
 
-from iso_compliance.patches.retire_design_development import _retire
 from iso_compliance.seed.controlled_documents import (
 	SEED_BATCH,
 	_create_document,
@@ -37,7 +34,16 @@ PREPARER = "abdeali@hatimcarbon.com"
 APPROVER = "hatim@hatimcarbon.com"
 
 NEW_FORMS = [f"HCCPL/QMS/FRM-0{n}" for n in (43, 44, 45, 46, 47)]
-RETIRED = [f"HCCPL/QMS/{n}" for n in ("FRM-018", "FRM-022", "FRM-040", "REG-012", "WI-003", "WI-010", "WI-015")]
+#: withdrawn document -> the one that carries its record now, and why
+SUCCESSOR = {
+	"FRM-018": ("FRM-047", "Packing Checklist replaced by the Packing List printed from the Shipment."),
+	"FRM-022": ("FRM-023", "Checklist and report are one Internal Audit record."),
+	"FRM-040": ("FRM-030", "The 2.1 declaration is the Certificate of Conformity (since 25 Oct 2026)."),
+	"REG-012": ("REG-027", "Training is recorded in the Training Attendance Register (and REG-023)."),
+	"WI-003": ("SOP-008", "Material issue is covered by SOP-008 (FRM-008)."),
+	"WI-010": ("SOP-013", "Control of nonconforming product is covered by SOP-013."),
+	"WI-015": ("SOP-018", "Breakdown reporting is covered by SOP-018."),
+}
 
 #: One line per SOP for its Change History: what changed in this revision.
 SOP_NOTES = {
@@ -45,13 +51,13 @@ SOP_NOTES = {
 	"SOP-002": "Quality Manager is the Engineer.",
 	"SOP-003": "Training records are REG-023 and REG-027 (REG-012 withdrawn).",
 	"SOP-004": "Order Acknowledgement FRM-044 and Quotation FRM-046 registered and linked; Quality Manager is the Engineer.",
-	"SOP-005": "Purchase Order FRM-045 registered; supplier rating scale and decision bands written in; Quality Manager is the Engineer.",
+	"SOP-005": "Purchase Order FRM-045 registered; supplier rating scale, rating guide per criterion and decision bands written in; evaluator's remarks required.",
 	"SOP-006": "Goods Receipt Note FRM-043 registered and linked.",
 	"SOP-007": "Change of process, material or specification recorded as a Document Change Request.",
 	"SOP-010": "Packing List FRM-047 (Shipment) replaces FRM-018; Dispatch Checklist FRM-019 on the Delivery Note.",
 	"SOP-011": "Quality Manager is the Engineer.",
 	"SOP-012": "References to SOP-008, SOP-010, SOP-013 and SOP-017 linked; Quality Manager is the Engineer.",
-	"SOP-013": "Quality Manager is the Engineer.",
+	"SOP-013": "The Managing Director approves every NCR and its disposition; Quality Manager is the Engineer.",
 	"SOP-014": "Quality Manager is the Engineer.",
 	"SOP-015": "Internal audits recorded in Internal Audit (REG-010, FRM-023); FRM-022 withdrawn.",
 	"SOP-016": "Quality Manager is the Engineer.",
@@ -83,8 +89,8 @@ def execute():
 		if frappe.db.get_value("Controlled Document", name, "workflow_state") == "Draft":
 			frappe.db.set_value("Controlled Document", name, "workflow_state", "Active", update_modified=False)
 
-	for name in RETIRED:
-		_retire(name)
+	for old, (new, why) in SUCCESSOR.items():
+		_supersede(f"HCCPL/QMS/{old}", f"HCCPL/QMS/{new}", why)
 
 	for name in frappe.get_all("Controlled Document", pluck="name"):
 		frappe.db.set_value("Controlled Document", name, "approval_authority", "Managing Director", update_modified=False)
@@ -95,6 +101,42 @@ def execute():
 	_link_parent_procedures(seed)
 	_rewrite_retention_register(by_name["HCCPL/QMS/REG-014"])
 	_stamp_authority(rows_of=NEW_FORMS + [f"HCCPL/QMS/{s}" for s in SOP_NOTES] + ["HCCPL/QMS/REG-014"])
+
+
+def _supersede(old, new, why):
+	"""Withdraw `old` in favour of `new` and keep the trail: Obsolete (never deleted),
+	linked both ways, a Change History row on each, and every Records Generated or
+	References row that cited `old` now cites `new`."""
+	if not (frappe.db.exists("Controlled Document", old) and frappe.db.exists("Controlled Document", new)):
+		return
+	if frappe.db.get_value("Controlled Document", old, "superseded_by") == new:
+		return  # already done
+	o, n = old.split("/")[-1], new.split("/")[-1]
+	today = now_datetime().date()
+	for name, text in ((old, f"Withdrawn: superseded by {n}. {why}"), (new, f"Now also carries the record of {o}, withdrawn. {why}")):
+		doc = frappe.get_doc("Controlled Document", name)
+		doc.append("revisions", {
+			"issue_number": doc.issue_number, "issue_date": doc.issue_date, "revision_number": doc.revision_number,
+			"revision_date": today, "clause_section_affected": "All", "description_of_change": text,
+		})
+		for row in doc.revisions[-1:]:
+			row.db_insert()
+	frappe.db.set_value("Controlled Document", old, {"workflow_state": "Obsolete", "superseded_by": new}, update_modified=False)
+	if not frappe.db.get_value("Controlled Document", new, "supersedes"):
+		frappe.db.set_value("Controlled Document", new, "supersedes", old, update_modified=False)
+	title = frappe.db.get_value("Controlled Document", new, "title")
+	relabel = {
+		"Document Link Item": ("document", {"document_title": title, "document_number": new}),
+		"Document Reference": ("linked_document", {"reference": f"{n} \u2013 {title}"}),
+	}
+	for child, (field, labels) in relabel.items():
+		for row in frappe.get_all(child, {"parenttype": "Controlled Document", field: old}, ["name", "parent"]):
+			if row.parent == old:
+				continue
+			if frappe.db.exists(child, {"parenttype": "Controlled Document", "parent": row.parent, field: new}):
+				frappe.db.delete(child, {"name": row.name})
+			else:
+				frappe.db.set_value(child, row.name, {field: new, **labels}, update_modified=False)
 
 
 def _link_parent_procedures(seed):

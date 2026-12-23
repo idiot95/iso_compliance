@@ -709,8 +709,15 @@
       "step_no": "",
       "step_title": "Rules",
       "responsible": "",
-      "step_content": "<ul><li>Order only from approved suppliers. An urgent exception needs a written reason and a Purchase Manager or Quality Manager. Never order from a suspended supplier.</li><li>Outsourced work is bought and inspected like material.</li><li>Rating: each criterion of the supplier's template (Critical or Non-Critical) is rated 1 to 5 and weighted. Quality and on-time ratings are filled from the last 12 months of receipts: 95% or more is 5, 90% is 4, 80% is 3, 60% is 2, below 60% is 1.</li><li>Decision: a score of 80% or more is Approved, 60% to 79% Provisional, below 60% Not Approved. Approving above the score needs a written reason.</li></ul>",
+      "step_content": "<ul><li>Order only from approved suppliers. An urgent exception needs a written reason and a Purchase Manager or Quality Manager. Never order from a suspended supplier.</li><li>Outsourced work is bought and inspected like material.</li><li>Rating: each criterion of the supplier's template (Critical or Non-Critical) is rated 1 to 5 and weighted. Quality and on-time ratings are filled from the last 12 months of receipts: 95% or more is 5, 90% is 4, 80% is 3, 60% is 2, below 60% is 1.</li><li>Decision: a score of 80% or more is Approved, 60% to 79% Provisional, below 60% Not Approved.</li><li>Remarks: the evaluator writes what supports the ratings and the decision before submitting. Approving above the score needs the reason in the remarks.</li><li>What each rating means is in the Rating guide below and on the evaluation form.</li></ul>",
       "erp_record": ""
+     },
+     {
+      "step_no": "",
+      "step_title": "Rating guide",
+      "responsible": "",
+      "erp_record": "Supplier Evaluation (FRM-005)",
+      "step_content": "<table><thead><tr><th>Criterion</th><th>5</th><th>4</th><th>3</th><th>2</th><th>1</th></tr></thead><tbody><tr><td>Quality of supplied product / service</td><td>95% or more accepted</td><td>90-94% accepted</td><td>80-89% accepted</td><td>60-79% accepted</td><td>Below 60% accepted</td></tr><tr><td>On-time delivery / service</td><td>95% or more on time</td><td>90-94% on time</td><td>80-89% on time</td><td>60-79% on time</td><td>Below 60% on time</td></tr><tr><td>Technical capability</td><td>Makes to drawing and tolerance with own test equipment; suggests improvements</td><td>Makes to drawing and tolerance; inspects key characteristics and sends results</td><td>Makes to drawing; our incoming inspection still finds occasional errors</td><td>Makes to drawing only after repeated clarification; tolerances often missed</td><td>Cannot make to our drawing or specification</td></tr><tr><td>Price / commercial competitiveness</td><td>Best or within 2% of the best quote; holds price for the agreed period</td><td>Within 5% of the best comparable quote; terms as agreed</td><td>Within 10% of the best comparable quote</td><td>More than 10% above the best comparable quote</td><td>Well above market with no reason given, or prices change without notice</td></tr><tr><td>Capacity / resource availability</td><td>Peaks at normal lead time, or keeps stock for us</td><td>Normal quantity on time; peaks with notice</td><td>Normal quantity on time; peaks are late</td><td>Normal quantity only with part deliveries</td><td>Cannot supply our normal monthly quantity</td></tr><tr><td>Statutory / regulatory compliance</td><td>GST, e-invoice, e-way bill and licences correct; no issues</td><td>One document error, corrected at once</td><td>Some document errors, corrected when asked</td><td>Repeated GST or e-way bill errors, or late filing that blocks our input credit</td><td>GST registration cancelled or not valid, or a required licence missing</td></tr><tr><td>Management system / certifications</td><td>Valid ISO 9001 (or IATF 16949) certificate from an accredited body</td><td>ISO 9001 certificate, renewal pending or from a body that is not accredited</td><td>No certificate, but documented inspection and test records</td><td>Basic checks, few or no records</td><td>No quality checks</td></tr><tr><td>Communication & responsiveness</td><td>Responds the same working day; warns of delays before the due date</td><td>Responds within 2 working days</td><td>Responds after a reminder</td><td>Responds only after repeated follow-up</td><td>Does not respond</td></tr><tr><td>Corrective action effectiveness</td><td>Root cause and fix within 15 days; no recurrence (or no complaint in 12 months)</td><td>Root cause and fix within 30 days; no recurrence</td><td>Responded late or without a root cause</td><td>Responded, but the problem came back</td><td>No response to a complaint or CAR</td></tr></tbody></table><p>Judged over the last 12 months, or on the trial order for a new supplier.</p>"
      }
     ],
     "records_generated": [
@@ -1606,7 +1613,11 @@
      },
      {
       "role": "Quality Manager",
-      "responsibility": "Decides what happens to it."
+      "responsibility": "Proposes what happens to it."
+     },
+     {
+      "role": "Managing Director",
+      "responsibility": "Approves every NCR and its disposition."
      },
      {
       "role": "Storekeeper",
@@ -1643,15 +1654,15 @@
      {
       "step_no": "3",
       "step_title": "Decide",
-      "responsible": "Quality Manager",
-      "step_content": "<p>Return, rework, repair, re-grade, accept under concession, or scrap.</p>",
+      "responsible": "Quality Manager; Managing Director",
+      "step_content": "<p>The Quality Manager proposes: return, rework, repair, re-grade, accept under concession, or scrap. The Managing Director approves the NCR and the disposition (Disposition Approved By on the NCR) before anything is done with the material.</p>",
       "erp_record": "NCR"
      },
      {
       "step_no": "4",
       "step_title": "Concession",
-      "responsible": "Quality Manager; Sales Executive; Sales Manager",
-      "step_content": "<p>The Quality Manager accepts it. If the customer gets it as it is, Sales gets the customer's written approval and the Sales Manager approves.</p>",
+      "responsible": "Quality Manager; Managing Director; Sales Executive; Sales Manager",
+      "step_content": "<p>The Quality Manager proposes it and the Managing Director approves. If the customer gets it as it is, Sales gets the customer's written approval and the Sales Manager approves.</p>",
       "erp_record": "NCR; Quality Inspection"
      },
      {
@@ -1686,7 +1697,7 @@
       "step_no": "",
       "step_title": "Rules",
       "responsible": "",
-      "step_content": "<ul><li>Stock in Rejected is never issued or sent.</li><li>For a complaint, the NCR can be sent to the customer from the Issue as the NCR Report (FRM-020), in their own email thread.</li><li>Disposition is decided only for goods. A complaint about a document, a delivery or a service has no material to decide on.</li></ul>",
+      "step_content": "<ul><li>Stock in Rejected is never issued or sent.</li><li>No disposition is carried out, and no NCR closed, before the Managing Director approves it.</li><li>For a complaint, the NCR can be sent to the customer from the Issue as the NCR Report (FRM-020), in their own email thread.</li><li>Disposition is decided only for goods. A complaint about a document, a delivery or a service has no material to decide on.</li></ul>",
       "erp_record": ""
      }
     ],
@@ -1708,7 +1719,7 @@
       "title": "Corrective Action Records"
      }
     ],
-    "workflow": "Found → NCR → Segregate → Decide → Return / Rework / Re-grade / Concession / Scrap → Re-inspect → Close → Corrective action if needed"
+    "workflow": "Found → NCR → Segregate → Decide → MD approves → Return / Rework / Re-grade / Concession / Scrap → Re-inspect → Close → Corrective action if needed"
    },
    "revision_date": "2026-12-23"
   },
@@ -4532,7 +4543,7 @@
       "POL, QM, SOP, WI",
       "All controlled documents (current and superseded revisions)",
       "Quality",
-      "Quality Manager (Engineer)",
+      "QM",
       "ERPNext: Controlled Document",
       "Current + all superseded revisions",
       "Not deleted"
@@ -4542,7 +4553,7 @@
       "FRM-001",
       "Document Change Request",
       "Quality",
-      "Quality Manager (Engineer)",
+      "QM",
       "ERPNext: Document Change Request",
       "3 years",
       "Delete in ERPNext with MD approval; shred printouts"
@@ -4572,7 +4583,7 @@
       "FRM-006",
       "Incoming Inspection Report",
       "Quality",
-      "Quality Manager (Engineer)",
+      "QM",
       "ERPNext: Quality Inspection",
       "3 years",
       "Delete in ERPNext with MD approval; shred printouts"
@@ -4602,7 +4613,7 @@
       "FRM-009",
       "In-Process Inspection Report",
       "Quality",
-      "Quality Manager (Engineer)",
+      "QM",
       "ERPNext: Quality Inspection",
       "3 years",
       "Delete in ERPNext with MD approval; shred printouts"
@@ -4612,7 +4623,7 @@
       "FRM-010",
       "Final Inspection Report (PDI)",
       "Quality",
-      "Quality Manager (Engineer)",
+      "QM",
       "ERPNext: Quality Inspection",
       "3 years",
       "Delete in ERPNext with MD approval; shred printouts"
@@ -4632,7 +4643,7 @@
       "FRM-020",
       "Nonconforming Product Report (NCR)",
       "Quality",
-      "Quality Manager (Engineer)",
+      "QM",
       "ERPNext: Non Conformance",
       "5 years",
       "Delete in ERPNext with MD approval; shred printouts"
@@ -4642,7 +4653,7 @@
       "FRM-021",
       "Corrective Action Request (CAR)",
       "Quality",
-      "Quality Manager (Engineer)",
+      "QM",
       "ERPNext: Quality Action",
       "5 years",
       "Delete in ERPNext with MD approval; shred printouts"
@@ -4650,9 +4661,9 @@
      [
       "13",
       "FRM-023",
-      "Internal Audit Report",
+      "Internal Audit Report (replaces FRM-022)",
       "Quality",
-      "Quality Manager (Engineer)",
+      "QM",
       "ERPNext: Internal Audit",
       "5 years",
       "Delete in ERPNext with MD approval; shred printouts"
@@ -4672,7 +4683,7 @@
       "FRM-025",
       "Calibration Record",
       "Quality",
-      "Quality Manager (Engineer)",
+      "QM",
       "ERPNext: Asset",
       "3 years",
       "Delete in ERPNext with MD approval; shred printouts"
@@ -4702,7 +4713,7 @@
       "FRM-028",
       "Customer Complaint Report",
       "Quality",
-      "Quality Manager (Engineer)",
+      "QM",
       "ERPNext: Issue",
       "5 years",
       "Delete in ERPNext with MD approval; shred printouts"
@@ -4712,7 +4723,7 @@
       "FRM-029",
       "Product Release Note",
       "Quality",
-      "Quality Manager (Engineer)",
+      "QM",
       "ERPNext: Delivery Note",
       "3 years",
       "Delete in ERPNext with MD approval; shred printouts"
@@ -4720,9 +4731,9 @@
      [
       "20",
       "FRM-030",
-      "Certificate of Conformity (CoC)",
+      "Certificate of Conformity (CoC) (replaces FRM-040)",
       "Quality",
-      "Quality Manager (Engineer)",
+      "QM",
       "ERPNext: Delivery Note",
       "3 years",
       "Delete in ERPNext with MD approval; shred printouts"
@@ -4732,7 +4743,7 @@
       "FRM-031",
       "Training Evaluation & Effectiveness Record",
       "Quality",
-      "Quality Manager (Engineer)",
+      "QM",
       "ERPNext: Training Result",
       "3 years",
       "Delete in ERPNext with MD approval; shred printouts"
@@ -4742,7 +4753,7 @@
       "FRM-032",
       "Risk & Opportunity Assessment",
       "Quality",
-      "Quality Manager (Engineer)",
+      "QM",
       "ERPNext: Risk and Opportunity",
       "3 years",
       "Delete in ERPNext with MD approval; shred printouts"
@@ -4792,7 +4803,7 @@
       "FRM-038",
       "Sampling & Inspection Record",
       "Quality",
-      "Quality Manager (Engineer)",
+      "QM",
       "ERPNext: Quality Inspection",
       "3 years",
       "Delete in ERPNext with MD approval; shred printouts"
@@ -4802,7 +4813,7 @@
       "FRM-039",
       "3.1 Detailed Inspection Report (EN 10204)",
       "Quality",
-      "Quality Manager (Engineer)",
+      "QM",
       "ERPNext: Delivery Note",
       "3 years",
       "Delete in ERPNext with MD approval; shred printouts"
@@ -4812,7 +4823,7 @@
       "FRM-041",
       "2.2 Inspection Report (EN 10204)",
       "Quality",
-      "Quality Manager (Engineer)",
+      "QM",
       "ERPNext: Delivery Note",
       "3 years",
       "Delete in ERPNext with MD approval; shred printouts"
@@ -4870,7 +4881,7 @@
      [
       "35",
       "FRM-047",
-      "Packing List",
+      "Packing List (replaces FRM-018)",
       "Stores",
       "Storekeeper",
       "ERPNext: Shipment",
@@ -4882,7 +4893,7 @@
       "REG-001",
       "Master Document Register",
       "Quality",
-      "Quality Manager (Engineer)",
+      "QM",
       "ERPNext: Controlled Document",
       "While in force + 3 years",
       "Delete in ERPNext with MD approval; shred printouts"
@@ -4952,7 +4963,7 @@
       "REG-008",
       "Customer Complaint Register",
       "Quality",
-      "Quality Manager (Engineer)",
+      "QM",
       "ERPNext: Issue",
       "5 years",
       "Delete in ERPNext with MD approval; shred printouts"
@@ -4962,7 +4973,7 @@
       "REG-009",
       "Nonconforming Product Register",
       "Quality",
-      "Quality Manager (Engineer)",
+      "QM",
       "ERPNext: Non Conformance",
       "5 years",
       "Delete in ERPNext with MD approval; shred printouts"
@@ -4972,7 +4983,7 @@
       "REG-010",
       "Internal Audit Register",
       "Quality",
-      "Quality Manager (Engineer)",
+      "QM",
       "ERPNext: Internal Audit",
       "5 years",
       "Delete in ERPNext with MD approval; shred printouts"
@@ -4982,7 +4993,7 @@
       "REG-011",
       "Monitoring & Measuring Instruments Register",
       "Quality",
-      "Quality Manager (Engineer)",
+      "QM",
       "ERPNext: Measuring Equipment Register",
       "While in force + 3 years",
       "Delete in ERPNext with MD approval; shred printouts"
@@ -5002,7 +5013,7 @@
       "REG-015",
       "Incoming Material Register",
       "Quality",
-      "Quality Manager (Engineer)",
+      "QM",
       "ERPNext: Incoming Material Register",
       "3 years",
       "Delete in ERPNext with MD approval; shred printouts"
@@ -5022,7 +5033,7 @@
       "REG-018",
       "Corrective Action Records",
       "Quality",
-      "Quality Manager (Engineer)",
+      "QM",
       "ERPNext: Quality Action",
       "5 years",
       "Delete in ERPNext with MD approval; shred printouts"
@@ -5102,7 +5113,7 @@
       "REG-026",
       "Customer Drawing Register",
       "Quality",
-      "Quality Manager (Engineer)",
+      "QM",
       "ERPNext: Controlled Document (this register)",
       "While in force + 3 years",
       "Delete in ERPNext with MD approval; shred printouts"
@@ -5110,7 +5121,7 @@
      [
       "59",
       "REG-027",
-      "Training Attendance Register",
+      "Training Attendance Register (replaces REG-012)",
       "Management",
       "Managing Director",
       "ERPNext: Training Attendance Register",
