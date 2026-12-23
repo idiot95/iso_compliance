@@ -16,7 +16,10 @@
   By set, its successor's Supersedes points back, both Change Histories say so,
   and every row that cited the old number now cites the successor (SUCCESSOR).
 - REG-014 lists every current form and register under its current number.
-- Each unwritten WI names its parent procedure, so it prints in that SOP's pack."""
+- Each unwritten WI names its parent procedure, so it prints in that SOP's pack.
+- The SOPs are decluttered to the SOP writing rules, and the set goes from 17 to 15:
+  SOP-007 merges into SOP-008 (Production Planning & Process Control), SOP-011 into
+  SOP-006 (Receipt, Identification & Traceability), whose inspection steps move to SOP-012."""
 
 import json
 
@@ -43,32 +46,37 @@ SUCCESSOR = {
 	"WI-003": ("SOP-008", "Material issue is covered by SOP-008 (FRM-008)."),
 	"WI-010": ("SOP-013", "Control of nonconforming product is covered by SOP-013."),
 	"WI-015": ("SOP-018", "Breakdown reporting is covered by SOP-018."),
+	"SOP-007": ("SOP-008", "Production planning merged into SOP-008, Production Planning & Process Control."),
+	"SOP-011": ("SOP-006", "Identification and traceability merged into SOP-006, Receipt, Identification & Traceability."),
 }
+#: SOPs whose title or clause changed in the merge (reseed_sop_text writes neither)
+RETITLED = ("SOP-006", "SOP-008", "SOP-015")
 
 #: One line per SOP for its Change History: what changed in this revision.
 SOP_NOTES = {
-	"SOP-001": "Approval by the Managing Director; REG-026 named Customer Drawing Register; Quality Manager is the Engineer.",
-	"SOP-002": "Quality Manager is the Engineer.",
-	"SOP-003": "Training records are REG-023 and REG-027 (REG-012 withdrawn).",
-	"SOP-004": "Order Acknowledgement FRM-044 and Quotation FRM-046 registered and linked; Quality Manager is the Engineer.",
-	"SOP-005": "Purchase Order FRM-045 registered; supplier rating scale, rating guide per criterion and decision bands written in; evaluator's remarks required.",
-	"SOP-006": "Goods Receipt Note FRM-043 registered and linked.",
-	"SOP-007": "Change of process, material or specification recorded as a Document Change Request.",
-	"SOP-010": "Packing List FRM-047 (Shipment) replaces FRM-018; Dispatch Checklist FRM-019 on the Delivery Note.",
-	"SOP-011": "Quality Manager is the Engineer.",
-	"SOP-012": "References to SOP-008, SOP-010, SOP-013 and SOP-017 linked; Quality Manager is the Engineer.",
-	"SOP-013": "The Managing Director approves every NCR and its disposition; Quality Manager is the Engineer.",
-	"SOP-014": "Quality Manager is the Engineer.",
-	"SOP-015": "Internal audits recorded in Internal Audit (REG-010, FRM-023); FRM-022 withdrawn.",
-	"SOP-016": "Quality Manager is the Engineer.",
-	"SOP-017": "Quality Manager is the Engineer.",
-	"SOP-018": "Machines, PM, PM log and repairs recorded in Asset, Asset Maintenance, FRM-027 and FRM-026; Engineer maintains.",
+	"SOP-001": "Decluttered to the SOP writing rules: job titles, one action per step, plain wording, no contractions. Approval by the Managing Director; withdrawn documents kept, never deleted; requirement convention stated; REG-026 named Customer Drawing Register.",
+	"SOP-002": "Decluttered to the SOP writing rules: job titles, one action per step, plain wording, no contractions. Score bands stated; a High or Very High risk gets a corrective action.",
+	"SOP-003": "Decluttered to the SOP writing rules: job titles, one action per step, plain wording, no contractions. Business Development Manager runs induction and training; training records REG-023 and REG-027 (REG-012 withdrawn).",
+	"SOP-004": "Decluttered to the SOP writing rules: job titles, one action per step, plain wording, no contractions. Order Acknowledgement FRM-044 and Quotation FRM-046 linked; complaint reply times stated; MD decides declined enquiries.",
+	"SOP-005": "Decluttered to the SOP writing rules: job titles, one action per step, plain wording, no contractions. Purchase Order FRM-045; rating scale, rating guide, decision bands and evaluator's remarks; MD approves exceptions.",
+	"SOP-006": "Decluttered to the SOP writing rules: job titles, one action per step, plain wording, no contractions. Now Receipt, Identification & Traceability: takes in SOP-011 (withdrawn); its inspection steps move to SOP-012.",
+	"SOP-008": "Decluttered to the SOP writing rules: job titles, one action per step, plain wording, no contractions. Now Production Planning & Process Control: takes in SOP-007 (withdrawn), with change control by Document Change Request.",
+	"SOP-010": "Decluttered to the SOP writing rules: job titles, one action per step, plain wording, no contractions. Packing List FRM-047 (Shipment) replaces FRM-018; Dispatch Checklist FRM-019 on the Delivery Note.",
+	"SOP-012": "Decluttered to the SOP writing rules: job titles, one action per step, plain wording, no contractions. Takes in incoming and final inspection from SOP-006; release authority stated; Cpk reviewed at Management Review.",
+	"SOP-013": "Decluttered to the SOP writing rules: job titles, one action per step, plain wording, no contractions. The Managing Director approves every NCR and its disposition; the Sales Executive gets the customer's concession.",
+	"SOP-014": "Decluttered to the SOP writing rules: job titles, one action per step, plain wording, no contractions. Rules that raise a CAR stated in full; the Engineer finds the root cause.",
+	"SOP-015": "Decluttered to the SOP writing rules: job titles, one action per step, plain wording, no contractions. Internal audits recorded in Internal Audit (REG-010, FRM-023); FRM-022 withdrawn; auditor defined.",
+	"SOP-016": "Decluttered to the SOP writing rules: job titles, one action per step, plain wording, no contractions. Chaired by the Managing Director; when an extra review is held; changes to the QMS added to the decisions.",
+	"SOP-017": "Decluttered to the SOP writing rules: job titles, one action per step, plain wording, no contractions. Calibration at a traceable standard or accredited lab; damaged instruments reported at once.",
+	"SOP-018": "Decluttered to the SOP writing rules: job titles, one action per step, plain wording, no contractions. Isolation before maintenance (WARNING); machines, PM and repairs recorded in Asset, Asset Maintenance, FRM-027 and FRM-026.",
 }
+
 
 
 def execute():
 	if not frappe.db.exists("DocType", "Controlled Document"):
 		return
+	start = now_datetime()
 	seed = load_seed()
 	by_name = {d["name"]: d for d in seed}
 	resolve = {d["legacy_document_number"]: d["name"] for d in seed}
@@ -98,9 +106,10 @@ def execute():
 	for short, note in SOP_NOTES.items():
 		reseed_sop_text(names=[f"HCCPL/QMS/{short}"], note=note, commit=False)
 
+	_retitle(by_name)
 	_link_parent_procedures(seed)
 	_rewrite_retention_register(by_name["HCCPL/QMS/REG-014"])
-	_stamp_authority(rows_of=NEW_FORMS + [f"HCCPL/QMS/{s}" for s in SOP_NOTES] + ["HCCPL/QMS/REG-014"])
+	_stamp_authority(start)
 
 
 def _supersede(old, new, why):
@@ -137,6 +146,24 @@ def _supersede(old, new, why):
 				frappe.db.delete(child, {"name": row.name})
 			else:
 				frappe.db.set_value(child, row.name, {field: new, **labels}, update_modified=False)
+
+
+def _retitle(by_name):
+	"""Title and clause of the merged SOPs, and the citations of them in other documents."""
+	for short in RETITLED:
+		name = f"HCCPL/QMS/{short}"
+		if not frappe.db.exists("Controlled Document", name):
+			continue
+		entry = by_name[name]
+		frappe.db.set_value("Controlled Document", name, {"title": entry["title"],
+			"clause_reference": entry.get("clause_reference")}, update_modified=False)
+		frappe.db.sql("update `tabDocument Reference` set reference=%s where linked_document=%s and parenttype='Controlled Document'",
+			(f"{short} \u2013 {entry['title']}", name))
+		frappe.db.sql("update `tabDocument Link Item` set document_title=%s where document=%s and parenttype='Controlled Document'",
+			(entry["title"], name))
+	# WI-002 (incoming inspection) now sits under SOP-012 only
+	frappe.db.delete("Document Reference", {"parenttype": "Controlled Document", "parent": "HCCPL/QMS/WI-002",
+		"linked_document": "HCCPL/QMS/SOP-006"})
 
 
 def _link_parent_procedures(seed):
@@ -181,10 +208,10 @@ def _rewrite_retention_register(entry):
 		frappe.flags.in_import = False
 
 
-def _stamp_authority(rows_of):
+def _stamp_authority(start):
 	"""Prepared and reviewed by Abdeali, approved by Hatim Mogul, on every Active or Approved
-	document that has no stamps yet. The Change History row is stamped only where this patch
-	wrote it (`rows_of`): older rows say their authority was not recorded, and stay so."""
+	document that has no stamps yet, and on every Change History row this patch wrote (made
+	since `start`). Older rows say their authority was not recorded, and stay so."""
 	if not (frappe.db.exists("User", PREPARER) and frappe.db.exists("User", APPROVER)):
 		return
 	names = {u: frappe.db.get_value("User", u, "full_name") for u in (PREPARER, APPROVER)}
@@ -197,9 +224,6 @@ def _stamp_authority(rows_of):
 	for name in frappe.get_all("Controlled Document",
 		{"workflow_state": ("in", ("Active", "Approved")), "approved_by": ("is", "not set")}, pluck="name"):
 		frappe.db.set_value("Controlled Document", name, stamps, update_modified=False)
-		if name not in rows_of:
-			continue
-		row = frappe.get_all("Document Revision", {"parent": name, "parenttype": "Controlled Document",
-			"approved_by": ("is", "not set")}, pluck="name", order_by="idx desc", limit=1)
-		if row:
-			frappe.db.set_value("Document Revision", row[0], stamps, update_modified=False)
+	for row in frappe.get_all("Document Revision", {"parenttype": "Controlled Document", "creation": (">=", start),
+		"approved_by": ("is", "not set")}, pluck="name"):
+		frappe.db.set_value("Document Revision", row, stamps, update_modified=False)
