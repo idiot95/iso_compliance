@@ -237,12 +237,12 @@ function qi_start_dialog(frm) {
 		if (!pr) return;
 		const { message: doc } = await frappe.call({ method: "frappe.client.get", args: { doctype: "Purchase Receipt", name: pr } });
 		st.rows = doc.items;
-		d.set_df_property("pr_row", "options", doc.items.map((i) => ({ value: i.name, label: `${i.idx}. ${i.item_code} · ${i.item_name} · ${i.received_stock_qty || i.stock_qty} ${i.stock_uom}` })));
+		d.set_df_property("pr_row", "options", doc.items.map((i) => ({ value: i.name, label: `${i.idx}. ${i.item_code} · ${i.custom_bom_no || i.item_name} · ${i.received_stock_qty || i.stock_qty} ${i.stock_uom}` })));
 		d.set_value("pr_row", doc.items[0] && doc.items[0].name);
 	};
 	d.fields_dict.pr_row.df.onchange = () => {
 		const row = (st.rows || []).find((i) => i.name === d.get_value("pr_row"));
-		Object.assign(st, { item: row && row.item_code, bom: null, explicit: null });
+		Object.assign(st, { item: row && row.item_code, bom: row && row.custom_bom_no, explicit: null });
 		plan();
 	};
 	d.fields_dict.job_card.df.onchange = async () => {

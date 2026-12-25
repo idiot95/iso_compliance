@@ -274,7 +274,9 @@ doc_events = {
 	# a Suspended supplier blocks.
 	"Purchase Order": {
 		# A raw-material line ticks the supplier for evaluation.
-		"validate": "iso_compliance.overrides.purchase_order.tick_raw_material_supplier",
+		# The line's BOM comes from its Sales Order line.
+		"validate": ["iso_compliance.overrides.purchase_order.tick_raw_material_supplier",
+			"iso_compliance.overrides.line_bom.pull_from_order"],
 		"before_submit": "iso_compliance.overrides.purchase_order.check_supplier_approval",
 	},
 	# The same supplier check and raw-material tick when buying without a Purchase Order.
@@ -288,10 +290,12 @@ doc_events = {
 	# receiving checks; posting flags the receipt for Engineering's inspection.
 	"Purchase Receipt": {
 		"validate": ["iso_compliance.overrides.purchase_receipt.validate", "iso_compliance.overrides.inspection_flow.pr_validate",
-			"iso_compliance.overrides.purchase_order.tick_raw_material_supplier"],
+			"iso_compliance.overrides.purchase_order.tick_raw_material_supplier",
+			"iso_compliance.overrides.line_bom.pull_from_order"],
 		"before_submit": ["iso_compliance.overrides.purchase_receipt.before_submit", "iso_compliance.overrides.inspection_flow.pr_before_submit",
 			"iso_compliance.overrides.purchase_order.check_supplier_without_order"],
-		"on_submit": "iso_compliance.overrides.inspection_flow.pr_on_submit",
+		"on_submit": ["iso_compliance.overrides.inspection_flow.pr_on_submit",
+			"iso_compliance.overrides.line_bom.receipt_to_batches"],
 	},
 	# Finished goods of QC groups wait in Inspection Required; only their
 	# inspection's transfer moves them out.
@@ -315,7 +319,8 @@ doc_events = {
 		"on_update": "iso_compliance.overrides.inspection_flow.item_group_on_update",
 	},
 	# SOP-006 step 3: a batch born from a goods receipt records its supplier,
-	# so identity can be traced back from the shop floor.
+	# so identity can be traced back from the shop floor. A batch born from a
+	# Work Order records its BOM.
 	"Batch": {
 		"before_insert": "iso_compliance.overrides.batch.before_insert",
 	},

@@ -350,6 +350,8 @@ def waiting(reference_type: str, reference_name: str) -> list[dict]:
 		                              "child_row_reference": r.name, "docstatus": ("<", 2)}, ["name", "docstatus"], as_dict=True)
 		lot = flt(r.get(STOCK_QTY[reference_type]))
 		out.append({"row": r.name, "idx": r.idx, "item_code": r.item_code, "item_name": r.item_name, "qty": lot,
+		            # a receipt's BOM is on its line, a Manufacture entry's on the entry
+		            "bom_no": r.get("custom_bom_no") if reference_type == "Purchase Receipt" else doc.get("bom_no"),
 		            "default_sample": default_sample(lot),
 		            "uom": r.stock_uom, "release": r.get("custom_release_warehouse"),
 		            "inspection": qi and qi.name, "state": "done" if qi and qi.docstatus == 1 else "started" if qi else "todo"})
@@ -408,12 +410,12 @@ def start_inspection(reference_type: str, reference_name: str, row: str, sample_
 	if reference_type == "Purchase Receipt":
 		return _open_inspection(
 			inspection_type="Incoming", stage="Incoming", reference_type=reference_type, reference_name=reference_name,
-			row=row, item_code=src.item_code, lot=w["qty"], batch_no=_row_batch(src), sample=sample_size,
-			extra={"custom_supplier_cert": doc.get("custom_material_test_certificate")})
+			row=row, item_code=src.item_code, lot=w["qty"], batch_no=_row_batch(src), bom_no=w["bom_no"], sample=sample_size,
+			extra={"bom_no": w["bom_no"], "custom_supplier_cert": doc.get("custom_material_test_certificate")})
 	return _open_inspection(
 		inspection_type="Outgoing", stage="Final", reference_type=reference_type, reference_name=reference_name,
-		row=row, item_code=src.item_code, lot=w["qty"], batch_no=_row_batch(src), bom_no=doc.get("bom_no"), sample=sample_size,
-		extra={"custom_work_order": doc.get("work_order"), "bom_no": doc.get("bom_no"),
+		row=row, item_code=src.item_code, lot=w["qty"], batch_no=_row_batch(src), bom_no=w["bom_no"], sample=sample_size,
+		extra={"custom_work_order": doc.get("work_order"), "bom_no": w["bom_no"],
 		       "custom_customer": _wo_customer(doc.get("work_order"))})
 
 

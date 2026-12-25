@@ -2075,5 +2075,47 @@
   "label": "Re-checked on",
   "insert_after": "custom_tcr_rechecked_by",
   "read_only": 1
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Purchase Order Item-custom_bom_no",
+  "dt": "Purchase Order Item",
+  "fieldname": "custom_bom_no",
+  "fieldtype": "Link",
+  "options": "BOM",
+  "label": "BOM",
+  "insert_after": "item_name",
+  "link_filters": "[[\"BOM\",\"item\",\"=\",\"eval:doc.item_code\"],[\"BOM\",\"docstatus\",\"=\",1],[\"BOM\",\"is_active\",\"=\",1]]",
+  "module": "ISO Compliance",
+  "print_hide": 1,
+  "description": "From the Sales Order line, or chosen here. Never the item's default."
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Purchase Receipt Item-custom_bom_no",
+  "dt": "Purchase Receipt Item",
+  "fieldname": "custom_bom_no",
+  "fieldtype": "Link",
+  "options": "BOM",
+  "label": "BOM",
+  "insert_after": "item_name",
+  "link_filters": "[[\"BOM\",\"item\",\"=\",\"eval:doc.item_code\"],[\"BOM\",\"docstatus\",\"=\",1],[\"BOM\",\"is_active\",\"=\",1]]",
+  "module": "ISO Compliance",
+  "print_hide": 1,
+  "description": "From the Purchase Order line, or chosen here. The incoming inspection uses its plan."
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Batch-custom_bom_no",
+  "dt": "Batch",
+  "fieldname": "custom_bom_no",
+  "fieldtype": "Link",
+  "options": "BOM",
+  "label": "BOM",
+  "insert_after": "item_name",
+  "link_filters": "[[\"BOM\",\"item\",\"=\",\"eval:doc.item\"],[\"BOM\",\"docstatus\",\"=\",1],[\"BOM\",\"is_active\",\"=\",1]]",
+  "module": "ISO Compliance",
+  "in_standard_filter": 1,
+  "description": "From the Work Order or the Purchase Receipt. Choose it here if it is blank. Printed on the stock label."
  }
 ]

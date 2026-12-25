@@ -3,7 +3,9 @@
 
 """Material identification labels: eight or forty to an A4 sheet, or one per
 label on a thermal roll. Each carries the item code and name, the batch (as a
-barcode), and for received material the supplier and date of receipt.
+barcode), and for received material the supplier and date of receipt. The BOM
+number stands above the barcode when it is known: an item code is a generic
+shape, the BOM says which product it is.
 
 SOP-006 step 3 asks that accepted material be identified so that identity and
 traceability hold through storage and into production. The label is how that
@@ -48,6 +50,8 @@ import re
 import frappe
 from frappe import _
 from frappe.utils import format_date
+
+from iso_compliance.overrides.line_bom import FIELD as BOM_FIELD, batch_boms
 
 LOGO = "/assets/iso_compliance/images/hcc-mark.png"
 
@@ -224,6 +228,8 @@ def render_sheet(doctype: str, name: str, rows, guides: int | str = 0, layout: s
 	doc = frappe.get_doc(doctype, name)
 	header = _incoming_header(doc) if SUPPORTED[doctype] == "incoming" else _outgoing_header(doc)
 	so_by_idx = _sales_orders_by_idx(doc) if SUPPORTED[doctype] == "outgoing" else {}
+	boms = batch_boms({row.get("batch_no") for row in rows or []})
+	line_boms = {line.idx: line.get(BOM_FIELD) for line in doc.get("items") or []}
 
 	labels = []
 	for row in rows or []:
@@ -236,6 +242,7 @@ def render_sheet(doctype: str, name: str, rows, guides: int | str = 0, layout: s
 				"item_name": row.get("item_name") or row.get("item_code"),
 				"item_code": row.get("item_code"),
 				"batch_no": row.get("batch_no"),
+				"bom": boms.get(row.get("batch_no")) or line_boms.get(frappe.utils.cint(row.get("idx"))),
 			}
 		)
 		if so_by_idx:
@@ -293,6 +300,10 @@ def _label_html(ctx: dict, kind: str) -> str:
 		)
 	)
 
+	bom = ctx.get("bom") or ""
+	# some BOM numbers start with "BOM" already
+	bom_line = f'<div class="hcc-bom">{esc(bom if bom.startswith("BOM") else _("BOM {0}").format(bom))}</div>' if bom else ""
+
 	if kind == "stock":
 		facts = [
 			(_("Supplier"), ctx.get("supplier")),
@@ -322,7 +333,7 @@ def _label_html(ctx: dict, kind: str) -> str:
       <div class="hcc-code">{esc(ctx.get('item_code'))}</div>
       <div class="hcc-item" title="{esc(ctx.get('item_name'))}">{esc(ctx.get('item_name') if ctx.get('item_name') != ctx.get('item_code') else '')}</div>
     </div>
-  </div>
+  </div>{bom_line}
   {code_block}
   <table class="hcc-facts">{rows}</table>
   <div class="hcc-ref">{esc(ctx.get('reference'))}</div>
@@ -368,8 +379,9 @@ def _wrap(labels: list[str], layout: str = DEFAULT_LAYOUT, guides: int = 0, titl
   .hcc-logo { display: none; }
   .hcc-code { font-size: 7.5pt; }
   .hcc-item { font-size: 6pt; line-height: 1.1; }
-  .hcc-bc, .hcc-bc svg { height: 7mm; width: 100%; }
-  .hcc-bc { margin-top: 1mm; }
+  .hcc-bom { font-size: 6.5pt; margin-top: 0.5mm; }
+  .hcc-bc { height: 7mm; margin-top: 1mm; }
+  .hcc-bc svg { width: 100%; }
   .hcc-batch { font-size: 7pt; letter-spacing: 0; }
   .hcc-nobatch { font-size: 6pt; margin: 1mm 0; }
   .hcc-facts { font-size: 5.5pt; line-height: 1.15; }
@@ -380,6 +392,9 @@ def _wrap(labels: list[str], layout: str = DEFAULT_LAYOUT, guides: int = 0, titl
 		# a roll: every label is its own page of exactly the label's size
 		body = "".join(labels)
 		small = h < 35
+		# The barcode spans a narrow roll: at 50 x 25 its bars are otherwise too thin
+		# for a 203 dpi printer, and it would get narrower whenever a BOM makes it shorter.
+		narrow = ".hcc-label .hcc-bc svg { width: 100%; }"
 		page_css = f"""
   @page {{ size: {w}mm {h}mm; margin: 0; }}
   .hcc-label {{ padding: {1.5 if small else 2.5}mm {2 if small else 3.5}mm; page-break-after: always; break-after: page; }}
@@ -387,7 +402,10 @@ def _wrap(labels: list[str], layout: str = DEFAULT_LAYOUT, guides: int = 0, titl
   .hcc-logo {{ height: 6mm; {"display:none;" if small else ""} }}
   .hcc-code {{ font-size: {8 if small else 10}pt; }}
   .hcc-item {{ font-size: {6.5 if small else 8.5}pt; -webkit-line-clamp: {1 if small else 2}; }}
-  .hcc-bc, .hcc-bc svg {{ height: {8 if small else 10}mm; }}
+  .hcc-bom {{ font-size: {6.5 if small else 8.5}pt; margin-top: {0 if small else 0.5}mm; }}
+  {narrow if w < 100 else ""}
+  {".hcc-top:has(+ .hcc-bom) .hcc-item { font-size: 7.5pt; }" if w < 100 and not small else ""}
+  .hcc-bc {{ height: {8 if small else 10}mm; }}
   .hcc-batch {{ font-size: {8 if small else 11}pt; }}
   .hcc-facts {{ font-size: 7.5pt; {"display:none;" if small else ""} }}
   .hcc-facts th {{ width: 16mm; }}
@@ -406,6 +424,9 @@ def _wrap(labels: list[str], layout: str = DEFAULT_LAYOUT, guides: int = 0, titl
     width: {w}mm; height: {h}mm; box-sizing: border-box;
     overflow: hidden; display: flex; flex-direction: column;
   }}
+  /* on a full label only the barcode gives way, and only by what is missing */
+  .hcc-label > * {{ flex-shrink: 0; }}
+  .hcc-label > .hcc-bc {{ flex-shrink: 1; min-height: 5mm; }}
   .hcc-blank {{ visibility: hidden; }}
   .hcc-top {{ display:flex; align-items:center; gap:3mm; }}
   .hcc-logo {{ height: 8mm; width:auto; flex: none; }}
@@ -415,8 +436,9 @@ def _wrap(labels: list[str], layout: str = DEFAULT_LAYOUT, guides: int = 0, titl
     font-size: 9pt; line-height: 1.15;
     display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
   }}
+  .hcc-bom {{ font-size: 9.5pt; font-weight: 700; line-height: 1.15; margin-top: 1mm; overflow-wrap: anywhere; }}
   .hcc-bc {{ margin: 1.5mm 0 0; height: 11mm; }}
-  .hcc-bc svg {{ height: 11mm; width: auto; max-width: 100%; display:block; }}
+  .hcc-bc svg {{ height: 100%; width: auto; max-width: 100%; display:block; }}
   .hcc-batch {{ font-size: 12pt; font-weight: 700; letter-spacing: 0.4pt; margin-top: 0.5mm; }}
   .hcc-nobatch {{ font-size: 9pt; color:#888; margin: 2mm 0; font-style: italic; }}
   .hcc-facts {{ margin-top: 1.5mm; border-collapse: collapse; width:100%; font-size: 8.5pt; }}
@@ -508,6 +530,9 @@ def stock_rows(warehouse: str | None = None, item_group: str | None = None, item
 				item = items[r.item_code]
 				rows.append({"item_code": r.item_code, "item_name": item.item_name, "batch_no": r.batch_no,
 				             "warehouse": r.warehouse, "qty": r.qty, "uom": item.stock_uom, "labels": 1})
+	boms = batch_boms({r["batch_no"] for r in rows})
+	for r in rows:
+		r["bom_no"] = boms.get(r["batch_no"])
 	rows.sort(key=lambda r: (r["warehouse"], r["item_code"], r["batch_no"] or ""))
 	return rows
 
@@ -523,7 +548,7 @@ def render_stock(rows, layout: str = DEFAULT_LAYOUT, guides: int | str = 0) -> s
 		for b in frappe.get_all(
 			"Batch",
 			filters={"name": ("in", [r.get("batch_no") for r in rows if r.get("batch_no")] or [""])},
-			fields=["name", "supplier", "manufacturing_date", "creation", "reference_doctype", "reference_name"],
+			fields=["name", "supplier", "manufacturing_date", "creation", "reference_doctype", "reference_name", BOM_FIELD],
 		)
 	}
 	receipts = _receipts({b.reference_name for b in batches.values() if b.reference_doctype == "Purchase Receipt"})
@@ -542,6 +567,7 @@ def render_stock(rows, layout: str = DEFAULT_LAYOUT, guides: int | str = 0) -> s
 			"item_name": row.get("item_name") or frappe.db.get_value("Item", row["item_code"], "item_name"),
 			"item_code": row["item_code"],
 			"batch_no": row.get("batch_no"),
+			"bom": batch and batch.get(BOM_FIELD),
 			"supplier": suppliers.get(supplier, ""),
 			# the date of receipt for a bought-in batch, else when the batch was made
 			"date": format_date(receipt.posting_date if receipt else (batch.manufacturing_date or batch.creation)) if batch else "",
@@ -611,7 +637,7 @@ def lookup(code: str) -> dict:
 	if any(_is_inspection_warehouse(w["warehouse"]) for w in where):
 		inspection = _waiting_lots(item_code, batch_no)
 	batch = frappe.db.get_value("Batch", batch_no, ["supplier", "manufacturing_date", "expiry_date", "reference_doctype",
-	                                                  "reference_name"], as_dict=True) if batch_no else None
+	                                                  "reference_name", BOM_FIELD], as_dict=True) if batch_no else None
 	return {
 		"found": True,
 		"code": code,

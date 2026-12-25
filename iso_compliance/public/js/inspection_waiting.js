@@ -56,6 +56,7 @@ hcc.inspection.pick = function (doctype, name, rows) {
 				(r, i) => `<button type="button" class="list-group-item list-group-item-action" data-i="${i}" style="display:flex;gap:12px;align-items:center;text-align:left">
 				<span class="text-muted">#${r.idx}</span>
 				<span style="flex:1"><b>${esc(r.item_code)}</b> <span class="text-muted">${esc(r.item_name || "")}</span>
+					${r.bom_no ? `<br><b class="small">${esc(r.bom_no)}</b>` : ""}
 					<br><span class="small">${format_number(r.qty)} ${esc(r.uom || "")}${r.release ? ` → ${esc(r.release)}` : ""}</span></span>
 				<span class="indicator-pill ${r.state === "started" ? "orange" : "gray"}">${state[r.state]}</span></button>`
 			)

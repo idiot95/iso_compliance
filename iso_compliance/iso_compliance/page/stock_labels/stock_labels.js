@@ -142,6 +142,7 @@ class HccStockLabels {
 					${lots ? `<div class="hcc-sl-h" style="margin-top:12px">${__("Inspection")}</div>${lots}` : ""}
 				</div>
 				${m.batch_no ? `<div><div class="hcc-sl-h">${__("Batch")}</div>
+					${b.custom_bom_no ? `<div>${__("BOM")}: <b>${esc(b.custom_bom_no)}</b></div>` : ""}
 					${b.supplier ? `<div>${__("Supplier")}: ${esc(b.supplier)}</div>` : ""}
 					${b.manufacturing_date ? `<div>${__("Date")}: ${frappe.datetime.str_to_user(b.manufacturing_date)}</div>` : ""}
 					${b.reference_name ? `<div>${__("From")}: <a href="/app/${frappe.router.slug(b.reference_doctype)}/${encodeURIComponent(b.reference_name)}">${esc(b.reference_name)}</a></div>` : ""}
@@ -210,7 +211,7 @@ class HccStockLabels {
 			<th class="num hide-sm">${__("In stock")}</th><th class="num">${__("Labels")}</th></tr></thead><tbody>
 			${this.rows.map((r, i) => `<tr>
 				<td><b>${esc(r.item_code)}</b><div class="small text-muted">${esc(r.item_name || "")}</div></td>
-				<td>${esc(r.batch_no || "—")}</td>
+				<td>${esc(r.batch_no || "—")}${r.bom_no ? `<div class="small text-muted">${esc(r.bom_no)}</div>` : ""}</td>
 				<td class="hide-sm">${esc(r.warehouse)}</td>
 				<td class="num hide-sm">${format_number(r.qty)} ${esc(r.uom || "")}</td>
 				<td class="num"><input type="number" min="0" class="form-control input-xs hcc-sl-n" data-i="${i}" value="${cint(r.labels)}"></td>
