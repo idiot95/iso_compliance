@@ -9,8 +9,9 @@ ERPNext holds the figure. Closing it turns every decision into a Quality Action.
 
 import frappe
 from frappe import _
-from frappe.utils import add_days, add_years, flt, getdate, nowdate
+from frappe.utils import add_days, add_years, getdate, nowdate
 
+from iso_compliance.feedback import TOP, results
 from iso_compliance.utils import close_tasks, give_task, holders
 
 QM = "HOD Quality Systems"
@@ -27,12 +28,11 @@ def _by(doctype, field, filters=None):
 
 
 def _feedback(since):
-	names = frappe.get_all("Quality Feedback", filters={"document_type": "Customer", "creation": [">=", since]}, pluck="name")
-	ratings = [flt(r) for r in frappe.get_all("Quality Feedback Parameter", filters={"parenttype": "Quality Feedback",
-		"parent": ["in", names or [""]]}, pluck="rating") if r]
-	if not ratings:
-		return _("{0} answers").format(len(names))
-	return _("{0} answers, average {1} of 6").format(len(names), round(sum(ratings) / len(ratings), 1))
+	customers, _ratings, average = results(since)
+	if not customers:
+		return _("{0} answers").format(0)
+	return _("{0} answers from {1} customers, average {2} of {3}").format(sum(len(c["answers"]) for c in customers), len(customers),
+		round(average, 1), TOP)
 
 
 def inputs(this=None):

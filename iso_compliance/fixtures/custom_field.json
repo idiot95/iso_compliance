@@ -69,6 +69,28 @@
  },
  {
   "doctype": "Custom Field",
+  "name": "Quality Feedback-custom_submitted_by",
+  "dt": "Quality Feedback",
+  "fieldname": "custom_submitted_by",
+  "fieldtype": "Data",
+  "label": "Answered By (Email)",
+  "options": "Email",
+  "insert_after": "custom_action_required",
+  "module": "ISO Compliance"
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Quality Feedback-custom_feedback_request",
+  "dt": "Quality Feedback",
+  "fieldname": "custom_feedback_request",
+  "fieldtype": "Link",
+  "label": "Feedback Request",
+  "options": "Customer Feedback Request",
+  "insert_after": "custom_submitted_by",
+  "module": "ISO Compliance"
+ },
+ {
+  "doctype": "Custom Field",
   "name": "Supplier-custom_qms_section",
   "dt": "Supplier",
   "fieldname": "custom_qms_section",

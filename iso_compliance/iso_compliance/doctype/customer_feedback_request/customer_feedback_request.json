@@ -7,16 +7,16 @@
  "field_order": [
   "naming_series",
   "customer",
-  "email",
   "cb1",
   "status",
   "assigned_to",
   "sent_on",
   "expires_on",
-  "quality_feedback",
+  "issue",
+  "sb0",
+  "recipients",
   "sb1",
-  "deliveries",
-  "key_hash"
+  "deliveries"
  ],
  "fields": [
   {
@@ -37,12 +37,6 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "set_only_once": 1
-  },
-  {
-   "fieldname": "email",
-   "fieldtype": "Data",
-   "label": "Send To",
-   "description": "More than one address: separate with commas."
   },
   {
    "fieldname": "cb1",
@@ -82,12 +76,23 @@
    "no_copy": 1
   },
   {
-   "fieldname": "quality_feedback",
+   "fieldname": "issue",
    "fieldtype": "Link",
-   "label": "Quality Feedback",
-   "options": "Quality Feedback",
+   "label": "Issue",
+   "options": "Issue",
    "read_only": 1,
    "no_copy": 1
+  },
+  {
+   "fieldname": "sb0",
+   "fieldtype": "Section Break",
+   "label": "Send To"
+  },
+  {
+   "fieldname": "recipients",
+   "fieldtype": "Table",
+   "options": "Customer Feedback Recipient",
+   "description": "Each contact gets their own email and link."
   },
   {
    "fieldname": "sb1",
@@ -99,18 +104,6 @@
    "fieldtype": "Table",
    "options": "Customer Feedback Delivery",
    "read_only": 1
-  },
-  {
-   "fieldname": "key_hash",
-   "fieldtype": "Data",
-   "label": "Key Hash",
-   "hidden": 1,
-   "read_only": 1,
-   "no_copy": 1,
-   "print_hide": 1,
-   "report_hide": 1,
-   "length": 64,
-   "search_index": 1
   }
  ],
  "links": [],
