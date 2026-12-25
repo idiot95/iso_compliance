@@ -398,6 +398,12 @@ def _reroute(issue, step, keys):
 			keys = routes.drop_corrective(keys)
 		elif issue.get("custom_disposition") in ("Rework", "Repair"):
 			keys = routes.add_reinspect(keys)
+		keys = routes.set_md_step(keys, routes.md_decides(issue.get("custom_disposition"), issue.get("custom_severity")))
+	elif step == "ncr_approve":
+		# the Managing Director may have changed the disposition
+		keys = [k for k in keys if k != "reinspect"]
+		if issue.get("custom_disposition") in ("Rework", "Repair"):
+			keys = routes.add_reinspect(keys)
 	elif step in ("fix", "resolve") and issue.custom_ca_needed == "Yes":
 		keys = routes.add_corrective(keys, step)
 	return keys
@@ -682,20 +688,20 @@ def _do_ncr(issue, steps):
 			issue.custom_ca_needed, issue.custom_ca_reason = "Yes", _("Justified customer complaint about the product.")
 	rework = "reinspect" in keys
 	ncr.custom_reinspection = "Pending" if rework else "Not Required"
-	if "ncr_approve" not in keys:  # an Issue routed before the approval step existed
-		ncr.custom_approved_by = frappe.session.user
 	ncr.flags.ignore_permissions = True
 	ncr.save()
 	return _set_keys(steps, keys), None
 
 
 def _do_ncr_approve(issue, steps):
-	"""SOP-013: the Managing Director signs the NCR and its disposition."""
+	"""SOP-013: the Managing Director signs the disposition, kept or changed."""
+	keys = _reroute(issue, "ncr_approve", [s["key"] for s in steps])
 	ncr = frappe.get_doc("Non Conformance", issue.custom_non_conformance)
 	ncr.custom_approved_by = frappe.session.user
+	ncr.custom_reinspection = "Pending" if "reinspect" in keys else "Not Required"
 	ncr.flags.ignore_permissions = True
 	ncr.save()
-	return steps, None
+	return _set_keys(steps, keys), None
 
 
 def _do_reinspect(issue, steps):

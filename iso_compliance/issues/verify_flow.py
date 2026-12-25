@@ -116,14 +116,20 @@ def run():
 		b = _report("Delivery Note", dn, "Product / Material NC", custom_customer_complaint=1, custom_item=item)
 		seen = _walk(b, {"ncr": {"custom_justified": "No", "custom_containment": "", "custom_disposition": ""}})
 		doc = frappe.get_doc("Issue", b)
-		results.append(_expect("Not justified: no RCA or Check", seen, ["email", "ncr", "ncr_approve", "outcome", "close"]))
+		results.append(_expect("Not justified: no RCA or Check", seen, ["email", "ncr", "outcome", "close"]))
 		results.append(_expect("Not justified: NCR kept, no corrective action",
 			(bool(doc.custom_non_conformance), doc.custom_quality_action, doc.custom_ca_needed, doc.status), (True, None, "No", "Closed")))
 
 		# 3. rework adds a re-inspection
 		c = _report("Delivery Note", dn, "Product / Material NC", custom_customer_complaint=1, custom_item=item)
 		seen = _walk(c, {"ncr": {"custom_disposition": "Rework"}}, stop_at="check")
-		results.append(_expect("Rework: re-inspect added", seen, ["email", "ncr", "ncr_approve", "reinspect", "rca", "outcome", "close"]))
+		results.append(_expect("Rework: re-inspect added", seen, ["email", "ncr", "reinspect", "rca", "outcome", "close"]))
+		# the Managing Director may change a scrap to rework: the re-inspection follows
+		m2 = _report("Delivery Note", dn, "Product / Material NC", custom_customer_complaint=1, custom_item=item)
+		seen = _walk(m2, {"ncr_approve": {"custom_disposition": "Rework"}}, stop_at="outcome")
+		results.append(_expect("MD changes scrap to rework", seen, ["email", "ncr", "ncr_approve", "reinspect", "rca"]))
+		results.append(_expect("Critical rework goes to the MD", (routes.md_decides("Rework", "Critical"),
+			routes.md_decides("Rework", "Major"), routes.md_decides("", "Critical")), (True, False, False)))
 		engine.complete_step(c, "check", json.dumps({"custom_effectiveness_verified": "No",
 			"custom_effectiveness_evidence": "Repeat complaint"}))
 		doc = frappe.get_doc("Issue", c)

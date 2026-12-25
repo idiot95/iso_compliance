@@ -28,3 +28,5 @@ iso_compliance.patches.qms_review_2026_12_23
 iso_compliance.patches.print_formats_fewer
 iso_compliance.patches.register_fixes_2026_12_25
 iso_compliance.patches.qms_review_2026_12_25
+iso_compliance.patches.ncr_disposition_by_md
+iso_compliance.patches.qms_plans_2026_12_25

@@ -25,6 +25,8 @@ def after_install():
 	ensure_workflow_states()
 	ensure_desk_registration()
 	ensure_naming_rules()
+	ensure_management_review()
+	ensure_feedback_scale()
 	ensure_review_notifications()
 	ensure_purchase_terms()
 	ensure_supplier_evaluation_templates()
@@ -38,6 +40,8 @@ def after_migrate():
 	ensure_workflow_states()
 	ensure_desk_registration()
 	ensure_naming_rules()
+	ensure_management_review()
+	ensure_feedback_scale()
 	ensure_review_notifications()
 	ensure_purchase_terms()
 	ensure_supplier_evaluation_templates()
@@ -156,6 +160,38 @@ def ensure_naming_rules():
 	).insert(ignore_permissions=True)
 	frappe.db.commit()
 	print("iso_compliance: naming rule created for Quality Meeting (FRM-024)")
+
+
+def ensure_management_review():
+	"""Quality Meeting reads "Management Review Meeting" everywhere (SOP-016), through a
+	translation, so the doctype keeps its name; and each decision has an owner and a date."""
+	from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
+
+	decision = {"depends_on": "eval:doc.document_type=='Quality Action'", "in_list_view": 1, "module": "ISO Compliance"}
+	create_custom_fields({
+		"Quality Meeting": [{"fieldname": "custom_meeting_date", "label": "Meeting Date", "fieldtype": "Date",
+			"insert_after": "status", "in_list_view": 1, "module": "ISO Compliance"}],
+		"Quality Meeting Minutes": [
+			{"fieldname": "custom_responsible", "label": "Responsible", "fieldtype": "Link", "options": "User",
+				"insert_after": "document_name", **decision},
+			{"fieldname": "custom_due_date", "label": "Due Date", "fieldtype": "Date", "insert_after": "custom_responsible", **decision},
+		],
+	}, update=True)
+	for source, shown in (("Quality Meeting", "Management Review Meeting"), ("Quality Meetings", "Management Review Meetings")):
+		if not frappe.db.exists("Translation", {"language": "en", "source_text": source}):
+			frappe.get_doc({"doctype": "Translation", "language": "en", "source_text": source, "translated_text": shown}).insert(
+				ignore_permissions=True)
+	frappe.db.commit()
+
+
+def ensure_feedback_scale():
+	"""Quality Feedback is rated 1 to 6, not ERPNext's 1 to 5 (Abdeali, 25 Dec 2026)."""
+	from frappe.custom.doctype.property_setter.property_setter import make_property_setter
+
+	options = "\n1\n2\n3\n4\n5\n6"
+	if frappe.get_meta("Quality Feedback Parameter").get_field("rating").options != options:
+		make_property_setter("Quality Feedback Parameter", "rating", "options", options, "Text", validate_fields_for_doctype=False)
+		frappe.db.commit()
 
 
 def ensure_desk_registration():

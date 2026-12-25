@@ -321,7 +321,7 @@
    "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "03",
+   "revision_number": "04",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -391,14 +391,14 @@
       "step_no": "4",
       "step_title": "Plan the year",
       "responsible": "Business Development Executive",
-      "step_content": "<p>In December, schedule next year's Training Events from the training needs, new WIs and the yearly topics. The Managing Director approves the calendar.</p>",
+      "step_content": "<p>In December, schedule next year's Training Events from the training needs, new WIs and the yearly topics. The Managing Director approves the calendar. Add an ad hoc training as a Training Event at any time.</p>",
       "erp_record": "Training Event (REG-023)"
      },
      {
       "step_no": "5",
       "step_title": "Train",
-      "responsible": "Trainer",
-      "step_content": "<p>Run the training and mark attendance on the Training Event.</p>",
+      "responsible": "Business Development Executive; Trainer",
+      "step_content": "<p>ERPNext puts each training on My Work of the Business Development Executive two weeks before it, ad hoc trainings too. Run the training, mark attendance and set the Training Event to Completed.</p>",
       "erp_record": "Training Event (REG-027)"
      }
     ],
@@ -437,7 +437,7 @@
    "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "04",
+   "revision_number": "05",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -543,7 +543,7 @@
       "step_no": "",
       "step_title": "Rules",
       "responsible": "",
-      "step_content": "<ul><li>A review is needed at ₹5,00,000 and above, or for a critical order: a new product, a customer drawing, a penalty or LD clause, or special requirements.</li><li>A Detailed review is needed at ₹10,00,000 and above or for a critical order; a Standard review otherwise.</li><li>ERPNext does not submit the quotation or the order until its review passes. A rejected review blocks both.</li><li>The first reply to a complaint goes within 1 day for a Critical or Major complaint and 2 days for a Minor one. ERPNext sets the due date. The person given the NCR is copied on it.</li><li>Each quarter the Sales Executive sends every active customer the feedback link. The customer's answers are recorded as Quality Feedback (FRM-037, REG-025). A rating of 2 or below opens an Issue.</li></ul>",
+      "step_content": "<ul><li>A review is needed at ₹5,00,000 and above, or for a critical order: a new product, a customer drawing, a penalty or LD clause, or special requirements.</li><li>A Detailed review is needed at ₹10,00,000 and above or for a critical order; a Standard review otherwise.</li><li>ERPNext does not submit the quotation or the order until its review passes. A rejected review blocks both.</li><li>The first reply to a complaint goes within 1 day for a Critical or Major complaint and 2 days for a Minor one. ERPNext sets the due date. The person given the NCR is copied on it.</li><li>Once a year each customer is asked for feedback. ERPNext drafts the request with the items delivered, the customer's POs, our orders, Delivery Notes and the % delivered; the Sales Executive sends it. The customer answers on the link without a login, or the Sales Executive enters the answer. Answers are recorded as Quality Feedback (FRM-037, REG-025). Each point is rated 1 to 6. A rating of 2 or below opens an Issue.</li></ul>",
       "erp_record": ""
      }
     ],
@@ -1060,7 +1060,7 @@
    "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "04",
+   "revision_number": "05",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -1142,7 +1142,7 @@
       "step_no": "4",
       "step_title": "Ship and send the documents",
       "responsible": "Sales Executive",
-      "step_content": "<p>Make the Shipment from the Delivery Note, with the carrier and the LR or docket number. Load the goods in a covered vehicle. Email the documents the customer needs.</p>",
+      "step_content": "<p>Make the Shipment from the Delivery Note, with the carrier and the docket, LR or airway bill number. ERPNext does not submit it without them. Load the goods in a covered vehicle. Email the documents the customer needs.</p>",
       "erp_record": "Shipment; dispatch email"
      },
      {
@@ -1156,7 +1156,7 @@
       "step_no": "",
       "step_title": "Dispatch checklist",
       "responsible": "",
-      "step_content": "<ul><li>Item, drawing revision and quantity match the customer's PO and the Sales Order.</li><li>Every batch comes from Finished Goods or Stores, never from Inspection Required or Rejected.</li><li>The final inspection is passed for every line that needs one.</li><li>The certificates the order needs are ready: CoC, 2.2 or 3.1 report, Sampling & Inspection Record.</li><li>Packing is to the customer's requirement, every package is labelled and the packing list is complete.</li><li>The invoice and e-way bill are ready.</li><li>The vehicle is covered, and the vehicle and LR numbers are on the Delivery Note.</li></ul>",
+      "step_content": "<ul><li>Item, drawing revision and quantity match the customer's PO and the Sales Order.</li><li>Every batch comes from Finished Goods or Stores, never from Inspection Required or Rejected.</li><li>The final inspection is passed for every line that needs one.</li><li>The certificates the order needs are ready: CoC, 2.2 or 3.1 report, Sampling & Inspection Record.</li><li>Packing is to the customer's requirement, every package is labelled and the packing list is complete.</li><li>The invoice and e-way bill are ready.</li><li>The vehicle is covered.</li></ul>",
       "erp_record": "FRM-019"
      }
     ],
@@ -1357,7 +1357,7 @@
    "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "04",
+   "revision_number": "05",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -1389,11 +1389,11 @@
     "responsibilities": [
      {
       "role": "Engineer",
-      "responsibility": "Raises the NCR, re-inspects reworked product and closes the NCR."
+      "responsibility": "Raises the NCR, decides the disposition except where the Managing Director does, re-inspects reworked product and closes the NCR."
      },
      {
       "role": "Managing Director",
-      "responsibility": "Decides what happens to the product and approves every NCR."
+      "responsibility": "Decides the disposition for scrap, a concession or a Critical issue."
      },
      {
       "role": "Storekeeper",
@@ -1430,15 +1430,15 @@
      {
       "step_no": "3",
       "step_title": "Decide",
-      "responsible": "Managing Director",
-      "step_content": "<p>Decide the disposition: return, rework, repair, re-grade, accept under concession, or scrap. Approve the NCR (Disposition Approved By) before anything is done with the material.</p>",
+      "responsible": "Engineer; Managing Director",
+      "step_content": "<p>The Engineer chooses the disposition: return, rework, repair, re-grade, accept under concession, or scrap. For scrap, a concession or a Critical issue, the Managing Director keeps or changes it and approves it (Disposition Approved By).</p>",
       "erp_record": "NCR"
      },
      {
       "step_no": "4",
       "step_title": "Concession",
       "responsible": "Managing Director; Sales Executive",
-      "step_content": "<p>The Managing Director approves a concession. If the customer receives the product as it is, the Sales Executive first gets the customer's written approval and attaches it to the NCR.</p>",
+      "step_content": "<p>If the customer receives the product as it is, the Sales Executive first gets the customer's written approval and attaches it to the NCR. The Managing Director then approves the concession.</p>",
       "erp_record": "NCR; Quality Inspection"
      },
      {
@@ -1473,7 +1473,7 @@
       "step_no": "",
       "step_title": "Rules",
       "responsible": "",
-      "step_content": "<ul><li>Stock in Rejected is never issued or sent.</li><li>No disposition is carried out, and no NCR closed, before the Managing Director approves it.</li><li>For a complaint, the NCR can be sent to the customer from the Issue as the NCR Report (FRM-020), in their own email thread.</li><li>Disposition is decided only for goods. A complaint about a document, a delivery or a service has no material to decide on.</li></ul>",
+      "step_content": "<ul><li>Stock in Rejected is never issued or sent.</li><li>The NCR itself needs no approval. Where the Managing Director decides the disposition, nothing is done with the material and the NCR is not closed before that approval.</li><li>For a complaint, the NCR can be sent to the customer from the Issue as the NCR Report (FRM-020), in their own email thread.</li><li>Disposition is decided only for goods. A complaint about a document, a delivery or a service has no material to decide on.</li></ul>",
       "erp_record": ""
      }
     ],
@@ -1495,7 +1495,7 @@
       "title": "Corrective Action Records"
      }
     ],
-    "workflow": "Found → NCR → Segregate → Decide → MD approves → Return / Rework / Re-grade / Concession / Scrap → Re-inspect → Close → Corrective action if needed"
+    "workflow": "Found → NCR → Segregate → Decide → Return / Rework / Re-grade / Concession / Scrap → Re-inspect → Close → Corrective action if needed"
    },
    "revision_date": "2026-12-25"
   },
@@ -1728,7 +1728,7 @@
    "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "03",
+   "revision_number": "04",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -1774,21 +1774,21 @@
       "step_no": "1",
       "step_title": "Schedule",
       "responsible": "HOD Quality Systems",
-      "step_content": "<p>Hold the review at least once a year.</p>",
+      "step_content": "<p>Hold the review once a year. ERPNext drafts the meeting a month before it is due.</p>",
       "erp_record": "Management Review Meeting"
      },
      {
       "step_no": "2",
       "step_title": "Prepare",
       "responsible": "HOD Quality Systems; HOD",
-      "step_content": "<p>Collect the inputs listed in the rules.</p>",
+      "step_content": "<p>Refresh the agenda figures that ERPNext fills in, and collect the other inputs listed in the rules.</p>",
       "erp_record": "Management Review Meeting: agenda"
      },
      {
       "step_no": "3",
       "step_title": "Review and decide",
       "responsible": "Managing Director",
-      "step_content": "<p>Review the inputs. Record decisions on improvements, changes to the QMS, resources, objectives, and risks and opportunities. Each decision gets an owner and a date.</p>",
+      "step_content": "<p>Review the inputs. Record decisions on improvements, changes to the QMS, resources, objectives, and risks and opportunities. Each decision gets an owner and a date, and becomes a Quality Action when the meeting is closed.</p>",
       "erp_record": "Minutes (FRM-024); Quality Action"
      },
      {
@@ -3052,7 +3052,7 @@
    "mapped_report": null,
    "print_columns": [
     [
-     "creation",
+     "custom_meeting_date",
      "Date"
     ],
     [
@@ -4133,7 +4133,7 @@
     },
     {
      "fieldname": "approved_by",
-     "label": "Approved By (MD)",
+     "label": "Disposition Approved By (MD, if needed)",
      "width": "8%"
     },
     {
@@ -5181,7 +5181,7 @@
    "mapped_report": null,
    "print_columns": [
     {
-     "fieldname": "creation",
+     "fieldname": "custom_meeting_date",
      "label": "Meeting Date",
      "width": "8%"
     },

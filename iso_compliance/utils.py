@@ -247,3 +247,30 @@ def coc_row_aggregate(row) -> dict:
 		"has_balloons": any(p["balloon"] for p in parameters.values()),
 		"concessions": list(dict.fromkeys(concessions)),
 	}
+
+
+def holders(designation):
+	"""Logins of everyone holding this position, as their main or an extra one
+	(the extra ones are kept by hcc_erp_edits' org)."""
+	try:
+		find = frappe.get_module("hcc_erp_edits.assignment_rules").holders
+	except (ImportError, AttributeError):
+		return frappe.get_all("Employee", filters={"designation": designation, "status": "Active", "user_id": ["is", "set"]},
+			pluck="user_id")
+	return find(designation)
+
+
+def give_task(user, doctype, name, description, date=None):
+	"""One open task on My Work for this record, for this person. Never a second one."""
+	from frappe.desk.form import assign_to
+
+	if frappe.db.exists("ToDo", {"reference_type": doctype, "reference_name": name, "allocated_to": user, "status": "Open"}):
+		return
+	assign_to._add({"assign_to": [user], "doctype": doctype, "name": name, "description": description, "date": date,
+		"assigned_by": "Administrator"}, ignore_permissions=True)
+
+
+def close_tasks(doctype, name):
+	from frappe.desk.form import assign_to
+
+	assign_to.close_all_assignments(doctype, name, ignore_permissions=True)
