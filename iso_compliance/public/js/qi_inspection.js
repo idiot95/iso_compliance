@@ -26,16 +26,10 @@ frappe.ui.form.on("Quality Inspection", {
 		if (!entry) $(frm.wrapper).find(".qi-entry").remove();
 		if (frm.is_new() || !drawing) return;
 		qi_focus_layout(frm, entry);
-		frm.add_custom_button(frm.doc.docstatus === 0 ? __("Open inspector") : __("View in inspector"), () =>
-			frappe.set_route("inspect", frm.doc.name)
-		);
-		// the drawing with every number marked, and the readings: the record that is kept
-		frm.add_custom_button(__("Print inspection record"), () =>
-			window.open(
-				`/printview?doctype=${encodeURIComponent(frm.doctype)}&name=${encodeURIComponent(frm.doc.name)}` +
-					`&format=${encodeURIComponent("Sampling and Inspection Record (QI)")}&no_letterhead=1&trigger_print=1`
-			)
-		);
+		// One button, while there is something to measure. A submitted inspection opens the
+		// inspector from the form's own "Full-screen inspector", and prints from the standard
+		// Print button (HCC Inspection Record: the readings and the marked drawing).
+		if (frm.doc.docstatus === 0) frm.add_custom_button(__("Open inspector"), () => frappe.set_route("inspect", frm.doc.name));
 		// say which plan this inspection loaded, so there is no guessing old vs new
 		const tpl = frm.doc.quality_inspection_template;
 		const dwg = [frm.doc.custom_drawing_no, frm.doc.custom_drawing_revision && __("Rev {0}", [frm.doc.custom_drawing_revision])].filter(Boolean).join(" ");
@@ -60,7 +54,8 @@ async function qi_one_off_buttons(frm) {
 	const { message: d } = await frappe.call({ method: "iso_compliance.qi.inspector.get_inspection", args: { qi: frm.doc.name } });
 	await frappe.require("/assets/iso_compliance/js/qi_one_off.js");
 	if (d.can_add) frm.add_custom_button(__("Add characteristic"), () => window.iso_qi_one_off.add(d, () => frm.reload_doc()));
-	if (d.can_save_plan && d.rows.length) frm.add_custom_button(__("Save as plan"), () => window.iso_qi_one_off.save(d, () => frm.reload_doc()));
+	// an occasional step for Quality, so in the ··· menu rather than the toolbar
+	if (d.can_save_plan && d.rows.length) frm.page.add_menu_item(__("Save as plan"), () => window.iso_qi_one_off.save(d, () => frm.reload_doc()));
 }
 
 function qi_render_measurements(frm) {

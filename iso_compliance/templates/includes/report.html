@@ -1,67 +1,74 @@
 {#- The parts every report and certificate shares, as designed on the "HCC report
     formats" canvas (2026-10-25): a one-line header and a footer that repeat on
     every page, a four-column details block, ruled tables, a one-line
-    conclusion and signature lines. Black on white; Chrome PDF.
+    conclusion and signature lines. In the HCC green design since 2026-12-25; Chrome PDF.
 
     lh: iso_compliance.qi.certificates.letterhead(company) -#}
 
 {%- macro styles() -%}
 <style>
+	{#- the HCC green design of the company's documents (HCC Quotation, Order Acknowledgement,
+	    Purchase Order, 2026-12): IBM Plex, title left and logo right over a green rule,
+	    a light green details panel, open tables ruled in grey. -#}
+	@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=block");
 	{{ report_fonts() }}
-	.rp { font-family: Arimo, Arial, Helvetica, sans-serif; font-size: 9pt; line-height: 1.3; color: #111; }
+	.rp { font-family: "IBM Plex Sans", Arimo, Arial, Helvetica, sans-serif; font-size: 9pt; line-height: 1.4; color: #1f211d; font-variant-numeric: tabular-nums; }
+	.rp * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 	.rp table { border-collapse: collapse; width: 100%; }
 
 	/* the page: header and footer are the head and foot of one table, so Chrome repeats them on every sheet */
 	table.rp-page > thead { display: table-header-group; }
 	table.rp-page > tfoot { display: table-footer-group; }
-	table.rp-page > thead > tr > td { padding: 0 0 10pt; }
+	table.rp-page > thead > tr > td { padding: 0 0 12pt; }
 	table.rp-page > tfoot > tr > td { padding: 0; }
 	table.rp-page > tbody > tr > td { padding: 0; vertical-align: top; }
 
-	.rp-head td { vertical-align: middle; padding: 0 0 7pt; border-bottom: 1.5pt solid #111; }
-	.rp-head td.logo { width: 1%; }
-	.rp-head img { height: 30pt; max-width: none; display: block; }  /* width and min-width from lh.logo_width: without a min-width the table shrinks the cell to nothing */
-	.rp-co { font-size: 11pt; font-weight: bold; padding-left: 9pt !important; }
-	.rp-doc { text-align: right; }
-	.rp-doc b { display: block; font-size: 13.5pt; }
-	.rp-doc span { font-size: 9pt; }
+	.rp-head td { vertical-align: bottom; padding: 0 0 9pt; border-bottom: 2.25pt solid #456b33; }
+	.rp-doc b { display: block; font-size: 17pt; font-weight: 700; line-height: 1.15; }
+	.rp-doc span { display: block; margin-top: 3pt; font-family: "IBM Plex Mono", monospace; font-size: 9pt; font-weight: 600; }
+	.rp-head td.logo { text-align: right; white-space: nowrap; }
+	.rp-head td.logo img { height: 30pt; max-width: none; display: inline-block; }  /* width and min-width from lh.logo_width */
+	.rp-co { display: block; margin-top: 3pt; font-size: 7.5pt; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
 	.rp-foot { margin-top: 12pt; }
-	.rp-foot td { border-top: 0.75pt solid #111; padding: 4pt 0 0; font-size: 9pt; }
+	.rp-foot td { border-top: 0.75pt solid #1f211d; padding: 4pt 0 0; font-size: 7.5pt; color: #5b6157; }
 	@media print {
 		.rp-foot-space { height: 34pt; }
 		.rp-foot { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; background: #fff; }
 	}
-	.rp-foot td.r { text-align: right; white-space: nowrap; padding-left: 12pt; }
+	.rp-foot td.r { text-align: right; white-space: nowrap; padding-left: 12pt; font-family: "IBM Plex Mono", monospace; }
 
-	.rp-details { border-bottom: 0.75pt solid #111; }
-	.rp-details td { width: 25%; vertical-align: top; padding: 0 12pt 7pt 0; }
-	.rp-l { font-size: 9pt; color: #555; }
-	.rp-v { font-size: 10pt; }
-	.rp-v.b { font-weight: bold; }
-	.rp-s { font-size: 9pt; }
+	.rp-details { background: #eef3ea; }
+	.rp-details td { width: 25%; vertical-align: top; padding: 7pt 9pt; }
+	.rp-details tr:first-child td { padding-top: 10pt; }
+	.rp-details tr:last-child td { padding-bottom: 10pt; }
+	.rp-l { font-size: 8pt; color: #5b6157; }
+	.rp-v { margin-top: 1pt; font-size: 10pt; font-weight: 600; }
+	.rp-v.b { font-weight: 700; }
+	.rp-s { font-size: 8.5pt; color: #5b6157; }
 
-	.rp-h { font-size: 10.5pt; font-weight: bold; margin: 13pt 0 5pt; page-break-after: avoid; }
-	.rp-t { margin-top: 12pt; }
+	.rp-h { font-size: 8.5pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #456b33; margin: 16pt 0 5pt; page-break-after: avoid; }
+	.rp-t { margin-top: 14pt; }
 	.rp-h + .rp-t { margin-top: 0; }
-	.rp-t th, .rp-t td { border: 0.75pt solid #111; padding: 3.5pt 4.5pt; font-size: 9pt; text-align: left; vertical-align: top; }
-	.rp-t th { background: #ededed; font-weight: bold; }
+	.rp-t th, .rp-t td { padding: 5pt 6pt; font-size: 9pt; text-align: left; vertical-align: top; }
+	.rp-t th { border-top: 1.1pt solid #1f211d; border-bottom: 0.75pt solid #1f211d; font-weight: 500; color: #5b6157; vertical-align: bottom; }
+	.rp-t td { border-bottom: 0.75pt solid #d9ddd5; }
 	.rp-t tr { page-break-inside: avoid; }
 	.rp-t .c { text-align: center; }
 	.rp-t .r { text-align: right; }
 	.rp-t .n { font-variant-numeric: tabular-nums; }
-	.rp-nok { font-weight: bold; text-decoration: underline; }
-	.rp-note { font-size: 9pt; margin-top: 4pt; }
-	.rp-line { font-size: 10pt; margin-top: 12pt; page-break-inside: avoid; }
+	.rp-nok { font-weight: 700; text-decoration: underline; color: #b3261e; }
+	.rp-note { font-size: 8.5pt; color: #5b6157; margin-top: 4pt; }
+	.rp-line { font-size: 10pt; margin-top: 14pt; page-break-inside: avoid; }
 
-	.rp-sign { margin-top: 30pt; page-break-inside: avoid; }
-	.rp-sign td { width: 50%; vertical-align: bottom; padding: 0 36pt 0 0; font-size: 9pt; }
+	.rp-sign { margin-top: 34pt; page-break-inside: avoid; }
+	.rp-sign td { width: 50%; vertical-align: bottom; padding: 0 36pt 0 0; font-size: 8.5pt; color: #5b6157; }
 	.rp-sign td:last-child { padding-right: 0; }
-	.rp-sign .ln { height: 26pt; border-bottom: 0.75pt solid #111; margin-bottom: 3pt; }
+	.rp-sign .ln { height: 26pt; border-bottom: 0.75pt solid #1f211d; margin-bottom: 3pt; }
 
 	.rp-annex { page-break-before: always; }
 	.rp-annex-h td { padding: 0 0 6pt; }
-	.rp-annex-h b { font-size: 10.5pt; }
-	.rp-annex-h td.r { text-align: right; font-size: 9pt; }
+	.rp-annex-h b { font-size: 8.5pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #456b33; }
+	.rp-annex-h td.r { text-align: right; font-size: 8.5pt; color: #5b6157; }
 	.rp-draft { font-weight: bold; }
 	.rp-break { page-break-before: always; }  /* between documents in one print */
 </style>
@@ -73,9 +80,8 @@
 <table class="rp-page">
 	<thead><tr><td>
 		<table class="rp-head"><tr>
-			{%- if lh.logo %}<td class="logo"><img src="{{ lh.logo }}" alt="" style="width:{{ lh.logo_width }}pt; min-width:{{ lh.logo_width }}pt"></td>{% endif %}
-			<td class="rp-co">{{ lh.name }}</td>
 			<td class="rp-doc"><b>{{ title }}</b><span>{{ line }}</span></td>
+			<td class="logo">{%- if lh.logo %}<img src="{{ lh.logo }}" alt="" style="width:{{ lh.logo_width }}pt; min-width:{{ lh.logo_width }}pt">{% endif %}<span class="rp-co">{{ lh.name }}</span></td>
 		</tr></table>
 	</td></tr></thead>
 	<tfoot><tr><td><div class="rp-foot-space"></div></td></tr></tfoot>
