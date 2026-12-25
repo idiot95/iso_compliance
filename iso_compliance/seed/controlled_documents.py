@@ -290,10 +290,10 @@ def _reference_target(text: str | None, resolve: dict) -> str | None:
 #: Designation master gets one record per real role, not one per spelling.
 ROLE_CANON = {
 	# spelling folds
-	# The Engineer is the Quality Manager; there is no separate MR (Abdeali, 23 Dec 2026).
-	"Quality Manager / MR": "Quality Manager",
-	"Quality Manager / Management Representative": "Quality Manager",
-	"Quality Manager": "Quality Manager",
+	# Abdeali is the Quality Manager, as HOD Quality Systems; there is no separate MR (25 Dec 2026).
+	"Quality Manager / MR": "HOD Quality Systems",
+	"Quality Manager / Management Representative": "HOD Quality Systems",
+	"Quality Manager": "HOD Quality Systems",
 	"Department Heads": "Department Head",
 	# folds onto designations real employees hold (the org chart is the truth):
 	"Management": "Managing Director",
