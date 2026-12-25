@@ -114,7 +114,7 @@ OWNERS = {
 	"accounts": (("Accountant",), ("Accounts Manager",)),
 	"purchase": (("Buyer", "Purchase Executive"), ("Purchase Manager",)),
 	"production": (("HOD Production & Stores", "Production Lead", "Foreman"), ("Manufacturing Manager",)),
-	# SOP-013: the Managing Director approves every NCR and its disposition (Abdeali, 23 Dec 2026)
+	# SOP-013: the Managing Director decides the disposition in the cases md_decides names
 	"md": (("Managing Director",), ()),
 	# The QMS itself -- the CAR, its effectiveness check, document changes, risks -- is the
 	# Quality Manager's: the HOD Quality Systems. Product quality stays with the Engineer
@@ -255,10 +255,11 @@ STEPS = {
 		],
 	},
 	"ncr_approve": {
-		"label": "NCR Approval", "owner": "md", "due": (1, 1, 2), "action": "Approve NCR", "tab": "ncr",
-		"help": "The Managing Director checks the findings and the disposition, then approves. "
+		# only on the route when md_decides says so (engine._reroute)
+		"label": "Disposition", "owner": "md", "due": (1, 1, 2), "action": "Approve Disposition", "tab": "ncr",
+		"help": "The Managing Director keeps or changes the disposition, then approves it. "
 		"Nothing is done with the material before this (SOP-013).",
-		"fields": [],
+		"fields": [],  # the NCR's own disposition fields, set below
 	},
 	"reinspect": {
 		"label": "Re-inspect", "owner": "inspector", "due": (2, 3, 5), "action": "Save Re-inspection",
@@ -416,6 +417,8 @@ STEPS = {
 	"closed": {"label": "Closed", "owner": None, "fields": []},
 }
 STEPS["resolve"]["fields"] = STEPS["fix"]["fields"]
+STEPS["ncr_approve"]["fields"] = [f for f in STEPS["ncr"]["fields"]
+	if f.get("fieldname") in ("custom_disposition", "custom_concession_approval")]
 
 #: tab order on the form: every step that owns a tab
 TAB_ORDER = [k for k, s in STEPS.items() if k not in ("log", "closed") and s.get("tab", k) == k or k == "resolve"]
@@ -625,8 +628,6 @@ def build_route(issue_type, complaint=0, has_asset=False, production_affected=Fa
 		steps = ["email", *steps]
 		at = steps.index("check") if "check" in steps else len(steps)
 		steps[at:at] = ["outcome", "close"]
-	if "ncr" in steps:
-		steps.insert(steps.index("ncr") + 1, "ncr_approve")
 	return ["log", *steps, "closed"]
 
 
@@ -644,6 +645,18 @@ def add_corrective(steps, after):
 def drop_corrective(steps):
 	"""Not justified: no root cause to find and nothing to check."""
 	return [s for s in steps if s not in ("rca", "check", "reinspect")]
+
+
+def md_decides(disposition, severity=None):
+	"""SOP-013: whether the Managing Director decides this disposition, not the Engineer."""
+	return bool(disposition) and (disposition in ("Accept under Concession", "Scrap") or severity == "Critical")
+
+
+def set_md_step(steps, needed):
+	steps = [s for s in steps if s != "ncr_approve"]
+	if needed:
+		steps.insert(steps.index("ncr") + 1, "ncr_approve")
+	return steps
 
 
 def add_reinspect(steps):

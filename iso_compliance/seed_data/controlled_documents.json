@@ -1357,7 +1357,7 @@
    "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "04",
+   "revision_number": "05",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -1389,11 +1389,11 @@
     "responsibilities": [
      {
       "role": "Engineer",
-      "responsibility": "Raises the NCR, re-inspects reworked product and closes the NCR."
+      "responsibility": "Raises the NCR, decides the disposition except where the Managing Director does, re-inspects reworked product and closes the NCR."
      },
      {
       "role": "Managing Director",
-      "responsibility": "Decides what happens to the product and approves every NCR."
+      "responsibility": "Decides the disposition for scrap, a concession or a Critical issue."
      },
      {
       "role": "Storekeeper",
@@ -1430,15 +1430,15 @@
      {
       "step_no": "3",
       "step_title": "Decide",
-      "responsible": "Managing Director",
-      "step_content": "<p>Decide the disposition: return, rework, repair, re-grade, accept under concession, or scrap. Approve the NCR (Disposition Approved By) before anything is done with the material.</p>",
+      "responsible": "Engineer; Managing Director",
+      "step_content": "<p>The Engineer chooses the disposition: return, rework, repair, re-grade, accept under concession, or scrap. For scrap, a concession or a Critical issue, the Managing Director keeps or changes it and approves it (Disposition Approved By).</p>",
       "erp_record": "NCR"
      },
      {
       "step_no": "4",
       "step_title": "Concession",
       "responsible": "Managing Director; Sales Executive",
-      "step_content": "<p>The Managing Director approves a concession. If the customer receives the product as it is, the Sales Executive first gets the customer's written approval and attaches it to the NCR.</p>",
+      "step_content": "<p>If the customer receives the product as it is, the Sales Executive first gets the customer's written approval and attaches it to the NCR. The Managing Director then approves the concession.</p>",
       "erp_record": "NCR; Quality Inspection"
      },
      {
@@ -1473,7 +1473,7 @@
       "step_no": "",
       "step_title": "Rules",
       "responsible": "",
-      "step_content": "<ul><li>Stock in Rejected is never issued or sent.</li><li>No disposition is carried out, and no NCR closed, before the Managing Director approves it.</li><li>For a complaint, the NCR can be sent to the customer from the Issue as the NCR Report (FRM-020), in their own email thread.</li><li>Disposition is decided only for goods. A complaint about a document, a delivery or a service has no material to decide on.</li></ul>",
+      "step_content": "<ul><li>Stock in Rejected is never issued or sent.</li><li>The NCR itself needs no approval. Where the Managing Director decides the disposition, nothing is done with the material and the NCR is not closed before that approval.</li><li>For a complaint, the NCR can be sent to the customer from the Issue as the NCR Report (FRM-020), in their own email thread.</li><li>Disposition is decided only for goods. A complaint about a document, a delivery or a service has no material to decide on.</li></ul>",
       "erp_record": ""
      }
     ],
@@ -1495,7 +1495,7 @@
       "title": "Corrective Action Records"
      }
     ],
-    "workflow": "Found → NCR → Segregate → Decide → MD approves → Return / Rework / Re-grade / Concession / Scrap → Re-inspect → Close → Corrective action if needed"
+    "workflow": "Found → NCR → Segregate → Decide → Return / Rework / Re-grade / Concession / Scrap → Re-inspect → Close → Corrective action if needed"
    },
    "revision_date": "2026-12-25"
   },
@@ -4133,7 +4133,7 @@
     },
     {
      "fieldname": "approved_by",
-     "label": "Approved By (MD)",
+     "label": "Disposition Approved By (MD, if needed)",
      "width": "8%"
     },
     {

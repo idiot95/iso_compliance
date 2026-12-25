@@ -27,3 +27,4 @@ iso_compliance.patches.reg_007_evaluated_suppliers
 iso_compliance.patches.qms_review_2026_12_23
 iso_compliance.patches.register_fixes_2026_12_25
 iso_compliance.patches.qms_review_2026_12_25
+iso_compliance.patches.ncr_disposition_by_md

@@ -105,7 +105,7 @@ doctype_js = {
 	"Work Order": ["public/js/inspection_waiting.js", "public/js/qi_work_order.js"],
 	# SOP-006: what waits in Inspection Required, with its Inspect button.
 	"Stock Entry": "public/js/inspection_waiting.js",
-	# SOP-013: Approve NCR and Disposition (Managing Director).
+	# SOP-013: Approve Disposition (Managing Director), where needed.
 	"Non Conformance": "public/js/non_conformance.js",
 	"Job Card": "public/js/qi_job_card.js",
 	# Drawing-based inspection: Create › Inspection template (EXTERNAL_CHANGES §5).
@@ -249,8 +249,10 @@ doc_events = {
 		"before_submit": "iso_compliance.overrides.material_request.before_submit",
 		"on_update": "iso_compliance.overrides.material_request.on_update",
 	},
-	# SOP-013: only the Managing Director signs an NCR's disposition, and none resolves unsigned.
+	# SOP-013: the Managing Director signs the disposition for scrap, a concession or a Critical
+	# issue, and such an NCR is not resolved unsigned.
 	"Non Conformance": {
+		"onload": "iso_compliance.overrides.non_conformance.onload",
 		"validate": "iso_compliance.overrides.non_conformance.validate",
 	},
 	# Drawing-based inspection: limits from tolerances, balloon checks, lock.
