@@ -28,7 +28,8 @@ def on_submit(doc, method=None):
 		return
 	rows = list(doc.get("shipment_delivery_note") or []) + list(doc.get("custom_shipment_box") or [])
 	for name in {r.get("delivery_note") for r in rows if r.get("delivery_note")}:
-		if frappe.db.get_value("Delivery Note", name, "lr_no"):
+		note = frappe.db.get_value("Delivery Note", name, ["lr_no", "lr_date", "transporter_name"], as_dict=True)
+		if note.lr_no:
 			continue  # already has its own
-		frappe.db.set_value("Delivery Note", name, {"lr_no": _number(doc), "lr_date": doc.get("custom_docket__bl_date"),
-			"transporter_name": doc.carrier}, update_modified=False)
+		frappe.db.set_value("Delivery Note", name, {"lr_no": _number(doc), "lr_date": doc.get("custom_docket__bl_date") or note.lr_date,
+			"transporter_name": note.transporter_name or doc.carrier}, update_modified=False)
