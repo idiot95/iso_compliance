@@ -57,11 +57,14 @@ PROBLEMS = (
 @frappe.whitelist(methods=["POST"])
 def log_all():
 	frappe.only_for("System Manager")
-	made = []
+	made, skipped = [], []
 	for problem in PROBLEMS:
-		if not frappe.db.exists("Issue", {"issue_type": "Process Nonconformance", "subject": ["like", f"{_short(problem[0])}%"]}):
+		ncrs = [n for n in (problem[1], *problem[2]) if n.startswith("QA-NC-")]
+		if frappe.db.count("Non Conformance", {"name": ["in", ncrs or [""]]}) < len(ncrs):
+			skipped.append(problem[1])  # never logged without its evidence
+		elif not frappe.db.exists("Issue", {"issue_type": "Process Nonconformance", "subject": ["like", f"{_short(problem[0])}%"]}):
 			made.append(_log(*problem))
-	return made
+	return {"logged": made, "ncr_not_found": skipped}
 
 
 def _short(text):
