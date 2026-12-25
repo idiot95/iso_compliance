@@ -4133,47 +4133,57 @@
    "mapped_report": "Customer Complaint Register",
    "print_columns": [
     {
+     "fieldname": "name",
+     "label": "Complaint No.",
+     "width": "9%"
+    },
+    {
      "fieldname": "opening_date",
      "label": "Date",
      "width": "7%"
     },
     {
-     "fieldname": "customer_name",
+     "fieldname": "customer",
      "label": "Customer",
      "width": "11%"
     },
     {
-     "fieldname": "custom_sales_order",
-     "label": "Sales Order",
-     "width": "8%"
+     "fieldname": "reference",
+     "label": "SO / DN Ref.",
+     "width": "9%"
     },
     {
-     "fieldname": "subject",
+     "fieldname": "complaint",
      "label": "Complaint Description"
     },
     {
-     "fieldname": "custom_root_cause",
-     "label": "Investigation / Root Cause",
-     "width": "12%"
+     "fieldname": "justified",
+     "label": "Justified",
+     "width": "5%"
     },
     {
-     "fieldname": "resolution_details",
-     "label": "Action Taken",
-     "width": "12%"
-    },
-    {
-     "fieldname": "sla_resolution_date",
-     "label": "Complaint Closed On",
+     "fieldname": "disposition",
+     "label": "Disposition",
      "width": "8%"
     },
     {
-     "fieldname": "status",
-     "label": "Status",
-     "width": "6%"
+     "fieldname": "ncr",
+     "label": "NCR No.",
+     "width": "8%"
     },
     {
-     "fieldname": null,
-     "label": "Remarks",
+     "fieldname": "ca",
+     "label": "CAR No.",
+     "width": "8%"
+    },
+    {
+     "fieldname": "closed_on",
+     "label": "Closed On",
+     "width": "7%"
+    },
+    {
+     "fieldname": "step",
+     "label": "Status",
      "width": "7%"
     }
    ]
@@ -4196,52 +4206,67 @@
    "mapped_report": "Nonconforming Product Register",
    "print_columns": [
     {
-     "fieldname": "creation",
+     "fieldname": "name",
+     "label": "NCR No.",
+     "width": "8%"
+    },
+    {
+     "fieldname": "date",
      "label": "Date",
+     "width": "6%"
+    },
+    {
+     "fieldname": "source",
+     "label": "Stage",
      "width": "7%"
     },
     {
-     "fieldname": "custom_supplier",
-     "label": "Supplier",
-     "width": "9%"
+     "fieldname": "item_name",
+     "label": "Item",
+     "width": "10%"
     },
     {
-     "fieldname": "custom_item",
-     "label": "Product / Part No.",
-     "width": "8%"
+     "fieldname": "batch",
+     "label": "Batch / Lot",
+     "width": "7%"
     },
     {
-     "fieldname": "custom_batch_wo",
-     "label": "Batch / WO No.",
-     "width": "8%"
+     "fieldname": "party",
+     "label": "Customer / Supplier",
+     "width": "10%"
     },
     {
-     "fieldname": "subject",
-     "label": "Nonconformity Description"
+     "fieldname": "findings",
+     "label": "Nonconformity"
     },
     {
-     "fieldname": "custom_qty",
+     "fieldname": "qty",
      "label": "Qty.",
      "width": "4%"
     },
     {
-     "fieldname": "custom_disposition",
+     "fieldname": "disposition",
      "label": "Disposition",
-     "width": "9%"
-    },
-    {
-     "fieldname": "custom_approved_by",
-     "label": "Approved By",
      "width": "7%"
     },
     {
-     "fieldname": "custom_closure_date",
-     "label": "Closure Date",
-     "width": "7%"
+     "fieldname": "approved_by",
+     "label": "Approved By (MD)",
+     "width": "8%"
+    },
+    {
+     "fieldname": "car",
+     "label": "CAR No.",
+     "width": "8%"
     },
     {
      "fieldname": "status",
      "label": "Status",
+     "width": "5%"
+    },
+    {
+     "fieldname": "closed",
+     "label": "Closed On",
      "width": "6%"
     }
    ]
@@ -4324,28 +4349,18 @@
      "label": "MME Description"
     },
     {
-     "fieldname": null,
-     "label": "Make",
-     "width": "8%"
-    },
-    {
-     "fieldname": null,
-     "label": "Serial No.",
-     "width": "8%"
-    },
-    {
      "fieldname": "location",
      "label": "Location",
      "width": "9%"
     },
     {
-     "fieldname": null,
+     "fieldname": "range",
      "label": "Range",
      "width": "7%"
     },
     {
-     "fieldname": null,
-     "label": "Least Count (mm)",
+     "fieldname": "least_count",
+     "label": "Least Count",
      "width": "6%"
     },
     {
@@ -5214,56 +5229,59 @@
    "body_mode": "Mapped Data",
    "has_source_file": true,
    "mapped_doctype": "Quality Action",
-   "mapped_filters": null,
+   "mapped_filters": "{\"per_car\": 1}",
    "mapped_report": "Corrective Action Records",
    "print_columns": [
     {
+     "fieldname": "name",
+     "label": "CAR No.",
+     "width": "8%"
+    },
+    {
      "fieldname": "date",
-     "label": "Date Raised",
-     "width": "7%"
+     "label": "Date",
+     "width": "6%"
     },
     {
-     "fieldname": "corrective_preventive",
-     "label": "Type",
-     "width": "7%"
+     "fieldname": "source",
+     "label": "Source",
+     "width": "8%"
     },
     {
-     "fieldname": "custom_source",
-     "label": "Source of Nonconformity",
+     "fieldname": "reference",
+     "label": "Source Ref. (NCR / Complaint / Audit)",
      "width": "9%"
     },
     {
-     "fieldname": "custom_related_reference",
-     "label": "Related NCR / Audit / Complaint",
-     "width": "9%"
+     "fieldname": "problem",
+     "label": "Problem"
     },
     {
-     "fieldname": null,
-     "label": "Problem Description"
+     "fieldname": "root_cause",
+     "label": "Root Cause"
     },
     {
-     "fieldname": "custom_root_cause",
-     "label": "Root Cause",
-     "width": "10%"
+     "fieldname": "action",
+     "label": "Corrective Action"
     },
     {
-     "fieldname": null,
-     "label": "Corrective Action",
-     "width": "11%"
+     "fieldname": "responsible",
+     "label": "Owner",
+     "width": "8%"
     },
     {
-     "fieldname": "custom_target_date",
+     "fieldname": "target",
      "label": "Target Date",
      "width": "6%"
     },
     {
-     "fieldname": "custom_completion_date",
-     "label": "Completion Date",
-     "width": "6%"
+     "fieldname": "effective",
+     "label": "Effective?",
+     "width": "5%"
     },
     {
-     "fieldname": "custom_effectiveness_verified",
-     "label": "Effectiveness Verified (Y/N)",
+     "fieldname": "verified",
+     "label": "Verified On",
      "width": "6%"
     },
     {
@@ -5344,7 +5362,7 @@
    "body_mode": "Mapped Data",
    "has_source_file": true,
    "mapped_doctype": "Asset",
-   "mapped_filters": null,
+   "mapped_filters": "{\"docstatus\": 1, \"status\": [\"not in\", [\"Scrapped\", \"Sold\"]], \"asset_category\": [\"!=\", \"Measuring Instruments\"]}",
    "mapped_report": null,
    "print_columns": [
     {
@@ -5683,101 +5701,55 @@
    "revision_number": "00",
    "body_mode": "Mapped Data",
    "has_source_file": true,
-   "static_table": {
-    "columns": [
-     "Sl. No.",
-     "Drawing No.",
-     "Drawing Title / Part Name",
-     "Customer (If Applicable)",
-     "Current Revision",
-     "Revision Date",
-     "Nature of Revision",
-     "Revised By",
-     "Approved By",
-     "Status (Active / Obsolete)",
-     "Remarks"
-    ],
-    "rows": [
-     [
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      ""
-     ],
-     [
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      ""
-     ],
-     [
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      ""
-     ],
-     [
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      ""
-     ],
-     [
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      ""
-     ],
-     [
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      ""
-     ]
-    ]
-   }
+   "mapped_doctype": "Quality Inspection Template",
+   "mapped_filters": null,
+   "mapped_report": "Customer Drawing Register",
+   "print_columns": [
+    {
+     "fieldname": "drawing_no",
+     "label": "Drawing No.",
+     "width": "13%"
+    },
+    {
+     "fieldname": "revision",
+     "label": "Rev.",
+     "width": "5%"
+    },
+    {
+     "fieldname": "items",
+     "label": "Part No.",
+     "width": "9%"
+    },
+    {
+     "fieldname": "item_name",
+     "label": "Part Name"
+    },
+    {
+     "fieldname": "customer",
+     "label": "Customer",
+     "width": "14%"
+    },
+    {
+     "fieldname": "source",
+     "label": "Source",
+     "width": "7%"
+    },
+    {
+     "fieldname": "revision_date",
+     "label": "Revision Date",
+     "width": "8%"
+    },
+    {
+     "fieldname": "status",
+     "label": "Status",
+     "width": "7%"
+    },
+    {
+     "fieldname": "remarks",
+     "label": "Remarks",
+     "width": "12%"
+    }
+   ]
   },
   {
    "name": "HCCPL/QMS/REG-027",

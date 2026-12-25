@@ -25,6 +25,8 @@ def get_columns():
 		{"label": _("Equipment ID"), "fieldname": "name", "fieldtype": "Link", "options": "Asset", "width": 160},
 		{"label": _("MME Description"), "fieldname": "asset_name", "fieldtype": "Data", "width": 240},
 		{"label": _("Location"), "fieldname": "location", "fieldtype": "Data", "width": 150},
+		{"label": _("Range"), "fieldname": "range", "fieldtype": "Data", "width": 130},
+		{"label": _("Least Count"), "fieldname": "least_count", "fieldtype": "Data", "width": 100},
 		{"label": _("Status"), "fieldname": "status", "fieldtype": "Data", "width": 110},
 		{"label": _("Date of Calibration"), "fieldname": "last_calibration", "fieldtype": "Date", "width": 130},
 		{"label": _("Due Date of Calibration"), "fieldname": "calibration_due", "fieldtype": "Date", "width": 150},
@@ -35,8 +37,9 @@ def get_data(filters):
 	conditions = {
 		"asset_category": filters.get("asset_category") or "Measuring Instruments",
 		# Draft and submitted alike belong on the register; only equipment
-		# that has left service does not.
-		"status": ("not in", ("Scrapped", "Sold")),
+		# that has left service, or was entered in error, does not.
+		"status": ("not in", ("Scrapped", "Sold", "Cancelled")),
+		"docstatus": ("!=", 2),
 	}
 
 	assets = frappe.get_all(
@@ -70,7 +73,21 @@ def get_data(filters):
 			if t.asset not in next_due or t.next_due_date < next_due[t.asset]:
 				next_due[t.asset] = t.next_due_date
 
+	# Range and least count are the instrument's specification rows (Asset
+	# Description), recorded as Range and Tolerance.
+	spec = {}
+	for d in frappe.get_all(
+		"Asset Description",
+		filters={"parenttype": "Asset", "parent": ("in", [a.name for a in assets] or [""])},
+		fields=["parent", "spec_type", "value"],
+		parent_doctype="Asset",
+		limit_page_length=0,
+	):
+		spec.setdefault(d.parent, {}).setdefault(d.spec_type, (d.value or "").strip())
+
 	for a in assets:
 		a.last_calibration = last_done.get(a.name)
 		a.calibration_due = next_due.get(a.name)
+		a.range = spec.get(a.name, {}).get("Range")
+		a.least_count = spec.get(a.name, {}).get("Tolerance")
 	return assets
