@@ -8,5 +8,5 @@ from iso_compliance.utils import close_tasks
 
 class CustomerFeedbackRequest(Document):
 	def on_update(self):
-		if self.status != "To Send":
+		if self.status in ("Answered", "Skipped"):
 			close_tasks(self.doctype, self.name)

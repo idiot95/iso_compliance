@@ -24,6 +24,8 @@
 .cf-scale input:checked + span { background: #1f5d3f; border-color: #1f5d3f; color: #fff; font-weight: 600; }
 .cf-scale input:focus-visible + span { outline: 3px solid #1f5d3f; outline-offset: 2px; }
 .cf textarea { width: 100%; margin-top: .5rem; min-height: 48px; font-size: 1rem; }
+.cf #cf-email { min-height: 48px; font-size: 1rem; margin-bottom: 1rem; }
+.cf label[for="cf-email"] { font-weight: 600; }
 .cf button { min-height: 48px; padding: 0 1.5rem; }
 .cf-error { color: #b3261e; min-height: 1.5rem; }
 </style>
@@ -32,7 +34,7 @@
 <div class="cf">
 {% if not feedback_request %}
 	<h1>{{ _("This link no longer works") }}</h1>
-	<p>{{ _("It has expired or was already used. Reply to our email if you would like a new one.") }}</p>
+	<p>{{ _("It has expired or was already used. Ask your contact at Hatim Carbon if you would like a new one.") }}</p>
 {% else %}
 	<div id="cf-done" hidden tabindex="-1">
 		<h1>{{ _("Thank you") }}</h1>
@@ -65,6 +67,8 @@
 			<textarea class="form-control" rows="1" maxlength="1000" aria-label="{{ _('Comment on') }} {{ _(q) | e }}" placeholder="{{ _('Comment (optional)') }}"></textarea>
 		</fieldset>
 		{% endfor %}
+		<label for="cf-email">{{ _("Your email address") }}</label>
+		<input class="form-control" id="cf-email" type="email" maxlength="140" autocomplete="email" value="{{ feedback_request.email | e }}">
 		<p class="cf-error" id="cf-error" role="alert"></p>
 		<button type="submit" class="btn btn-primary">{{ _("Send feedback") }}</button>
 	</form>
@@ -88,13 +92,19 @@ frappe.ready(() => {
 			missing.querySelector("input").focus();
 			return;
 		}
+		const email = document.getElementById("cf-email");
+		if (!email.value.trim() || !email.checkValidity()) {
+			error.textContent = "{{ _('Please enter your email address.') }}";
+			email.focus();
+			return;
+		}
 		const button = form.querySelector("button");
 		button.disabled = true;
 		const answers = sets.map((s) => ({ rating: s.querySelector("input:checked").value, comment: s.querySelector("textarea").value }));
 		frappe.call({
 			method: "iso_compliance.feedback.submit",
 			type: "POST",
-			args: { key, answers: JSON.stringify(answers) },
+			args: { key, email: email.value.trim(), answers: JSON.stringify(answers) },
 			callback(r) {
 				if (r.exc) return;
 				form.hidden = true;
@@ -104,7 +114,7 @@ frappe.ready(() => {
 			},
 			error() {
 				button.disabled = false;
-				error.textContent = "{{ _('That did not go through. Please try again, or reply to our email.') }}";
+				error.textContent = "{{ _('That did not go through. Please try again, or tell your contact at Hatim Carbon.') }}";
 			},
 		});
 	});

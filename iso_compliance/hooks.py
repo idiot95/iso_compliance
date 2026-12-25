@@ -345,7 +345,7 @@ doc_events = {
 	},
 	# SOP-003: a training due within two weeks is a task of the Business Development Executive.
 	"Training Event": {"on_change": "iso_compliance.training.on_change"},
-	# SOP-004: an answer closes the customer's feedback request; a low rating opens an Issue.
+	# SOP-004: an answer counts for the customer's feedback request; a low rating opens an Issue.
 	"Quality Feedback": {"after_insert": "iso_compliance.feedback.on_feedback"},
 	# SOP-010: carrier and docket / LR / AWB number on an outgoing Shipment, copied to its Delivery Notes.
 	"Shipment": {
@@ -369,7 +369,7 @@ scheduler_events = {
 	"daily": [
 		"iso_compliance.tasks.create_due_supplier_evaluations",
 		"iso_compliance.training.assign_due",
-		"iso_compliance.feedback.create_due_requests",
+		"iso_compliance.feedback.prepare_round",
 		"iso_compliance.overrides.management_review.create_due_review",
 	],
 }

@@ -1,10 +1,12 @@
-// SOP-004: one feedback request per customer per year. The email goes from the sender's own Outlook.
+// SOP-004: one feedback request per customer per year. All together from the no-reply address
+// (list view); one customer at a time from the sender's own Outlook (here).
 frappe.ui.form.on("Customer Feedback Request", {
 	refresh(frm) {
-		if (frm.is_new() || ["Answered", "Skipped"].includes(frm.doc.status)) return;
+		if (frm.is_new() || frm.doc.status === "Skipped") return;
 		const call = (method, args) => frappe.call({ method: `iso_compliance.feedback.${method}`, args, freeze: true });
 
-		frm.add_custom_button(frm.doc.status === "Sent" ? __("Send Again") : __("Send to Customer"), async () => {
+		const waiting = (frm.doc.recipients || []).some((r) => r.status !== "Answered");
+		if (waiting) frm.add_custom_button(frm.doc.status === "To Send" ? __("Send from My Outlook") : __("Follow Up"), async () => {
 			if (frm.is_dirty()) await frm.save();
 			const { message: draft } = await call("draft", { name: frm.doc.name });
 			if (draft.connect_url) {
@@ -16,17 +18,17 @@ frappe.ui.form.on("Customer Feedback Request", {
 				title: __("Send Feedback Request"),
 				size: "large",
 				fields: [
-					{ fieldname: "to", fieldtype: "Data", label: __("To"), reqd: 1, default: draft.to },
+					{ fieldname: "to", fieldtype: "Data", label: __("To, one email each"), read_only: 1, default: draft.to },
 					{ fieldname: "message", fieldtype: "Small Text", label: __("Message"), reqd: 1, default: draft.message },
 					{ fieldname: "deliveries", fieldtype: "HTML", options: draft.table },
 				],
 				primary_action_label: __("Send"),
 				primary_action(values) {
 					d.disable_primary_action();
-					call("send", { name: frm.doc.name, to: values.to, message: values.message })
-						.then(() => {
+					call("send", { name: frm.doc.name, message: values.message })
+						.then(({ message: r }) => {
 							d.hide();
-							frappe.show_alert({ message: __("Sent to {0}", [frappe.utils.escape_html(values.to)]), indicator: "green" });
+							frappe.show_alert({ message: __("{0} sent, {1} failed", [r.sent, r.failed]), indicator: r.failed ? "red" : "green" });
 							frm.reload_doc();
 						})
 						.catch(() => d.enable_primary_action());
@@ -39,9 +41,10 @@ frappe.ui.form.on("Customer Feedback Request", {
 		frm.add_custom_button(__("Enter Answer"), () => {
 			frappe.new_doc("Quality Feedback", {
 				template: "Customer Feedback", document_type: "Customer", document_name: frm.doc.customer, custom_mode: "Phone",
+				custom_feedback_request: frm.doc.name,
 			});
 		});
-		frm.add_custom_button(__("Skip This Year"), () => {
+		if (frm.doc.status !== "Answered") frm.add_custom_button(__("Skip This Year"), () => {
 			frappe.confirm(__("Skip {0} this year?", [frm.doc.customer.bold()]), () =>
 				call("skip", { name: frm.doc.name }).then(() => frm.reload_doc()));
 		});

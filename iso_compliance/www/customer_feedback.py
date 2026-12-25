@@ -16,10 +16,10 @@ def get_context(context):
 	context.show_sidebar = False
 	context.title = frappe._("Your feedback")
 	key = frappe.form_dict.get("key")
-	name = feedback.find(key)
-	if not name:
+	link = feedback.find(key)
+	if not link:
 		return
-	doc = frappe.get_doc(feedback.DOCTYPE, name)
-	context.feedback_request = frappe._dict(customer=doc.customer, deliveries=doc.deliveries)
+	doc = frappe.get_doc(feedback.DOCTYPE, link.parent)
+	context.feedback_request = frappe._dict(customer=doc.customer, email=link.email, deliveries=doc.deliveries)
 	context.questions = feedback.questions()
 	context.top = feedback.TOP
