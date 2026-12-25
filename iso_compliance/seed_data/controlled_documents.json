@@ -189,7 +189,7 @@
       "step_no": "",
       "step_title": "Rules",
       "responsible": "",
-      "step_content": "<ul><li>In HCCPL procedures, an instruction or a statement in the present tense is a requirement.</li><li>A printout is uncontrolled once it leaves ERPNext.</li></ul>",
+      "step_content": "<ul><li>In HCCPL procedures, an instruction or a statement in the present tense is a requirement.</li><li>A printout is uncontrolled once it leaves ERPNext.</li><li>The Quality Manager is the Engineer. A Department Head is the HOD of that department: HOD Production &amp; Stores, HOD Engineering &amp; Quality, HOD Purchase, HOD Sales &amp; Marketing or HOD Accounts.</li></ul>",
       "erp_record": ""
      }
     ],
@@ -275,9 +275,9 @@
      {
       "step_no": "1",
       "step_title": "Identify",
-      "responsible": "Department Head",
-      "step_content": "<p>Record a risk or opportunity when one appears: a complaint, an audit finding, a supplier problem, a failure, or a change in law or market.</p>",
-      "erp_record": "Risk and Opportunity (FRM-032)"
+      "responsible": "Department Head; any employee",
+      "step_content": "<p>Record a risk or opportunity when one appears: a complaint, an audit finding, a supplier problem, a failure, or a change in law or market. Any employee can raise one with Report Issue (Risk Identified).</p>",
+      "erp_record": "Risk and Opportunity (FRM-032); Report Issue"
      },
      {
       "step_no": "2",
@@ -375,7 +375,7 @@
       "responsibility": "Approves the annual training plan (REG-023)."
      },
      {
-      "role": "Business Development Manager",
+      "role": "Business Development Executive",
       "responsibility": "Runs induction, schedules training and keeps the records."
      },
      {
@@ -387,14 +387,14 @@
      {
       "step_no": "1",
       "step_title": "Recruit",
-      "responsible": "Business Development Manager; Department Head",
+      "responsible": "Business Development Executive; Department Head",
       "step_content": "<p>Hire against the position's requirements.</p>",
       "erp_record": "Employee"
      },
      {
       "step_no": "2",
       "step_title": "Induct",
-      "responsible": "Business Development Manager",
+      "responsible": "Business Development Executive",
       "step_content": "<p>Induct every joiner: the company, the Quality Policy and objectives, safety, and the procedures for the job.</p>",
       "erp_record": "Employee Onboarding (FRM-034)"
      },
@@ -408,7 +408,7 @@
      {
       "step_no": "4",
       "step_title": "Train",
-      "responsible": "Business Development Manager",
+      "responsible": "Business Development Executive",
       "step_content": "<p>Plan and run the training. Record attendance.</p>",
       "erp_record": "Training Event (REG-023, REG-027)"
      },
@@ -496,7 +496,7 @@
       "responsibility": "Completes the technical check and draws parts sent only as samples."
      },
      {
-      "role": "Production Lead",
+      "role": "HOD Production & Stores",
       "responsibility": "Confirms capability and delivery."
      },
      {
@@ -520,8 +520,8 @@
       "step_no": "2",
       "step_title": "Review",
       "responsible": "Sales Executive; reviewers",
-      "step_content": "<p>On the Quotation, open a Techno-Commercial Review when the rules below need one. The assigned reviewers complete Technical, Costing and Commercial.</p>",
-      "erp_record": "Techno-Commercial Review (FRM-036)"
+      "step_content": "<p>On the Quotation, open a Techno Commercial Review when the rules below need one. The assigned reviewers complete Technical, Costing and Commercial.</p>",
+      "erp_record": "Techno Commercial Review (FRM-036)"
      },
      {
       "step_no": "3",
@@ -576,7 +576,7 @@
     "records_generated": [
      {
       "number": "FRM036",
-      "title": "Techno-Commercial Review Form"
+      "title": "Techno Commercial Review Form"
      },
      {
       "number": "FRM044",
@@ -653,8 +653,8 @@
     ],
     "responsibilities": [
      {
-      "role": "Purchase Executive",
-      "responsibility": "Evaluates suppliers, raises orders and follows up problems."
+      "role": "Buyer",
+      "responsibility": "Evaluates suppliers, raises orders and follows up problems. The Storekeeper also raises orders."
      },
      {
       "role": "Quality Manager",
@@ -662,7 +662,7 @@
      },
      {
       "role": "Department Head",
-      "responsibility": "Asks for material."
+      "responsibility": "Asks for material. The Storekeeper also raises requisitions."
      },
      {
       "role": "Managing Director",
@@ -673,49 +673,49 @@
      {
       "step_no": "1",
       "step_title": "Ask for material",
-      "responsible": "Department Head",
+      "responsible": "Department Head; Storekeeper",
       "step_content": "<p>Raise a requisition: item, quantity and date needed.</p>",
       "erp_record": "Material Request (FRM-004)"
      },
      {
       "step_no": "2",
       "step_title": "Evaluate",
-      "responsible": "Purchase Executive",
+      "responsible": "Buyer",
       "step_content": "<p>Evaluate a new supplier before the first order, on the Critical or Non-Critical template. Write the remarks.</p>",
       "erp_record": "Supplier Evaluation (FRM-005)"
      },
      {
       "step_no": "3",
       "step_title": "Approve",
-      "responsible": "Purchase Executive; Quality Manager",
+      "responsible": "Buyer; Quality Manager",
       "step_content": "<p>Submit the evaluation. It sets the supplier's status and next review: 12 months for Critical, 24 months for Non-Critical.</p>",
       "erp_record": "Supplier; REG-007"
      },
      {
       "step_no": "4",
       "step_title": "Order",
-      "responsible": "Purchase Executive",
+      "responsible": "Buyer; Storekeeper",
       "step_content": "<p>Raise the PO with the grade, drawing, delivery date and quality requirements.</p>",
       "erp_record": "Purchase Order (FRM-045)"
      },
      {
       "step_no": "5",
       "step_title": "Change an order",
-      "responsible": "Purchase Executive",
+      "responsible": "Buyer",
       "step_content": "<p>Get the change approved, then amend the PO.</p>",
       "erp_record": "Purchase Order (amended)"
      },
      {
       "step_no": "6",
       "step_title": "Re-evaluate",
-      "responsible": "Purchase Executive",
+      "responsible": "Buyer",
       "step_content": "<p>Complete the re-evaluation that ERPNext drafts before the review date.</p>",
       "erp_record": "FRM-005"
      },
      {
       "step_no": "7",
       "step_title": "Act on problems",
-      "responsible": "Purchase Executive; Quality Manager",
+      "responsible": "Buyer; Quality Manager",
       "step_content": "<p>Rejections follow SOP-013. A problem that meets the corrective-action rule of SOP-014 gets a CAR.</p>",
       "erp_record": "NCR (FRM-020); CAR (FRM-021)"
      },
@@ -820,14 +820,14 @@
      },
      {
       "role": "Engineer",
-      "responsibility": "Records the inspection result that sets the stock's status (SOP-012)."
+      "responsibility": "Inspects received and finished material, which sets the stock's status (SOP-012)."
      },
      {
-      "role": "Production Lead",
-      "responsibility": "Requests material and keeps parts with their Work Order."
+      "role": "HOD Production & Stores",
+      "responsibility": "Requests material, keeps parts with their Work Order, and also inspects received material."
      },
      {
-      "role": "Purchase Executive",
+      "role": "Buyer",
       "responsibility": "Takes rejections up with the supplier."
      },
      {
@@ -840,34 +840,34 @@
       "step_no": "1",
       "step_title": "Receive",
       "responsible": "Storekeeper",
-      "step_content": "<p>Check the quantity, material and condition against the PO. Collect the MTC.</p>",
+      "step_content": "<p>Check the quantity, material and condition against the PO, and tick the receiving checks on the receipt. Collect the MTC.</p>",
       "erp_record": "Purchase Receipt; Goods Receipt Note (FRM-043)"
      },
      {
       "step_no": "2",
       "step_title": "Post and label",
       "responsible": "Storekeeper",
-      "step_content": "<p>Post the receipt. Label every package with the item, batch barcode, supplier and date. Items that need inspection go to Inspection Required.</p>",
+      "step_content": "<p>Post the receipt. Label every package with the item, batch, supplier and date. Items whose Item Group needs incoming inspection post into Inspection Required.</p>",
       "erp_record": "Purchase Receipt; Batch; labels"
      },
      {
       "step_no": "3",
       "step_title": "Inspect",
-      "responsible": "Engineer",
-      "step_content": "<p>Inspect the material to SOP-012. A green sticker means accepted; a red sticker means rejected.</p>",
+      "responsible": "Engineer; HOD Production & Stores",
+      "step_content": "<p>Inspect the material to SOP-012.</p>",
       "erp_record": "Quality Inspection (FRM-006)"
      },
      {
       "step_no": "4",
       "step_title": "Rack or reject",
       "responsible": "Storekeeper",
-      "step_content": "<p>Move accepted stock to Stores and rejected stock to Rejected.</p>",
-      "erp_record": "Stock transfer; Inspection Status report"
+      "step_content": "<p>Submitting the inspection drafts the transfer out of Inspection Required: accepted stock to its warehouse, rejected stock to Rejected. Post it after racking.</p>",
+      "erp_record": "Stock transfer (drafted by the inspection); Inspection Status report"
      },
      {
       "step_no": "5",
       "step_title": "Act on rejections",
-      "responsible": "Purchase Executive",
+      "responsible": "Buyer",
       "step_content": "<p>Tell the supplier and agree the return or replacement. The NCR follows SOP-013.</p>",
       "erp_record": "NCR (FRM-020); Purchase Return"
      },
@@ -881,16 +881,16 @@
      {
       "step_no": "7",
       "step_title": "Work in progress",
-      "responsible": "Production Lead",
+      "responsible": "HOD Production & Stores",
       "step_content": "<p>Keep parts with their Work Order and Job Card.</p>",
       "erp_record": "Work Order; Job Card (FRM-007)"
      },
      {
       "step_no": "8",
       "step_title": "Finished goods",
-      "responsible": "Storekeeper",
-      "step_content": "<p>Label each finished batch after final inspection.</p>",
-      "erp_record": "Batch; labels"
+      "responsible": "HOD Production & Stores; Storekeeper",
+      "step_content": "<p>Finishing the Work Order sends finished items whose Item Group needs final inspection to Inspection Required. Label each finished batch after its final inspection.</p>",
+      "erp_record": "Stock Entry (Manufacture); Batch; labels"
      },
      {
       "step_no": "9",
@@ -910,7 +910,7 @@
       "step_no": "",
       "step_title": "Rules",
       "responsible": "",
-      "step_content": "<ul><li>The warehouse shows the status: Inspection Required waits, Stores is accepted, Rejected is not accepted.</li><li>Nothing leaves Inspection Required without an inspection. Stock in Rejected is never issued or sent.</li></ul>",
+      "step_content": "<ul><li>The warehouse shows the status: Inspection Required waits; Stores and Finished Goods hold accepted stock; Rejected is not accepted.</li><li>Nothing leaves Inspection Required except through its inspection. Stock in Rejected is never issued or sent.</li></ul>",
       "erp_record": ""
      }
     ],
@@ -971,16 +971,20 @@
     ],
     "responsibilities": [
      {
-      "role": "Production Lead",
-      "responsibility": "Plans and schedules, allocates people and machines, releases and finishes Work Orders, and stops the job on a problem."
+      "role": "HOD Production & Stores",
+      "responsibility": "Plans and schedules, allocates people and machines, releases and finishes Work Orders, does the in-process checks, and stops the job on a problem."
+     },
+     {
+      "role": "Sales Executive",
+      "responsibility": "Makes Work Orders from confirmed Sales Orders."
      },
      {
       "role": "Technician",
-      "responsibility": "Works to the drawing and the work instruction."
+      "responsibility": "Works to the drawing and the work instruction, and records time and quantity on the Job Card."
      },
      {
       "role": "Engineer",
-      "responsibility": "Carries out the in-process checks."
+      "responsibility": "Does the final inspection (SOP-012)."
      },
      {
       "role": "Storekeeper",
@@ -991,21 +995,21 @@
      {
       "step_no": "1",
       "step_title": "Plan",
-      "responsible": "Production Lead",
-      "step_content": "<p>In a Production Plan, get the confirmed Sales Orders, check material and delivery dates, and make the Work Orders and material requests.</p>",
-      "erp_record": "Production Plan"
+      "responsible": "Sales Executive; HOD Production & Stores",
+      "step_content": "<p>Make the Work Order from the confirmed Sales Order. Check material and the delivery date, and raise a Material Request for any shortage.</p>",
+      "erp_record": "Sales Order → Work Order; Material Request"
      },
      {
       "step_no": "2",
       "step_title": "Release",
-      "responsible": "Production Lead",
+      "responsible": "Sales Executive; HOD Production & Stores",
       "step_content": "<p>Submit the Work Order with its BOM and planned dates. Print the Work Order form and send it with the job.</p>",
       "erp_record": "Work Order (FRM-042)"
      },
      {
       "step_no": "3",
       "step_title": "Check before starting",
-      "responsible": "Production Lead",
+      "responsible": "HOD Production & Stores",
       "step_content": "<p>Confirm that the drawing, the material and calibrated instruments are at the machine.</p>",
       "erp_record": "Work Order; inspection plan"
      },
@@ -1026,50 +1030,50 @@
      {
       "step_no": "6",
       "step_title": "First Check",
-      "responsible": "Engineer",
+      "responsible": "HOD Production & Stores",
       "step_content": "<p>Check the first pieces of each set-up. The job continues only when they pass.</p>",
       "erp_record": "Quality Inspection (FRM-009)"
      },
      {
       "step_no": "7",
       "step_title": "Random and Last Check",
-      "responsible": "Engineer",
+      "responsible": "HOD Production & Stores",
       "step_content": "<p>Check pieces during the run and at its end.</p>",
       "erp_record": "FRM-009"
      },
      {
       "step_no": "8",
       "step_title": "Stop on a deviation",
-      "responsible": "Production Lead; Engineer",
-      "step_content": "<p>Stop the job when a check fails or the process goes wrong. The Engineer raises an NCR (SOP-013).</p>",
+      "responsible": "HOD Production & Stores; Engineer",
+      "step_content": "<p>Stop the job when a check fails or the process goes wrong. Raise an NCR (SOP-013).</p>",
       "erp_record": "NCR (FRM-020)"
      },
      {
       "step_no": "9",
       "step_title": "Change the process",
-      "responsible": "Production Lead",
+      "responsible": "HOD Production & Stores",
       "step_content": "<p>Before changing a process, material or specification, raise a Document Change Request on the WI or inspection plan. The Quality Manager and the Sales Executive agree it first.</p>",
       "erp_record": "Report Issue: Document Change Request (FRM-001)"
      },
      {
       "step_no": "10",
       "step_title": "Track",
-      "responsible": "Production Lead",
+      "responsible": "HOD Production & Stores",
       "step_content": "<p>Follow planned against actual dates and quantities. Replan a late order and tell the Sales Executive.</p>",
       "erp_record": "Production Register (REG-016)"
      },
      {
       "step_no": "11",
       "step_title": "Finish",
-      "responsible": "Production Lead",
-      "step_content": "<p>Finish the Work Order and return leftover material. Finished goods wait in Inspection Required for final inspection (SOP-012).</p>",
+      "responsible": "HOD Production & Stores",
+      "step_content": "<p>Finish the Work Order and return leftover material. Finished items whose Item Group needs final inspection go to Inspection Required until the final inspection (SOP-012).</p>",
       "erp_record": "Stock Entry (Manufacture)"
      },
      {
       "step_no": "",
       "step_title": "Rules",
       "responsible": "",
-      "step_content": "<ul><li>A Work Order whose BOM needs inspection cannot be finished without its Quality Inspection.</li></ul>",
+      "step_content": "<ul><li>Finished stock that needs final inspection leaves Inspection Required only through its inspection.</li></ul>",
       "erp_record": ""
      }
     ],
@@ -1099,7 +1103,7 @@
       "title": "Production Register"
      }
     ],
-    "workflow": "Sales Order → Production Plan → Work Order (FRM-042) → Issue by batch → Job Card → First, Random and Last Check → Finish → Final inspection (SOP-012)"
+    "workflow": "Sales Order → Work Order (FRM-042) → Issue by batch → Job Card → First, Random and Last Check → Finish → Final inspection (SOP-012)"
    },
    "revision_date": "2026-12-23"
   },
@@ -1184,9 +1188,9 @@
      {
       "step_no": "4",
       "step_title": "Pack and label",
-      "responsible": "Storekeeper",
+      "responsible": "Sales Executive; Storekeeper",
       "step_content": "<p>Pack to the customer's requirement and label each package.</p>",
-      "erp_record": "Shipment: Packing List (FRM-047); box labels"
+      "erp_record": "Shipment: Packing List [New] (FRM-047); box labels"
      },
      {
       "step_no": "5",
@@ -1205,9 +1209,9 @@
      {
       "step_no": "7",
       "step_title": "Transport",
-      "responsible": "Storekeeper",
-      "step_content": "<p>Load the goods in a covered vehicle. Record the vehicle and LR number.</p>",
-      "erp_record": "Delivery Note: vehicle and LR no. (FRM-019)"
+      "responsible": "Sales Executive; Storekeeper",
+      "step_content": "<p>Load the goods in a covered vehicle. Record the carrier and the docket (AWB) number on the Shipment.</p>",
+      "erp_record": "Shipment: carrier and AWB / docket no."
      },
      {
       "step_no": "",
@@ -1316,23 +1320,23 @@
      },
      {
       "role": "Engineer",
-      "responsibility": "Builds the plans, inspects at every stage and releases accepted stock."
+      "responsibility": "Builds the plans, does incoming and final inspection, and releases accepted stock."
      },
      {
-      "role": "Production Lead",
-      "responsibility": "Calls the in-process checks."
+      "role": "HOD Production & Stores",
+      "responsibility": "Does the in-process checks, and also incoming inspection."
      },
      {
       "role": "Storekeeper",
-      "responsibility": "Moves released and rejected stock."
+      "responsibility": "Posts the transfers the inspections draft."
      }
     ],
     "procedure_steps": [
      {
       "step_no": "1",
       "step_title": "Build the plan",
-      "responsible": "Engineer; approved by the Quality Manager",
-      "step_content": "<p>Build the inspection plan from the approved drawing: each characteristic, its tolerance, the stage, the sample and the instrument.</p>",
+      "responsible": "Engineer (Quality Manager)",
+      "step_content": "<p>Build the inspection plan from the approved drawing: each characteristic, its tolerance, the stage, the sample and the instrument. Attach the drawing with its number and revision.</p>",
       "erp_record": "Inspection plan"
      },
      {
@@ -1345,14 +1349,14 @@
      {
       "step_no": "3",
       "step_title": "Incoming",
-      "responsible": "Engineer",
+      "responsible": "Engineer; HOD Production & Stores",
       "step_content": "<p>Inspect received material to its plan and check the MTC against the order. Record the accepted and rejected quantities. Put a green sticker on accepted stock and a red sticker on rejected stock.</p>",
       "erp_record": "Quality Inspection (FRM-006)"
      },
      {
       "step_no": "4",
       "step_title": "In-process",
-      "responsible": "Engineer",
+      "responsible": "HOD Production & Stores",
       "step_content": "<p>Do the First, Random and Last Checks (SOP-008).</p>",
       "erp_record": "FRM-009"
      },
@@ -1374,7 +1378,7 @@
       "step_no": "7",
       "step_title": "Release",
       "responsible": "Engineer; Storekeeper",
-      "step_content": "<p>The Engineer's accepted inspection releases the stock. The Storekeeper moves it out of Inspection Required, and rejected stock to Rejected.</p>",
+      "step_content": "<p>Submitting an accepted inspection releases the stock: ERPNext drafts the transfer out of Inspection Required, accepted quantity to its warehouse and rejected quantity to Rejected. The Storekeeper posts it after racking.</p>",
       "erp_record": "Stock transfer"
      },
      {
@@ -1402,7 +1406,7 @@
       "step_no": "",
       "step_title": "Rules",
       "responsible": "",
-      "step_content": "<ul><li>Measure every sample of a CTQ characteristic.</li><li>Use only calibrated instruments (SOP-017). ERPNext warns about, or blocks, an inspection with an overdue instrument.</li><li>Nothing leaves Inspection Required without an inspection.</li></ul>",
+      "step_content": "<ul><li>Measure every sample of a CTQ characteristic. ERPNext does not submit the inspection until they are measured.</li><li>Use only calibrated instruments (SOP-017). ERPNext warns about an inspection that uses an overdue instrument.</li><li>Nothing leaves Inspection Required except through its inspection.</li></ul>",
       "erp_record": ""
      }
     ],
@@ -1493,11 +1497,11 @@
       "responsibility": "Keeps it in Rejected."
      },
      {
-      "role": "Production Lead",
+      "role": "HOD Production & Stores",
       "responsibility": "Stops the job and reworks."
      },
      {
-      "role": "Purchase Executive",
+      "role": "Buyer",
       "responsibility": "Returns material to the supplier."
      },
      {
@@ -1537,14 +1541,14 @@
      {
       "step_no": "5",
       "step_title": "Return",
-      "responsible": "Purchase Executive",
+      "responsible": "Buyer",
       "step_content": "<p>Return the material to the supplier against the receipt.</p>",
       "erp_record": "Purchase Return"
      },
      {
       "step_no": "6",
       "step_title": "Rework",
-      "responsible": "Production Lead; Engineer",
+      "responsible": "HOD Production & Stores; Engineer",
       "step_content": "<p>Rework the product, then re-inspect it before use.</p>",
       "erp_record": "Stock transfer; Quality Inspection"
      },
@@ -1966,7 +1970,7 @@
     "responsibilities": [
      {
       "role": "Quality Manager",
-      "responsibility": "Keeps the register and the calibration schedule."
+      "responsibility": "Keeps the register and the calibration schedule. Calibration tasks are assigned to the Engineer or the HOD Production & Stores."
      },
      {
       "role": "Engineer",
@@ -1989,8 +1993,8 @@
       "step_no": "2",
       "step_title": "Set the interval",
       "responsible": "Quality Manager",
-      "step_content": "<p>Set the calibration interval and the next due date.</p>",
-      "erp_record": "Calibration task"
+      "step_content": "<p>Set the calibration interval as a Calibration task on the instrument's Asset Maintenance. ERPNext sets the next due date.</p>",
+      "erp_record": "Asset Maintenance: Calibration task"
      },
      {
       "step_no": "3",
@@ -2003,7 +2007,7 @@
       "step_no": "4",
       "step_title": "Check before use",
       "responsible": "Engineer",
-      "step_content": "<p>The calibration status shows on the inspection. Do not use an overdue instrument.</p>",
+      "step_content": "<p>Check the calibration status the inspection shows. Do not use an overdue instrument: ERPNext warns about one.</p>",
       "erp_record": "Quality Inspection"
      },
      {
@@ -2011,7 +2015,7 @@
       "step_title": "Watch due dates",
       "responsible": "Quality Manager",
       "step_content": "<p>Calibrate each instrument before its due date.</p>",
-      "erp_record": "Calibration Due report"
+      "erp_record": "Maintenance and Calibration Due report; REG-011"
      },
      {
       "step_no": "6",
@@ -2068,65 +2072,65 @@
     "definitions": [],
     "responsibilities": [
      {
+      "role": "HOD Production & Stores",
+      "responsibility": "Plans and does the maintenance, and releases machines for planned maintenance."
+     },
+     {
       "role": "Engineer",
-      "responsibility": "Plans and does the maintenance."
+      "responsibility": "Repairs machines with the HOD Production & Stores when a breakdown needs it."
      },
      {
-      "role": "Production Lead",
+      "role": "Foreman",
       "responsibility": "Reports problems and stops unsafe machines."
-     },
-     {
-      "role": "Department Head",
-      "responsibility": "Releases machines for planned maintenance."
      }
     ],
     "procedure_steps": [
      {
       "step_no": "1",
       "step_title": "Register",
-      "responsible": "Engineer",
+      "responsible": "HOD Production & Stores",
       "step_content": "<p>List every machine with its ID.</p>",
       "erp_record": "Asset (REG-020)"
      },
      {
       "step_no": "2",
       "step_title": "Plan PM",
-      "responsible": "Engineer",
+      "responsible": "HOD Production & Stores",
       "step_content": "<p>Schedule preventive maintenance for each machine from the maker's advice, its usage and its breakdown history.</p>",
-      "erp_record": "Asset Maintenance: PM schedule per machine"
+      "erp_record": "Asset Maintenance: Preventive Maintenance task per machine"
      },
      {
       "step_no": "3",
       "step_title": "Isolate",
-      "responsible": "Engineer",
+      "responsible": "HOD Production & Stores",
       "step_content": "<p>WARNING: a machine that is not isolated can start and cause serious injury. Before any PM or repair, switch off and isolate every energy source, lock or tag the isolator, and try to start the machine to check it cannot run.</p>",
       "erp_record": "on the shop floor"
      },
      {
       "step_no": "4",
       "step_title": "Do PM",
-      "responsible": "Engineer",
+      "responsible": "HOD Production & Stores",
       "step_content": "<p>Follow the checklist and record what was done.</p>",
       "erp_record": "Asset Maintenance Log (FRM-027)"
      },
      {
       "step_no": "5",
       "step_title": "Breakdown",
-      "responsible": "Production Lead",
+      "responsible": "Foreman",
       "step_content": "<p>Stop the machine safely and use Report Issue (Equipment Breakdown) on it. ERPNext opens an Asset Repair; if production was affected, what was made is inspected.</p>",
       "erp_record": "Issue; Asset Repair (FRM-026)"
      },
      {
       "step_no": "6",
       "step_title": "Repair and release",
-      "responsible": "Engineer",
+      "responsible": "HOD Production & Stores",
       "step_content": "<p>Repair and test the machine, check the safety devices, remove the locks, and release the machine to production.</p>",
       "erp_record": "Asset Repair (FRM-026); Maintenance Register (REG-021)"
      },
      {
       "step_no": "7",
       "step_title": "Review",
-      "responsible": "Engineer",
+      "responsible": "HOD Production & Stores",
       "step_content": "<p>Review the history for repeat failures at each Management Review.</p>",
       "erp_record": "REG-021"
      }

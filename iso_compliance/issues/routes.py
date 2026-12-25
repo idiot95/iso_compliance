@@ -100,7 +100,8 @@ FIX_OWNER = {
 #: effectiveness check are all given from this pool.
 ENG_QUALITY = (("Engineer", "Quality Manager"), ("Quality Manager", "Quality Inspector"),
                ("Quality",))
-#: kind of step -> (designations, roles, departments). The people who can be
+#: kind of step -> (designations, roles, departments). The first designation of
+#: each is the one an employee actually holds (Employee list, 25 Dec 2026). The people who can be
 #: given it: anyone with one of the designations or in one of the departments
 #: (Department Name, any company); only if there is nobody, the role holders.
 OWNERS = {
@@ -108,11 +109,11 @@ OWNERS = {
 	"quality": ENG_QUALITY,
 	"inspector": ENG_QUALITY,
 	"investigator": ENG_QUALITY,
-	"planning": (("Production Lead",), ("Manufacturing Manager",)),
+	"planning": (("HOD Production & Stores", "Production Lead"), ("Manufacturing Manager",)),
 	"stores": (("Storekeeper",), ("Stock Manager",)),
 	"accounts": (("Accountant",), ("Accounts Manager",)),
-	"purchase": (("Purchase Executive",), ("Purchase Manager",)),
-	"production": (("Production Lead", "Foreman"), ("Manufacturing Manager",)),
+	"purchase": (("Buyer", "Purchase Executive"), ("Purchase Manager",)),
+	"production": (("HOD Production & Stores", "Production Lead", "Foreman"), ("Manufacturing Manager",)),
 	# SOP-013: the Managing Director approves every NCR and its disposition (Abdeali, 23 Dec 2026)
 	"md": (("Managing Director",), ()),
 }
@@ -126,8 +127,8 @@ OWNER_LABEL = {
 	"planning": "Planning and Dispatch",
 	"stores": "Stores and Dispatch",
 	"accounts": "Accounts",
-	"purchase": "Purchase Executive",
-	"production": "Production Lead",
+	"purchase": "Buyer",
+	"production": "HOD Production & Stores",
 	"md": "Managing Director",
 	"action_owner": "Action Owner",
 	"action_people": "people responsible for the actions",

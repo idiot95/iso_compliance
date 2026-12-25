@@ -302,13 +302,13 @@ ROLE_CANON = {
 	"Sales / Marketing": "Sales Executive",
 	"Sales & Marketing Department": "Sales Executive",
 	"Dispatch Department": "Sales Executive",
-	"Production Head": "Production Lead",
-	"Production Manager": "Production Lead",
-	"Production Department": "Production Lead",
+	"Production Head": "HOD Production & Stores",
+	"Production Manager": "HOD Production & Stores",
+	"Production Department": "HOD Production & Stores",
 	"Production Supervisors": "Foreman",
-	"Purchase Department": "Purchase Executive",
-	"Maintenance Department": "Engineer",
-	"Maintenance Head": "Engineer",
+	"Purchase Department": "Buyer",
+	"Maintenance Department": "HOD Production & Stores",
+	"Maintenance Head": "HOD Production & Stores",
 	"Design / Engineering Department (where applicable)": "Engineer",
 	"Design / Engineering Department": "Engineer",
 	"Design Engineer": "Engineer",
@@ -318,7 +318,7 @@ ROLE_CANON = {
 	"Quality Department": "Quality Manager",
 	"QA Manager": "Quality Manager",
 	"Stores Department": "Storekeeper",
-	"HR Department": "Business Development Manager",
+	"HR Department": "Business Development Executive",
 	# NOT folded: Internal Auditor is a real position awaiting a holder; Department Head is the one
 	# generic that survives -- it means the head of whichever department
 	# applies, which a single link cannot enumerate. All Employees rows are

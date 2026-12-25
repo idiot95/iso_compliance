@@ -60,7 +60,7 @@ function hcc_show_supplier_standing(frm) {
 		} else {
 			frm.set_intro(
 				__(
-					"Supplier is {0}, not Approved: this {1} can't be submitted. Approve the supplier with a Supplier Evaluation (FRM-005), or for an urgent {1} tick Override supplier approval and have a Purchase Manager or Quality Manager submit it.",
+					"Supplier is {0}, not Approved: this {1} can't be submitted. Approve the supplier with a Supplier Evaluation (FRM-005), or for an urgent {1} tick Override supplier approval and have the Managing Director submit it.",
 					[status ? __(status) : __("not yet evaluated"), noun]
 				),
 				"red"

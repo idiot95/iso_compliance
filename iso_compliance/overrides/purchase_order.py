@@ -4,8 +4,8 @@
 """SOP-005's supplier-approval lock, run when a Purchase Order is submitted.
 
 Only an Approved supplier can be ordered from. An urgent order to anyone
-else needs an override: the order is ticked, a reason is written, and a
-Purchase Manager or Quality Manager submits it -- their name is stamped on
+else needs an override: the order is ticked, a reason is written, and the
+Managing Director submits it (SOP-005, Abdeali 23 Dec 2026) -- the name is stamped on
 the order and the reason goes on its timeline, so every exception is
 evidence rather than a quiet workaround. A Suspended supplier is never
 overridden: suspension is a deliberate decision, reversed only by a new
@@ -24,8 +24,9 @@ from frappe.utils import formatdate, getdate, today
 
 from iso_compliance.iso_compliance.doctype.supplier_evaluation.supplier_evaluation import RAW_MATERIAL_GROUPS
 
-#: Who may submit an order to a supplier that is not Approved.
-OVERRIDE_ROLES = ("Purchase Manager", "Quality Manager", "System Manager")
+#: Who may submit an order to a supplier that is not Approved: the Managing
+#: Director, by Employee designation (as for NCR approval).
+from iso_compliance.overrides.non_conformance import is_md
 
 
 def tick_raw_material_supplier(doc, method=None):
@@ -104,14 +105,14 @@ def check_supplier_approval(doc, method=None):
 				"Supplier {0} is <b>{1}</b>, not Approved, on the Approved Suppliers "
 				"Register (REG-007). Record a Supplier Evaluation (FRM-005) to approve them. "
 				"For an urgent {2}, tick <b>Override supplier approval</b>, write the "
-				"reason, and have a Purchase Manager or Quality Manager submit it."
+				"reason, and have the Managing Director submit it."
 			).format(supplier, label, noun),
 			title=_("Supplier Not Approved"),
 		)
 
-	if not set(OVERRIDE_ROLES) & set(frappe.get_roles()):
+	if frappe.session.user != "Administrator" and not is_md(frappe.session.user):
 		frappe.throw(
-			_("Only a Purchase Manager or Quality Manager can submit {0} with the supplier approval overridden.").format(
+			_("Only the Managing Director can submit {0} with the supplier approval overridden.").format(
 				_("an order") if doc.doctype == "Purchase Order" else _("a {0}").format(noun)
 			),
 			title=_("Override Not Permitted"),
