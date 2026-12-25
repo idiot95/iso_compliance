@@ -10,6 +10,7 @@ seed_data/controlled_documents.json onto the site. Only the mapping changes, not
   name the report's columns. REG-009 adds customer or supplier, the MD's approval and the CAR; REG-018
   prints one row per CAR.
 - REG-011: Make and Serial No. go (the instrument name carries both); Range and Least Count are filled.
+- REG-019, FRM-024: the date is the Meeting Date, not the day the record was made.
 - REG-020: machines only; cancelled, scrapped and sold assets and the measuring instruments (REG-011) go.
 - REG-026: was a blank static table; it now lists the drawings on the inspection plans.
 """
@@ -20,7 +21,7 @@ import frappe
 
 from iso_compliance.seed.controlled_documents import load_seed
 
-REGISTERS = ("REG-008", "REG-009", "REG-011", "REG-018", "REG-020", "REG-026")
+REGISTERS = ("REG-008", "REG-009", "REG-011", "REG-018", "REG-019", "REG-020", "REG-026", "FRM-024")
 JSON_FIELDS = ("print_columns", "mapped_filters", "static_table")
 
 

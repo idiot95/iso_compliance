@@ -108,6 +108,8 @@ doctype_js = {
 	# SOP-013: Approve Disposition (Managing Director), where needed.
 	"Non Conformance": "public/js/non_conformance.js",
 	"Job Card": "public/js/qi_job_card.js",
+	# SOP-016: Refresh Agenda Figures on an open Management Review Meeting.
+	"Quality Meeting": "public/js/quality_meeting.js",
 	# Drawing-based inspection: Create › Inspection template (EXTERNAL_CHANGES §5).
 	"BOM": "public/js/qi_start_template.js",
 	"Item": "public/js/qi_start_template.js",
@@ -341,6 +343,21 @@ doc_events = {
 		"after_insert": "iso_compliance.issues.engine.settle",
 		"on_change": "iso_compliance.issues.engine.settle",
 	},
+	# SOP-003: a training due within two weeks is a task of the Business Development Executive.
+	"Training Event": {"on_change": "iso_compliance.training.on_change"},
+	# SOP-004: an answer closes the customer's feedback request; a low rating opens an Issue.
+	"Quality Feedback": {"after_insert": "iso_compliance.feedback.on_feedback"},
+	# SOP-010: carrier and docket / LR / AWB number on an outgoing Shipment, copied to its Delivery Notes.
+	"Shipment": {
+		"before_submit": "iso_compliance.overrides.shipment.before_submit",
+		"on_submit": "iso_compliance.overrides.shipment.on_submit",
+	},
+	# SOP-016: Management Review Meeting. Agenda filled on creation; decisions become Quality Actions on closing.
+	"Quality Meeting": {
+		"before_insert": "iso_compliance.overrides.management_review.before_insert",
+		"validate": "iso_compliance.overrides.management_review.validate",
+		"on_update": "iso_compliance.overrides.management_review.on_update",
+	},
 }
 
 # Scheduled Tasks
@@ -349,7 +366,12 @@ doc_events = {
 # A supplier whose re-approval date arrives gets a drafted FRM-005
 # evaluation waiting in the worklist, and Purchase is notified.
 scheduler_events = {
-	"daily": ["iso_compliance.tasks.create_due_supplier_evaluations"],
+	"daily": [
+		"iso_compliance.tasks.create_due_supplier_evaluations",
+		"iso_compliance.training.assign_due",
+		"iso_compliance.feedback.create_due_requests",
+		"iso_compliance.overrides.management_review.create_due_review",
+	],
 }
 
 # scheduler_events = {

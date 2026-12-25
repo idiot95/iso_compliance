@@ -25,6 +25,7 @@ def after_install():
 	ensure_workflow_states()
 	ensure_desk_registration()
 	ensure_naming_rules()
+	ensure_management_review()
 	ensure_review_notifications()
 	ensure_purchase_terms()
 	ensure_supplier_evaluation_templates()
@@ -38,6 +39,7 @@ def after_migrate():
 	ensure_workflow_states()
 	ensure_desk_registration()
 	ensure_naming_rules()
+	ensure_management_review()
 	ensure_review_notifications()
 	ensure_purchase_terms()
 	ensure_supplier_evaluation_templates()
@@ -156,6 +158,28 @@ def ensure_naming_rules():
 	).insert(ignore_permissions=True)
 	frappe.db.commit()
 	print("iso_compliance: naming rule created for Quality Meeting (FRM-024)")
+
+
+def ensure_management_review():
+	"""Quality Meeting reads "Management Review Meeting" everywhere (SOP-016), through a
+	translation, so the doctype keeps its name; and each decision has an owner and a date."""
+	from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
+
+	decision = {"depends_on": "eval:doc.document_type=='Quality Action'", "in_list_view": 1, "module": "ISO Compliance"}
+	create_custom_fields({
+		"Quality Meeting": [{"fieldname": "custom_meeting_date", "label": "Meeting Date", "fieldtype": "Date",
+			"insert_after": "status", "in_list_view": 1, "module": "ISO Compliance"}],
+		"Quality Meeting Minutes": [
+			{"fieldname": "custom_responsible", "label": "Responsible", "fieldtype": "Link", "options": "User",
+				"insert_after": "document_name", **decision},
+			{"fieldname": "custom_due_date", "label": "Due Date", "fieldtype": "Date", "insert_after": "custom_responsible", **decision},
+		],
+	}, update=True)
+	for source, shown in (("Quality Meeting", "Management Review Meeting"), ("Quality Meetings", "Management Review Meetings")):
+		if not frappe.db.exists("Translation", {"language": "en", "source_text": source}):
+			frappe.get_doc({"doctype": "Translation", "language": "en", "source_text": source, "translated_text": shown}).insert(
+				ignore_permissions=True)
+	frappe.db.commit()
 
 
 def ensure_desk_registration():

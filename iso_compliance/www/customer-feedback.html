@@ -1,0 +1,105 @@
+{% extends "templates/web.html" %}
+{% block head_include %}
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<style>
+.cf { max-width: 44rem; margin: 0 auto; padding: 1rem 0 3rem; }
+.cf table { width: 100%; font-size: .875rem; border-collapse: collapse; }
+.cf th, .cf td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--border-color, #ddd); }
+.cf-scroll { overflow-x: auto; margin: 1rem 0 2rem; }
+.cf fieldset { border: 0; padding: 0; margin: 0 0 1.75rem; }
+.cf legend { font-size: 1.0625rem; font-weight: 600; margin-bottom: .5rem; }
+.cf-scale { display: flex; gap: .5rem; }
+.cf-scale label { flex: 1; margin: 0; position: relative; cursor: pointer; }
+.cf-scale input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.cf-scale span { display: flex; align-items: center; justify-content: center; min-height: 48px; border: 1px solid #8a8a8a; border-radius: 8px; font-size: 1.0625rem; }
+.cf-scale input:checked + span { background: #1f5d3f; border-color: #1f5d3f; color: #fff; font-weight: 600; }
+.cf-scale input:focus-visible + span { outline: 3px solid #1f5d3f; outline-offset: 2px; }
+.cf textarea { width: 100%; margin-top: .5rem; min-height: 48px; font-size: 1rem; }
+.cf button { min-height: 48px; padding: 0 1.5rem; }
+.cf-error { color: #b3261e; min-height: 1.5rem; }
+</style>
+{% endblock %}
+{% block page_content %}
+<div class="cf">
+{% if not feedback_request %}
+	<h1>{{ _("This link no longer works") }}</h1>
+	<p>{{ _("It has expired or was already used. Reply to our email if you would like a new one.") }}</p>
+{% else %}
+	<div id="cf-done" hidden tabindex="-1">
+		<h1>{{ _("Thank you") }}</h1>
+		<p>{{ _("Your feedback has reached us.") }}</p>
+	</div>
+	<form id="cf-form" novalidate>
+		<h1>{{ _("How are we doing?") }}</h1>
+		<p>{{ feedback_request.customer | e }}</p>
+		{% if feedback_request.deliveries %}
+		<div class="cf-scroll" tabindex="0" role="region" aria-label="{{ _('Your recent deliveries') }}">
+		<table>
+			<thead><tr><th>{{ _("Your PO") }}</th><th>{{ _("Our order") }}</th><th>{{ _("Delivery note") }}</th><th>{{ _("Delivered on") }}</th><th>{{ _("Order delivered") }}</th></tr></thead>
+			<tbody>
+			{% for r in feedback_request.deliveries %}
+			<tr><td>{{ (r.po_no or "–") | e }}{% if r.po_date %}<br><small>{{ frappe.format_date(r.po_date) }}</small>{% endif %}</td><td>{{ r.sales_order | e }}</td><td>{{ r.delivery_note | e }}</td><td>{{ frappe.format_date(r.delivery_date) }}</td><td>{{ (r.per_delivered or 0) | round | int }}%</td></tr>
+			{% endfor %}
+			</tbody>
+		</table>
+		</div>
+		{% endif %}
+		<p>{{ _("1 is poor, 5 is excellent.") }}</p>
+		{% for q in questions %}
+		<fieldset>
+			<legend>{{ _(q) | e }}</legend>
+			<div class="cf-scale">
+				{% for n in range(1, 6) %}
+				<label><input type="radio" name="{{ q | e }}" value="{{ n }}"><span>{{ n }}</span></label>
+				{% endfor %}
+			</div>
+			<textarea class="form-control" rows="1" maxlength="1000" aria-label="{{ _('Comment on') }} {{ _(q) | e }}" placeholder="{{ _('Comment (optional)') }}"></textarea>
+		</fieldset>
+		{% endfor %}
+		<p class="cf-error" id="cf-error" role="alert"></p>
+		<button type="submit" class="btn btn-primary">{{ _("Send feedback") }}</button>
+	</form>
+{% endif %}
+</div>
+{% endblock %}
+{% block script %}
+<script>
+frappe.ready(() => {
+	const form = document.getElementById("cf-form");
+	if (!form) return;
+	const key = new URLSearchParams(window.location.search).get("key");
+	const error = document.getElementById("cf-error");
+	form.addEventListener("submit", (e) => {
+		e.preventDefault();
+		error.textContent = "";
+		const sets = [...form.querySelectorAll("fieldset")];
+		const missing = sets.find((s) => !s.querySelector("input:checked"));
+		if (missing) {
+			error.textContent = "{{ _('Please rate every line from 1 to 5.') }}";
+			missing.querySelector("input").focus();
+			return;
+		}
+		const button = form.querySelector("button");
+		button.disabled = true;
+		const answers = sets.map((s) => ({ rating: s.querySelector("input:checked").value, comment: s.querySelector("textarea").value }));
+		frappe.call({
+			method: "iso_compliance.feedback.submit",
+			type: "POST",
+			args: { key, answers: JSON.stringify(answers) },
+			callback(r) {
+				if (r.exc) return;
+				form.hidden = true;
+				const done = document.getElementById("cf-done");
+				done.hidden = false;
+				done.focus();
+			},
+			error() {
+				button.disabled = false;
+				error.textContent = "{{ _('That did not go through. Please try again, or reply to our email.') }}";
+			},
+		});
+	});
+});
+</script>
+{% endblock %}
