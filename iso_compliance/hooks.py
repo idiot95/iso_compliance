@@ -243,6 +243,12 @@ after_migrate = "iso_compliance.setup.install.after_migrate"
 # order in SOP-004's review slabs cannot be submitted without its approved
 # Techno-Commercial Review (FRM-036). Both logged in EXTERNAL_CHANGES.md.
 doc_events = {
+	# SOP-005: an HOD or the Buyer approves a Material Request; a critical raw material request
+	# under 3 lakh approves itself.
+	"Material Request": {
+		"before_submit": "iso_compliance.overrides.material_request.before_submit",
+		"on_update": "iso_compliance.overrides.material_request.on_update",
+	},
 	# SOP-013: only the Managing Director signs an NCR's disposition, and none resolves unsigned.
 	"Non Conformance": {
 		"validate": "iso_compliance.overrides.non_conformance.validate",

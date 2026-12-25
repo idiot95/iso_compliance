@@ -290,10 +290,10 @@ def _reference_target(text: str | None, resolve: dict) -> str | None:
 #: Designation master gets one record per real role, not one per spelling.
 ROLE_CANON = {
 	# spelling folds
-	# The Engineer is the Quality Manager; there is no separate MR (Abdeali, 23 Dec 2026).
-	"Quality Manager / MR": "Quality Manager",
-	"Quality Manager / Management Representative": "Quality Manager",
-	"Quality Manager": "Quality Manager",
+	# Abdeali is the Quality Manager, as HOD Quality Systems; there is no separate MR (25 Dec 2026).
+	"Quality Manager / MR": "HOD Quality Systems",
+	"Quality Manager / Management Representative": "HOD Quality Systems",
+	"Quality Manager": "HOD Quality Systems",
 	"Department Heads": "Department Head",
 	# folds onto designations real employees hold (the org chart is the truth):
 	"Management": "Managing Director",
@@ -302,13 +302,13 @@ ROLE_CANON = {
 	"Sales / Marketing": "Sales Executive",
 	"Sales & Marketing Department": "Sales Executive",
 	"Dispatch Department": "Sales Executive",
-	"Production Head": "Production Lead",
-	"Production Manager": "Production Lead",
-	"Production Department": "Production Lead",
+	"Production Head": "HOD Production & Stores",
+	"Production Manager": "HOD Production & Stores",
+	"Production Department": "HOD Production & Stores",
 	"Production Supervisors": "Foreman",
-	"Purchase Department": "Purchase Executive",
-	"Maintenance Department": "Engineer",
-	"Maintenance Head": "Engineer",
+	"Purchase Department": "Buyer",
+	"Maintenance Department": "HOD Production & Stores",
+	"Maintenance Head": "HOD Production & Stores",
 	"Design / Engineering Department (where applicable)": "Engineer",
 	"Design / Engineering Department": "Engineer",
 	"Design Engineer": "Engineer",
@@ -318,7 +318,7 @@ ROLE_CANON = {
 	"Quality Department": "Quality Manager",
 	"QA Manager": "Quality Manager",
 	"Stores Department": "Storekeeper",
-	"HR Department": "Business Development Manager",
+	"HR Department": "Business Development Executive",
 	# NOT folded: Internal Auditor is a real position awaiting a holder; Department Head is the one
 	# generic that survives -- it means the head of whichever department
 	# applies, which a single link cannot enumerate. All Employees rows are

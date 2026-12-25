@@ -100,7 +100,8 @@ FIX_OWNER = {
 #: effectiveness check are all given from this pool.
 ENG_QUALITY = (("Engineer", "Quality Manager"), ("Quality Manager", "Quality Inspector"),
                ("Quality",))
-#: kind of step -> (designations, roles, departments). The people who can be
+#: kind of step -> (designations, roles, departments). The first designation of
+#: each is the one an employee actually holds (Employee list, 25 Dec 2026). The people who can be
 #: given it: anyone with one of the designations or in one of the departments
 #: (Department Name, any company); only if there is nobody, the role holders.
 OWNERS = {
@@ -108,13 +109,17 @@ OWNERS = {
 	"quality": ENG_QUALITY,
 	"inspector": ENG_QUALITY,
 	"investigator": ENG_QUALITY,
-	"planning": (("Production Lead",), ("Manufacturing Manager",)),
+	"planning": (("HOD Production & Stores", "Production Lead"), ("Manufacturing Manager",)),
 	"stores": (("Storekeeper",), ("Stock Manager",)),
 	"accounts": (("Accountant",), ("Accounts Manager",)),
-	"purchase": (("Purchase Executive",), ("Purchase Manager",)),
-	"production": (("Production Lead", "Foreman"), ("Manufacturing Manager",)),
+	"purchase": (("Buyer", "Purchase Executive"), ("Purchase Manager",)),
+	"production": (("HOD Production & Stores", "Production Lead", "Foreman"), ("Manufacturing Manager",)),
 	# SOP-013: the Managing Director approves every NCR and its disposition (Abdeali, 23 Dec 2026)
 	"md": (("Managing Director",), ()),
+	# The QMS itself -- the CAR, its effectiveness check, document changes, risks -- is the
+	# Quality Manager's: the HOD Quality Systems. Product quality stays with the Engineer
+	# (Abdeali, 25 Dec 2026).
+	"qms": (("HOD Quality Systems",), ("Quality Manager",)),
 }
 
 OWNER_LABEL = {
@@ -126,9 +131,10 @@ OWNER_LABEL = {
 	"planning": "Planning and Dispatch",
 	"stores": "Stores and Dispatch",
 	"accounts": "Accounts",
-	"purchase": "Purchase Executive",
-	"production": "Production Lead",
+	"purchase": "Buyer",
+	"production": "HOD Production & Stores",
 	"md": "Managing Director",
+	"qms": "HOD Quality Systems",
 	"action_owner": "Action Owner",
 	"action_people": "people responsible for the actions",
 }
@@ -278,7 +284,7 @@ STEPS = {
 	"resolve": {"label": "Resolve", "owner": "quality", "due": (2, 5, 7), "action": "Resolve", "tab": "resolve",
 	            "fields": "fix"},
 	"assign": {
-		"label": "Assign Owner", "owner": "quality", "due": (1, 2, 3), "action": "Assign",
+		"label": "Assign Owner", "owner": "qms", "due": (1, 2, 3), "action": "Assign",
 		"fields": [F("custom_action_owner", "Owner", "Link", "User", reqd=1,
 		             description="Gets the root cause and action steps.")],
 	},
@@ -316,7 +322,7 @@ STEPS = {
 		"fields": [F("custom_actions_html", "Actions", "HTML")],
 	},
 	"complete": {
-		"label": "Mark Completed", "owner": "quality", "due": (1, 2, 3), "action": "Mark Completed",
+		"label": "Mark Completed", "owner": "qms", "due": (1, 2, 3), "action": "Mark Completed",
 		"help": "Confirms every action is done. The effectiveness check falls due 30 days from today.",
 		"fields": [],
 	},
@@ -335,7 +341,7 @@ STEPS = {
 		"fields": [F("custom_customer_confirmed_on", "Customer Confirmed On", "Date", reqd=1)],
 	},
 	"check": {
-		"label": "Check", "owner": "quality", "due": 30, "action": "Save Check",
+		"label": "Check", "owner": "qms", "due": 30, "action": "Save Check",
 		"help": "Answer No to send the Issue back to RCA and CAPA.",
 		"fields": [
 			S("Actions taken"),
@@ -370,7 +376,7 @@ STEPS = {
 		"fields": [F("custom_hours_lost", "Hours Lost", "Float")],
 	},
 	"dcr": {
-		"label": "Change Request", "owner": "quality", "due": (2, 5, 7), "action": "Raise Change Request",
+		"label": "Change Request", "owner": "qms", "due": (2, 5, 7), "action": "Raise Change Request",
 		"fields": [
 			F("custom_dcr_change_type", "Change Type", "Select", "\nRevision\nNew Document\nWithdrawal\nReinstatement",
 			  reqd=1),
@@ -380,13 +386,13 @@ STEPS = {
 		],
 	},
 	"dcr_issue": {
-		"label": "New Revision", "owner": "quality", "due": (7, 14, 21), "action": "Confirm New Revision",
+		"label": "New Revision", "owner": "qms", "due": (7, 14, 21), "action": "Confirm New Revision",
 		"help": "Review and approve the Change Request on its own form and issue the revision. "
 		"This step checks the request is Implemented or Rejected.",
 		"fields": [],
 	},
 	"risk": {
-		"label": "Risk Register", "owner": "quality", "due": (2, 5, 7), "action": "Save Risk",
+		"label": "Risk Register", "owner": "qms", "due": (2, 5, 7), "action": "Save Risk",
 		"fields": [
 			F("custom_risk_department", "Department", "Select",
 			  "\nManagement\nQuality\nProduction\nSales & Marketing\nPurchase\nAccounts"),
@@ -396,7 +402,7 @@ STEPS = {
 		],
 	},
 	"risk_plan": {
-		"label": "Plan the Action", "owner": "quality", "due": (3, 7, 10), "action": "Save Plan",
+		"label": "Plan the Action", "owner": "qms", "due": (3, 7, 10), "action": "Save Plan",
 		"fields": [
 			F("custom_risk_responsibility", "Responsibility", "Link", "Designation", reqd=1),
 			F("custom_risk_target_date", "Target Date", "Date", reqd=1),
@@ -404,7 +410,7 @@ STEPS = {
 		],
 	},
 	"risk_review": {
-		"label": "Review and Close", "owner": "quality", "due": None, "action": "Close Risk",
+		"label": "Review and Close", "owner": "qms", "due": None, "action": "Close Risk",
 		"fields": [F("custom_risk_reviewed_on", "Last Reviewed On", "Date", reqd=1)],
 	},
 	"closed": {"label": "Closed", "owner": None, "fields": []},

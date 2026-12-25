@@ -48,6 +48,7 @@ def get_data(filters):
 		from `tabAsset Maintenance Task` t
 		inner join `tabAsset Maintenance` am on am.name = t.parent
 		left join `tabAsset` a on a.name = am.asset_name
+		where a.name is null or (a.docstatus != 2 and a.status not in ('Scrapped', 'Sold', 'Cancelled'))
 		order by t.next_due_date is null, t.next_due_date asc, am.asset_name asc
 		""",
 		as_dict=True,

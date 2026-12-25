@@ -82,7 +82,7 @@
    "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "04",
+   "revision_number": "05",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -94,7 +94,7 @@
     "declared_title": "Control of Documented Information",
     "purpose": "<p>Use only current, approved documents, and keep the records that show the QMS works.</p>",
     "scope": "<p>All QMS documents and records, including customer drawings and external standards.</p>",
-    "workflow": "Change request → Request approved → Revise → MD approves → Active → Old revision withdrawn",
+    "workflow": "Change request → Request approved → Revise → MD approves → New revision active",
     "references": [
      {
       "reference": "ISO 9001:2015 Clause 7.5"
@@ -123,16 +123,12 @@
       "responsibility": "Approves every controlled document."
      },
      {
-      "role": "Quality Manager",
-      "responsibility": "Runs document control and keeps the Master Document Register (REG-001)."
+      "role": "HOD Quality Systems",
+      "responsibility": "Runs document control: approves change requests, revises documents and keeps REG-001."
      },
      {
       "role": "Department Head",
-      "responsibility": "Reviews the department's documents and asks for changes."
-     },
-     {
-      "role": "All Employees",
-      "responsibility": "work only from the current revision in ERPNext."
+      "responsibility": "Each HOD asks for changes to the department's documents and keeps its records."
      }
     ],
     "procedure_steps": [
@@ -146,42 +142,28 @@
      {
       "step_no": "2",
       "step_title": "Approve the request",
-      "responsible": "Quality Manager",
-      "step_content": "<p>Approve or reject the request. Nobody approves their own request.</p>",
+      "responsible": "HOD Quality Systems",
+      "step_content": "<p>Approve or reject the request by submitting it. Nobody approves their own request: the Managing Director approves one the HOD Quality Systems raised.</p>",
       "erp_record": "FRM-001"
      },
      {
       "step_no": "3",
       "step_title": "Revise",
-      "responsible": "Document owner",
-      "step_content": "<p>Edit the document and send it for review.</p>",
+      "responsible": "HOD Quality Systems",
+      "step_content": "<p>Edit the document.</p>",
       "erp_record": "Controlled Document"
      },
      {
       "step_no": "4",
       "step_title": "Approve and issue",
       "responsible": "Managing Director",
-      "step_content": "<p>Approve the document. ERPNext sets the new revision and logs the change.</p>",
+      "step_content": "<p>Approve the document. ERPNext sets the new revision, writes the change into the Change History and keeps the earlier revisions there.</p>",
       "erp_record": "Controlled Document"
      },
      {
       "step_no": "5",
-      "step_title": "Withdraw the old revision",
-      "responsible": "Quality Manager",
-      "step_content": "<p>Mark the old revision Superseded, or Obsolete if nothing replaces it. A withdrawn document is never deleted and its number is never reused.</p>",
-      "erp_record": "Controlled Document"
-     },
-     {
-      "step_no": "6",
-      "step_title": "Control customer drawings",
-      "responsible": "Engineer",
-      "step_content": "<p>Keep each customer drawing on the item's inspection plan with its revision, and list it in REG-026. Use only the revision the customer approved. A new drawing revision gets a new plan revision; ERPNext locks the old plan.</p>",
-      "erp_record": "Inspection plan; REG-026"
-     },
-     {
-      "step_no": "7",
       "step_title": "Keep records",
-      "responsible": "Department Head",
+      "responsible": "HOD",
       "step_content": "<p>Keep records in ERPNext for the retention period in REG-014. A submitted record cannot be edited.</p>",
       "erp_record": "REG-014"
      },
@@ -189,7 +171,7 @@
       "step_no": "",
       "step_title": "Rules",
       "responsible": "",
-      "step_content": "<ul><li>In HCCPL procedures, an instruction or a statement in the present tense is a requirement.</li><li>A printout is uncontrolled once it leaves ERPNext.</li></ul>",
+      "step_content": "<ul><li>A printout is uncontrolled once it leaves ERPNext.</li><li>A document replaced by a different document is marked Superseded, or Obsolete if nothing replaces it. It is never deleted and its number is never reused.</li><li>Customer drawings and standards are documents of external origin. Each drawing is kept on the item's inspection plan with its revision and listed in REG-026 (SOP-012).</li></ul>",
       "erp_record": ""
      }
     ],
@@ -212,7 +194,7 @@
      }
     ]
    },
-   "revision_date": "2026-12-23"
+   "revision_date": "2026-12-25"
   },
   {
    "name": "HCCPL/QMS/SOP-002",
@@ -224,7 +206,7 @@
    "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "02",
+   "revision_number": "03",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -263,47 +245,47 @@
       "responsibility": "Reviews the register and gives resources for actions."
      },
      {
-      "role": "Quality Manager",
+      "role": "HOD Quality Systems",
       "responsibility": "Keeps the register and follows up actions."
      },
      {
       "role": "Department Head",
-      "responsibility": "Raises risks and opportunities and owns their actions."
+      "responsibility": "Each HOD raises risks and opportunities and owns their actions."
      }
     ],
     "procedure_steps": [
      {
       "step_no": "1",
       "step_title": "Identify",
-      "responsible": "Department Head",
-      "step_content": "<p>Record a risk or opportunity when one appears: a complaint, an audit finding, a supplier problem, a failure, or a change in law or market.</p>",
-      "erp_record": "Risk and Opportunity (FRM-032)"
+      "responsible": "HOD; any employee",
+      "step_content": "<p>Record a risk or opportunity when one appears: a complaint, an audit finding, a supplier problem, a failure, or a change in law or market. Any employee can raise one with Report Issue (Risk Identified).</p>",
+      "erp_record": "Risk and Opportunity (FRM-032); Report Issue"
      },
      {
       "step_no": "2",
       "step_title": "Score",
-      "responsible": "Department Head",
+      "responsible": "HOD",
       "step_content": "<p>Rate severity (or benefit) and probability from 1 to 5. ERPNext calculates the score and the priority.</p>",
       "erp_record": "FRM-032"
      },
      {
       "step_no": "3",
       "step_title": "Plan the action",
-      "responsible": "Department Head",
+      "responsible": "HOD",
       "step_content": "<p>Write the action, the owner and the target date. A High or Very High risk (score 11 or more) also gets a corrective action (SOP-014).</p>",
       "erp_record": "FRM-032; Quality Action (REG-018)"
      },
      {
       "step_no": "4",
       "step_title": "Review",
-      "responsible": "Quality Manager",
+      "responsible": "HOD Quality Systems",
       "step_content": "<p>Bring open items to every Management Review (SOP-016).</p>",
       "erp_record": "Management Review Minutes (FRM-024)"
      },
      {
       "step_no": "5",
       "step_title": "Close",
-      "responsible": "Quality Manager",
+      "responsible": "HOD Quality Systems",
       "step_content": "<p>Close the item when the action is done and the risk is re-scored.</p>",
       "erp_record": "REG-004"
      }
@@ -327,7 +309,7 @@
      }
     ]
    },
-   "revision_date": "2026-12-23"
+   "revision_date": "2026-12-25"
   },
   {
    "name": "HCCPL/QMS/SOP-003",
@@ -339,7 +321,7 @@
    "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "02",
+   "revision_number": "03",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -351,7 +333,7 @@
     "declared_title": "Human Resource, Competency & Training Procedure",
     "purpose": "<p>Make sure everyone is competent for their job, with records to show it.</p>",
     "scope": "<p>All employees, including temporary and contract staff.</p>",
-    "workflow": "Join → Induction → Competency check → Training → Check it worked → Matrix updated",
+    "workflow": "Recruit → Employee created → Onboarding → Assess → Train",
     "references": [
      {
       "reference": "ISO 9001:2015 Clause 7.2"
@@ -372,52 +354,52 @@
     "responsibilities": [
      {
       "role": "Managing Director",
-      "responsibility": "Approves the annual training plan (REG-023)."
+      "responsibility": "Approves the year's training calendar (REG-023)."
      },
      {
-      "role": "Business Development Manager",
-      "responsibility": "Runs induction, schedules training and keeps the records."
+      "role": "Business Development Executive",
+      "responsibility": "Recruits, starts onboarding, schedules training with its trainer and keeps the records."
      },
      {
       "role": "Department Head",
-      "responsibility": "Assesses the team, asks for training and checks that it worked."
+      "responsibility": "Each HOD assesses the team and asks for training."
      }
     ],
     "procedure_steps": [
      {
       "step_no": "1",
       "step_title": "Recruit",
-      "responsible": "Business Development Manager; Department Head",
-      "step_content": "<p>Hire against the position's requirements.</p>",
-      "erp_record": "Employee"
+      "responsible": "Business Development Executive; HOD",
+      "step_content": "<p>Hire against the position's requirements. Issue the appointment letter and create the Employee.</p>",
+      "erp_record": "Job Offer; Employee"
      },
      {
       "step_no": "2",
-      "step_title": "Induct",
-      "responsible": "Business Development Manager",
-      "step_content": "<p>Induct every joiner: the company, the Quality Policy and objectives, safety, and the procedures for the job.</p>",
+      "step_title": "Onboard",
+      "responsible": "Business Development Executive",
+      "step_content": "<p>When the Employee is created, start the Employee Onboarding from the department's template. Each activity goes to its owner: login and email, QMS induction, safety and 5S, and the job's own systems and WIs.</p>",
       "erp_record": "Employee Onboarding (FRM-034)"
      },
      {
       "step_no": "3",
       "step_title": "Assess",
-      "responsible": "Department Head",
-      "step_content": "<p>Rate each person's skills for the job. Each gap becomes a training need.</p>",
+      "responsible": "HOD",
+      "step_content": "<p>Rate each person's skills for the job within 30 days of joining, and again each year. Each gap becomes a training need.</p>",
       "erp_record": "Employee Skill Map (FRM-033); REG-006"
      },
      {
       "step_no": "4",
-      "step_title": "Train",
-      "responsible": "Business Development Manager",
-      "step_content": "<p>Plan and run the training. Record attendance.</p>",
-      "erp_record": "Training Event (REG-023, REG-027)"
+      "step_title": "Plan the year",
+      "responsible": "Business Development Executive",
+      "step_content": "<p>In December, schedule next year's Training Events from the training needs, new WIs and the yearly topics. The Managing Director approves the calendar.</p>",
+      "erp_record": "Training Event (REG-023)"
      },
      {
       "step_no": "5",
-      "step_title": "Check it worked",
-      "responsible": "Department Head",
-      "step_content": "<p>Assess each trainee by observation, test or results. Retrain where the training did not work.</p>",
-      "erp_record": "Training Result (FRM-031)"
+      "step_title": "Train",
+      "responsible": "Trainer",
+      "step_content": "<p>Run the training and mark attendance on the Training Event.</p>",
+      "erp_record": "Training Event (REG-027)"
      }
     ],
     "records_generated": [
@@ -434,10 +416,6 @@
       "title": "Training Attendance Register"
      },
      {
-      "number": "FRM031",
-      "title": "Training Evaluation & Effectiveness Record"
-     },
-     {
       "number": "FRM033",
       "title": "Employee Competency Evaluation Record"
      },
@@ -447,7 +425,7 @@
      }
     ]
    },
-   "revision_date": "2026-12-23"
+   "revision_date": "2026-12-25"
   },
   {
    "name": "HCCPL/QMS/SOP-004",
@@ -459,7 +437,7 @@
    "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "03",
+   "revision_number": "04",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -489,23 +467,19 @@
     "responsibilities": [
      {
       "role": "Sales Executive",
-      "responsibility": "Quotes, opens the review, records the decision and accepts the order. Owns each customer complaint from report to close."
+      "responsibility": "Quotes, opens the review, accepts the order and owns each customer complaint."
      },
      {
       "role": "Engineer",
-      "responsibility": "Completes the technical check and draws parts sent only as samples."
+      "responsibility": "Completes the technical check, with the inspection requirements, and draws parts sent only as samples."
      },
      {
-      "role": "Production Lead",
+      "role": "HOD Production & Stores",
       "responsibility": "Confirms capability and delivery."
      },
      {
-      "role": "Quality Manager",
-      "responsibility": "Confirms inspection and statutory requirements."
-     },
-     {
       "role": "Managing Director",
-      "responsibility": "Approves special commercial or contract terms and decides which enquiries to decline."
+      "responsibility": "Approves special terms and decides which enquiries to decline."
      }
     ],
     "procedure_steps": [
@@ -520,8 +494,8 @@
       "step_no": "2",
       "step_title": "Review",
       "responsible": "Sales Executive; reviewers",
-      "step_content": "<p>On the Quotation, open a Techno-Commercial Review when the rules below need one. The assigned reviewers complete Technical, Costing and Commercial.</p>",
-      "erp_record": "Techno-Commercial Review (FRM-036)"
+      "step_content": "<p>On the Quotation, open a Techno Commercial Review when the rules below need one. The assigned reviewers complete Technical, Costing and Commercial.</p>",
+      "erp_record": "Techno Commercial Review (FRM-036)"
      },
      {
       "step_no": "3",
@@ -569,14 +543,14 @@
       "step_no": "",
       "step_title": "Rules",
       "responsible": "",
-      "step_content": "<ul><li>A review is needed at ₹5,00,000 and above, or for a critical order: a new product, a customer drawing, a penalty or LD clause, or special requirements.</li><li>A Detailed review is needed at ₹10,00,000 and above or for a critical order; a Standard review otherwise.</li><li>ERPNext does not submit the quotation or the order until its review passes. A rejected review blocks both.</li><li>The first reply to a complaint goes within 1 day for a Critical or Major complaint and 2 days for a Minor one. ERPNext sets the due date. The person given the NCR is copied on it.</li><li>Feedback that is not a complaint is recorded as Quality Feedback (FRM-037, REG-025).</li></ul>",
+      "step_content": "<ul><li>A review is needed at ₹5,00,000 and above, or for a critical order: a new product, a customer drawing, a penalty or LD clause, or special requirements.</li><li>A Detailed review is needed at ₹10,00,000 and above or for a critical order; a Standard review otherwise.</li><li>ERPNext does not submit the quotation or the order until its review passes. A rejected review blocks both.</li><li>The first reply to a complaint goes within 1 day for a Critical or Major complaint and 2 days for a Minor one. ERPNext sets the due date. The person given the NCR is copied on it.</li><li>Each quarter the Sales Executive sends every active customer the feedback link. The customer's answers are recorded as Quality Feedback (FRM-037, REG-025). A rating of 2 or below opens an Issue.</li></ul>",
       "erp_record": ""
      }
     ],
     "records_generated": [
      {
       "number": "FRM036",
-      "title": "Techno-Commercial Review Form"
+      "title": "Techno Commercial Review Form"
      },
      {
       "number": "FRM044",
@@ -612,7 +586,7 @@
      }
     ]
    },
-   "revision_date": "2026-12-23"
+   "revision_date": "2026-12-25"
   },
   {
    "name": "HCCPL/QMS/SOP-005",
@@ -624,7 +598,7 @@
    "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "02",
+   "revision_number": "03",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -636,7 +610,7 @@
     "declared_title": "Purchase & Supplier Management Procedure",
     "purpose": "<p>Buy only from suppliers who meet HCCPL's requirements, and keep checking that they do.</p>",
     "scope": "<p>All suppliers of material, components, consumables and outsourced work.</p>",
-    "workflow": "Requisition → Evaluate supplier → Approve → Purchase Order → Receipt (SOP-006) → Re-evaluate",
+    "workflow": "Material Request → Approved → Supplier evaluated → PO → Inbound shipment → Receipt (SOP-006) → Re-evaluate",
     "references": [
      {
       "reference": "ISO 9001:2015 Clause 8.4"
@@ -653,16 +627,20 @@
     ],
     "responsibilities": [
      {
-      "role": "Purchase Executive",
-      "responsibility": "Evaluates suppliers, raises orders and follows up problems."
-     },
-     {
-      "role": "Quality Manager",
-      "responsibility": "Sets quality requirements, joins evaluations and keeps the evaluation templates."
+      "role": "Buyer",
+      "responsibility": "Approves Material Requests, evaluates suppliers, raises POs, books inbound shipments and takes rate or document discrepancies up with the supplier."
      },
      {
       "role": "Department Head",
-      "responsibility": "Asks for material."
+      "responsibility": "Each HOD approves the department's Material Requests."
+     },
+     {
+      "role": "Storekeeper",
+      "responsibility": "Tracks inbound shipments to receipt."
+     },
+     {
+      "role": "HOD Quality Systems",
+      "responsibility": "Keeps the evaluation templates and the list of critical raw material groups."
      },
      {
       "role": "Managing Director",
@@ -673,65 +651,58 @@
      {
       "step_no": "1",
       "step_title": "Ask for material",
-      "responsible": "Department Head",
-      "step_content": "<p>Raise a requisition: item, quantity and date needed.</p>",
+      "responsible": "Any employee",
+      "step_content": "<p>Raise a Material Request: item, quantity and date needed.</p>",
       "erp_record": "Material Request (FRM-004)"
      },
      {
       "step_no": "2",
-      "step_title": "Evaluate",
-      "responsible": "Purchase Executive",
-      "step_content": "<p>Evaluate a new supplier before the first order, on the Critical or Non-Critical template. Write the remarks.</p>",
-      "erp_record": "Supplier Evaluation (FRM-005)"
+      "step_title": "Approve the request",
+      "responsible": "HOD; Buyer",
+      "step_content": "<p>Approve the request by submitting it. ERPNext approves by itself a request of critical raw material under ₹3,00,000.</p>",
+      "erp_record": "FRM-004"
      },
      {
       "step_no": "3",
-      "step_title": "Approve",
-      "responsible": "Purchase Executive; Quality Manager",
-      "step_content": "<p>Submit the evaluation. It sets the supplier's status and next review: 12 months for Critical, 24 months for Non-Critical.</p>",
-      "erp_record": "Supplier; REG-007"
+      "step_title": "Evaluate",
+      "responsible": "Buyer",
+      "step_content": "<p>Evaluate a new supplier before the first order, on the Critical or Non-Critical template. Write the remarks. Submitting sets the supplier's status and next review: 12 months for Critical, 24 months for Non-Critical.</p>",
+      "erp_record": "Supplier Evaluation (FRM-005); REG-007"
      },
      {
       "step_no": "4",
       "step_title": "Order",
-      "responsible": "Purchase Executive",
-      "step_content": "<p>Raise the PO with the grade, drawing, delivery date and quality requirements.</p>",
+      "responsible": "Buyer",
+      "step_content": "<p>Raise the PO with the grade, drawing, delivery date and quality requirements. To change it, get the change approved, then amend the PO.</p>",
       "erp_record": "Purchase Order (FRM-045)"
      },
      {
       "step_no": "5",
-      "step_title": "Change an order",
-      "responsible": "Purchase Executive",
-      "step_content": "<p>Get the change approved, then amend the PO.</p>",
-      "erp_record": "Purchase Order (amended)"
+      "step_title": "Ship and track",
+      "responsible": "Buyer; Storekeeper",
+      "step_content": "<p>The Buyer books the inbound Shipment against the PO. The Storekeeper tracks it until the goods are received (SOP-006).</p>",
+      "erp_record": "Shipment"
      },
      {
       "step_no": "6",
       "step_title": "Re-evaluate",
-      "responsible": "Purchase Executive",
+      "responsible": "Buyer",
       "step_content": "<p>Complete the re-evaluation that ERPNext drafts before the review date.</p>",
       "erp_record": "FRM-005"
-     },
-     {
-      "step_no": "7",
-      "step_title": "Act on problems",
-      "responsible": "Purchase Executive; Quality Manager",
-      "step_content": "<p>Rejections follow SOP-013. A problem that meets the corrective-action rule of SOP-014 gets a CAR.</p>",
-      "erp_record": "NCR (FRM-020); CAR (FRM-021)"
      },
      {
       "step_no": "",
       "step_title": "Rules",
       "responsible": "",
-      "step_content": "<ul><li>Order only from approved suppliers. ERPNext blocks a PO to a suspended supplier. An urgent exception needs a written reason and the Managing Director's approval.</li><li>Outsourced work is bought and inspected like material.</li><li>Rating: each criterion of the template is rated 1 to 5 and weighted. Quality and on-time ratings come from the last 12 months of receipts (Rating guide below).</li><li>Decision: a score of 80% or more is Approved, 60% to 79% Provisional, below 60% Not Approved.</li><li>Remarks: the evaluator writes what supports the ratings and the decision. ERPNext does not submit an evaluation without them. Approving above the score needs the reason in the remarks.</li></ul>",
+      "step_content": "<ul><li>Order only from approved suppliers. ERPNext blocks a PO to a suspended supplier; only the Managing Director can submit one outside the approved list, with a written reason.</li><li>Critical raw material: Carbon Block, Terminal, Copper Wire, Sheet Metal, Spring Assemblies and Brush Holder.</li><li>Outsourced work is bought and inspected like material.</li><li>Rating: each criterion is rated 1 to 5 and weighted as in the guide below. A score of 80% or more is Approved, 60% to 79% Provisional, below 60% Not Approved.</li><li>Remarks: the evaluator writes what supports the ratings and the decision. ERPNext does not submit an evaluation without them.</li></ul>",
       "erp_record": ""
      },
      {
       "step_no": "",
       "step_title": "Rating guide",
       "responsible": "",
-      "erp_record": "Supplier Evaluation (FRM-005)",
-      "step_content": "<table><thead><tr><th>Criterion</th><th>5</th><th>4</th><th>3</th><th>2</th><th>1</th></tr></thead><tbody><tr><td>Quality of supplied product / service</td><td>95% or more accepted</td><td>90-94% accepted</td><td>80-89% accepted</td><td>60-79% accepted</td><td>Below 60% accepted</td></tr><tr><td>On-time delivery / service</td><td>95% or more on time</td><td>90-94% on time</td><td>80-89% on time</td><td>60-79% on time</td><td>Below 60% on time</td></tr><tr><td>Technical capability</td><td>Makes to drawing and tolerance with own test equipment; suggests improvements</td><td>Makes to drawing and tolerance; inspects key characteristics and sends results</td><td>Makes to drawing; our incoming inspection still finds occasional errors</td><td>Makes to drawing only after repeated clarification; tolerances often missed</td><td>Cannot make to our drawing or specification</td></tr><tr><td>Price / commercial competitiveness</td><td>Best or within 2% of the best quote; holds price for the agreed period</td><td>Within 5% of the best comparable quote; terms as agreed</td><td>Within 10% of the best comparable quote</td><td>More than 10% above the best comparable quote</td><td>Well above market with no reason given, or prices change without notice</td></tr><tr><td>Capacity / resource availability</td><td>Peaks at normal lead time, or keeps stock for us</td><td>Normal quantity on time; peaks with notice</td><td>Normal quantity on time; peaks are late</td><td>Normal quantity only with part deliveries</td><td>Cannot supply our normal monthly quantity</td></tr><tr><td>Statutory / regulatory compliance</td><td>GST, e-invoice, e-way bill and licences correct; no issues</td><td>One document error, corrected at once</td><td>Some document errors, corrected when asked</td><td>Repeated GST or e-way bill errors, or late filing that blocks our input credit</td><td>GST registration cancelled or not valid, or a required licence missing</td></tr><tr><td>Management system / certifications</td><td>Valid ISO 9001 (or IATF 16949) certificate from an accredited body</td><td>ISO 9001 certificate, renewal pending or from a body that is not accredited</td><td>No certificate, but documented inspection and test records</td><td>Basic checks, few or no records</td><td>No quality checks</td></tr><tr><td>Communication & responsiveness</td><td>Responds the same working day; warns of delays before the due date</td><td>Responds within 2 working days</td><td>Responds after a reminder</td><td>Responds only after repeated follow-up</td><td>Does not respond</td></tr><tr><td>Corrective action effectiveness</td><td>Root cause and fix within 15 days; no recurrence (or no complaint in 12 months)</td><td>Root cause and fix within 30 days; no recurrence</td><td>Responded late or without a root cause</td><td>Responded, but the problem came back</td><td>No response to a complaint or CAR</td></tr></tbody></table><p>Judged over the last 12 months, or on the trial order for a new supplier.</p>"
+      "step_content": "<table><thead><tr><th>Criterion</th><th>Critical weight %</th><th>Non-Critical weight %</th><th>5</th><th>4</th><th>3</th><th>2</th><th>1</th></tr></thead><tbody><tr><td>Quality of supplied product / service</td><td>25</td><td>30</td><td>95% or more accepted</td><td>90-94% accepted</td><td>80-89% accepted</td><td>60-79% accepted</td><td>Below 60% accepted</td></tr><tr><td>On-time delivery / service</td><td>20</td><td>25</td><td>95% or more on time</td><td>90-94% on time</td><td>80-89% on time</td><td>60-79% on time</td><td>Below 60% on time</td></tr><tr><td>Technical capability</td><td>15</td><td>–</td><td>Makes to drawing and tolerance with own test equipment; suggests improvements</td><td>Makes to drawing and tolerance; inspects key characteristics and sends results</td><td>Makes to drawing; our incoming inspection still finds occasional errors</td><td>Makes to drawing only after repeated clarification; tolerances often missed</td><td>Cannot make to our drawing or specification</td></tr><tr><td>Price / commercial competitiveness</td><td>10</td><td>20</td><td>Best or within 2% of the best quote; holds price for the agreed period</td><td>Within 5% of the best comparable quote; terms as agreed</td><td>Within 10% of the best comparable quote</td><td>More than 10% above the best comparable quote</td><td>Well above market with no reason given, or prices change without notice</td></tr><tr><td>Capacity / resource availability</td><td>10</td><td>–</td><td>Peaks at normal lead time, or keeps stock for us</td><td>Normal quantity on time; peaks with notice</td><td>Normal quantity on time; peaks are late</td><td>Normal quantity only with part deliveries</td><td>Cannot supply our normal monthly quantity</td></tr><tr><td>Statutory / regulatory compliance</td><td>5</td><td>10</td><td>GST, e-invoice, e-way bill and licences correct; no issues</td><td>One document error, corrected at once</td><td>Some document errors, corrected when asked</td><td>Repeated GST or e-way bill errors, or late filing that blocks our input credit</td><td>GST registration cancelled or not valid, or a required licence missing</td></tr><tr><td>Management system / certifications</td><td>5</td><td>–</td><td>Valid ISO 9001 (or IATF 16949) certificate from an accredited body</td><td>ISO 9001 certificate, renewal pending or from a body that is not accredited</td><td>No certificate, but documented inspection and test records</td><td>Basic checks, few or no records</td><td>No quality checks</td></tr><tr><td>Communication & responsiveness</td><td>5</td><td>15</td><td>Responds the same working day; warns of delays before the due date</td><td>Responds within 2 working days</td><td>Responds after a reminder</td><td>Responds only after repeated follow-up</td><td>Does not respond</td></tr><tr><td>Corrective action effectiveness</td><td>5</td><td>–</td><td>Root cause and fix within 15 days; no recurrence (or no complaint in 12 months)</td><td>Root cause and fix within 30 days; no recurrence</td><td>Responded late or without a root cause</td><td>Responded, but the problem came back</td><td>No response to a complaint or CAR</td></tr></tbody></table><p>ERPNext rates Quality and On-time from the last 12 months of receipts.</p>",
+      "erp_record": "Supplier Evaluation Template"
      }
     ],
     "records_generated": [
@@ -757,7 +728,7 @@
      }
     ]
    },
-   "revision_date": "2026-12-23"
+   "revision_date": "2026-12-25"
   },
   {
    "name": "HCCPL/QMS/SOP-006",
@@ -769,7 +740,7 @@
    "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "04",
+   "revision_number": "05",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -780,17 +751,17 @@
     "declared_number": "SOP006",
     "declared_title": "Receipt, Identification & Traceability",
     "purpose": "<p>Receive only what was ordered, keep every item identified from receipt to dispatch, and trace any batch.</p>",
-    "scope": "<p>Purchased material, components, consumables, outsourced work, work in progress, finished goods and dispatched goods. Inspection is SOP-012.</p>",
-    "workflow": "Receive → Post and label → Inspection Required → Inspect (SOP-012) → Rack or reject → Issue by batch → Work Order → Label the finished batch → Delivery Note by batch → Trace",
+    "scope": "<p>Purchased material, components, consumables, outsourced work, work in progress and finished goods up to dispatch. Inspection is SOP-012; dispatch and tracing are SOP-010.</p>",
+    "workflow": "Receive and check → Post and label → Inspect (SOP-012) → Rack or reject → Store → Issue by batch → Finished goods",
     "references": [
      {
-      "reference": "ISO 9001:2015 Clause 8.4, 8.5.2"
+      "reference": "ISO 9001:2015 Clause 8.4, 8.5.2, 8.5.4"
      },
      {
       "reference": "WI-001 – Receiving & Identification of Raw Materials"
      },
      {
-      "reference": "SOP-010 – Preservation, Storage, Packing & Dispatch"
+      "reference": "SOP-010 – Packing, Dispatch & Traceability"
      },
      {
       "reference": "SOP-012 – Monitoring, Measurement, Inspection & Testing"
@@ -816,60 +787,56 @@
     "responsibilities": [
      {
       "role": "Storekeeper",
-      "responsibility": "Receives, labels, racks and issues material; labels finished batches."
+      "responsibility": "Receives, checks quantity and material, labels, racks, stores and issues material. Takes quantity shortfalls up with the supplier."
      },
      {
       "role": "Engineer",
-      "responsibility": "Records the inspection result that sets the stock's status (SOP-012)."
+      "responsibility": "Inspects received material of the critical item groups (SOP-012). Takes quality rejections up with the supplier."
      },
      {
-      "role": "Production Lead",
-      "responsibility": "Requests material and keeps parts with their Work Order."
+      "role": "Buyer",
+      "responsibility": "Takes rate and document discrepancies up with the supplier."
      },
      {
-      "role": "Purchase Executive",
-      "responsibility": "Takes rejections up with the supplier."
-     },
-     {
-      "role": "Quality Manager",
-      "responsibility": "Traces a batch on request."
+      "role": "HOD Production & Stores",
+      "responsibility": "Keeps parts with their Work Order."
      }
     ],
     "procedure_steps": [
      {
       "step_no": "1",
-      "step_title": "Receive",
+      "step_title": "Receive and check",
       "responsible": "Storekeeper",
-      "step_content": "<p>Check the quantity, material and condition against the PO. Collect the MTC.</p>",
+      "step_content": "<p>Check the quantity, material and condition against the PO, and tick the receiving checks on the receipt. Collect the MTC.</p>",
       "erp_record": "Purchase Receipt; Goods Receipt Note (FRM-043)"
      },
      {
       "step_no": "2",
       "step_title": "Post and label",
       "responsible": "Storekeeper",
-      "step_content": "<p>Post the receipt. Label every package with the item, batch barcode, supplier and date. Items that need inspection go to Inspection Required.</p>",
+      "step_content": "<p>Post the receipt and label every package with the item, batch, supplier and date. Items of the critical item groups post into Inspection Required.</p>",
       "erp_record": "Purchase Receipt; Batch; labels"
      },
      {
       "step_no": "3",
-      "step_title": "Inspect",
-      "responsible": "Engineer",
-      "step_content": "<p>Inspect the material to SOP-012. A green sticker means accepted; a red sticker means rejected.</p>",
-      "erp_record": "Quality Inspection (FRM-006)"
-     },
-     {
-      "step_no": "4",
       "step_title": "Rack or reject",
       "responsible": "Storekeeper",
-      "step_content": "<p>Move accepted stock to Stores and rejected stock to Rejected.</p>",
+      "step_content": "<p>After the inspection (SOP-012), rack the stock and post the transfer it drafted: accepted stock to its warehouse, rejected stock to Rejected.</p>",
       "erp_record": "Stock transfer; Inspection Status report"
      },
      {
-      "step_no": "5",
-      "step_title": "Act on rejections",
-      "responsible": "Purchase Executive",
-      "step_content": "<p>Tell the supplier and agree the return or replacement. The NCR follows SOP-013.</p>",
+      "step_no": "4",
+      "step_title": "Take up rejections",
+      "responsible": "Buyer; Storekeeper; Engineer",
+      "step_content": "<p>Tell the supplier and agree the return, replacement or credit. The NCR follows SOP-013.</p>",
       "erp_record": "NCR (FRM-020); Purchase Return"
+     },
+     {
+      "step_no": "5",
+      "step_title": "Store",
+      "responsible": "Storekeeper",
+      "step_content": "<p>Keep accepted stock labelled in its place. Handle and stack it so it is not damaged or mixed up.</p>",
+      "erp_record": "Warehouse"
      },
      {
       "step_no": "6",
@@ -881,7 +848,7 @@
      {
       "step_no": "7",
       "step_title": "Work in progress",
-      "responsible": "Production Lead",
+      "responsible": "HOD Production & Stores",
       "step_content": "<p>Keep parts with their Work Order and Job Card.</p>",
       "erp_record": "Work Order; Job Card (FRM-007)"
      },
@@ -889,28 +856,14 @@
       "step_no": "8",
       "step_title": "Finished goods",
       "responsible": "Storekeeper",
-      "step_content": "<p>Label each finished batch after final inspection.</p>",
+      "step_content": "<p>Label each finished batch after its final inspection and rack it in Finished Goods.</p>",
       "erp_record": "Batch; labels"
-     },
-     {
-      "step_no": "9",
-      "step_title": "Dispatch",
-      "responsible": "Sales Executive",
-      "step_content": "<p>Make the Delivery Note with the batch of each line (SOP-010).</p>",
-      "erp_record": "Delivery Note; REG-024"
-     },
-     {
-      "step_no": "10",
-      "step_title": "Trace",
-      "responsible": "Quality Manager",
-      "step_content": "<p>From a batch, trace back to the receipt and forward to the customer.</p>",
-      "erp_record": "Batch; stock ledger"
      },
      {
       "step_no": "",
       "step_title": "Rules",
       "responsible": "",
-      "step_content": "<ul><li>The warehouse shows the status: Inspection Required waits, Stores is accepted, Rejected is not accepted.</li><li>Nothing leaves Inspection Required without an inspection. Stock in Rejected is never issued or sent.</li></ul>",
+      "step_content": "<ul><li>The warehouse shows the status: Inspection Required waits; Stores and Finished Goods hold accepted stock; Rejected is not accepted.</li><li>Nothing leaves Inspection Required except through its inspection. Stock in Rejected is never issued or sent.</li></ul>",
       "erp_record": ""
      }
     ],
@@ -925,7 +878,7 @@
      }
     ]
    },
-   "revision_date": "2026-12-23"
+   "revision_date": "2026-12-25"
   },
   {
    "name": "HCCPL/QMS/SOP-008",
@@ -937,7 +890,7 @@
    "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "03",
+   "revision_number": "04",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -952,6 +905,21 @@
     "references": [
      {
       "reference": "ISO 9001:2015 Clause 8.1, 8.5.1, 8.5.6"
+     },
+     {
+      "reference": "WI-004 – Carbon Brush Manufacturing"
+     },
+     {
+      "reference": "WI-005 – Brush Holder Machining"
+     },
+     {
+      "reference": "WI-006 – Spring Manufacturing"
+     },
+     {
+      "reference": "WI-007 – Copper Shunt Assembly"
+     },
+     {
+      "reference": "WI-008 – In-Process Inspection"
      },
      {
       "reference": "SOP-006 – Receipt, Identification & Traceability"
@@ -971,105 +939,84 @@
     ],
     "responsibilities": [
      {
-      "role": "Production Lead",
-      "responsibility": "Plans and schedules, allocates people and machines, releases and finishes Work Orders, and stops the job on a problem."
+      "role": "HOD Production & Stores",
+      "responsibility": "Plans in the Production Plan, makes and releases the Work Orders, allocates people and machines, is responsible for the in-process checks, and stops the job on a problem."
      },
      {
       "role": "Technician",
-      "responsibility": "Works to the drawing and the work instruction."
-     },
-     {
-      "role": "Engineer",
-      "responsibility": "Carries out the in-process checks."
+      "responsibility": "Works to the drawing and the WI, does the in-process checks, and records time and quantity on the Job Card."
      },
      {
       "role": "Storekeeper",
-      "responsibility": "Confirms material is available and issues it by batch."
+      "responsibility": "Issues material by batch."
+     },
+     {
+      "role": "Engineer",
+      "responsibility": "Does the final inspection (SOP-012)."
      }
     ],
     "procedure_steps": [
      {
       "step_no": "1",
       "step_title": "Plan",
-      "responsible": "Production Lead",
-      "step_content": "<p>In a Production Plan, get the confirmed Sales Orders, check material and delivery dates, and make the Work Orders and material requests.</p>",
-      "erp_record": "Production Plan"
+      "responsible": "HOD Production & Stores",
+      "step_content": "<p>Make a Production Plan from the confirmed Sales Orders. Check material and the delivery dates, and raise a Material Request for any shortage.</p>",
+      "erp_record": "Production Plan; Material Request"
      },
      {
       "step_no": "2",
       "step_title": "Release",
-      "responsible": "Production Lead",
-      "step_content": "<p>Submit the Work Order with its BOM and planned dates. Print the Work Order form and send it with the job.</p>",
+      "responsible": "HOD Production & Stores",
+      "step_content": "<p>Make the Work Orders from the Production Plan and submit them. Print the Work Order form for each job.</p>",
       "erp_record": "Work Order (FRM-042)"
      },
      {
       "step_no": "3",
-      "step_title": "Check before starting",
-      "responsible": "Production Lead",
-      "step_content": "<p>Confirm that the drawing, the material and calibrated instruments are at the machine.</p>",
-      "erp_record": "Work Order; inspection plan"
+      "step_title": "Prepare and issue",
+      "responsible": "HOD Production & Stores; Storekeeper",
+      "step_content": "<p>Put the drawing, the WI and calibrated instruments at the machine. The Storekeeper issues the material by batch (SOP-006).</p>",
+      "erp_record": "Work Order; Material Requisition Slip (FRM-008)"
      },
      {
       "step_no": "4",
-      "step_title": "Issue material",
-      "responsible": "Storekeeper",
-      "step_content": "<p>Issue material to the Work Order by batch (SOP-006).</p>",
-      "erp_record": "Material Requisition Slip (FRM-008); stock transfer"
+      "step_title": "Run",
+      "responsible": "Technician",
+      "step_content": "<p>Work each operation to the drawing and the machine's WI. Record time and quantity on the Job Card.</p>",
+      "erp_record": "Job Card (FRM-007); WI"
      },
      {
       "step_no": "5",
-      "step_title": "Run",
-      "responsible": "Technician",
-      "step_content": "<p>Work each operation to the drawing and the WI. Record time and quantity on the Job Card.</p>",
-      "erp_record": "Job Card (FRM-007)"
-     },
-     {
-      "step_no": "6",
-      "step_title": "First Check",
-      "responsible": "Engineer",
-      "step_content": "<p>Check the first pieces of each set-up. The job continues only when they pass.</p>",
+      "step_title": "Check",
+      "responsible": "Technician; HOD Production & Stores",
+      "step_content": "<p>Do the First Check on the first pieces of each set-up; the job continues only when they pass. Do the Random and Last Checks during the run and at its end.</p>",
       "erp_record": "Quality Inspection (FRM-009)"
      },
      {
-      "step_no": "7",
-      "step_title": "Random and Last Check",
-      "responsible": "Engineer",
-      "step_content": "<p>Check pieces during the run and at its end.</p>",
-      "erp_record": "FRM-009"
-     },
-     {
-      "step_no": "8",
+      "step_no": "6",
       "step_title": "Stop on a deviation",
-      "responsible": "Production Lead; Engineer",
-      "step_content": "<p>Stop the job when a check fails or the process goes wrong. The Engineer raises an NCR (SOP-013).</p>",
+      "responsible": "HOD Production & Stores; Engineer",
+      "step_content": "<p>Stop the job when a check fails or the process goes wrong. Raise an NCR (SOP-013).</p>",
       "erp_record": "NCR (FRM-020)"
      },
      {
-      "step_no": "9",
-      "step_title": "Change the process",
-      "responsible": "Production Lead",
-      "step_content": "<p>Before changing a process, material or specification, raise a Document Change Request on the WI or inspection plan. The Quality Manager and the Sales Executive agree it first.</p>",
-      "erp_record": "Report Issue: Document Change Request (FRM-001)"
-     },
-     {
-      "step_no": "10",
+      "step_no": "7",
       "step_title": "Track",
-      "responsible": "Production Lead",
+      "responsible": "HOD Production & Stores",
       "step_content": "<p>Follow planned against actual dates and quantities. Replan a late order and tell the Sales Executive.</p>",
       "erp_record": "Production Register (REG-016)"
      },
      {
-      "step_no": "11",
+      "step_no": "8",
       "step_title": "Finish",
-      "responsible": "Production Lead",
-      "step_content": "<p>Finish the Work Order and return leftover material. Finished goods wait in Inspection Required for final inspection (SOP-012).</p>",
+      "responsible": "HOD Production & Stores",
+      "step_content": "<p>Finish the Work Order and return leftover material. Finished items of the final-inspection item groups go to Inspection Required until the final inspection (SOP-012).</p>",
       "erp_record": "Stock Entry (Manufacture)"
      },
      {
       "step_no": "",
       "step_title": "Rules",
       "responsible": "",
-      "step_content": "<ul><li>A Work Order whose BOM needs inspection cannot be finished without its Quality Inspection.</li></ul>",
+      "step_content": "<ul><li>Each machine's WI is listed under References. A change to a process, material or specification starts with a Document Change Request (SOP-001).</li></ul>",
       "erp_record": ""
      }
     ],
@@ -1099,21 +1046,21 @@
       "title": "Production Register"
      }
     ],
-    "workflow": "Sales Order → Production Plan → Work Order (FRM-042) → Issue by batch → Job Card → First, Random and Last Check → Finish → Final inspection (SOP-012)"
+    "workflow": "Sales Order → Production Plan → Work Order → Prepare and issue → Run → First, Random and Last Check → Finish"
    },
-   "revision_date": "2026-12-23"
+   "revision_date": "2026-12-25"
   },
   {
    "name": "HCCPL/QMS/SOP-010",
    "legacy_document_number": "SOP010",
-   "title": "Preservation, Storage, Packing & Dispatch",
+   "title": "Packing, Dispatch & Traceability",
    "document_type": "SOP",
-   "clause_reference": "8.5.4",
+   "clause_reference": "8.5.2, 8.5.4, 8.6",
    "department_label": "Stores",
    "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "03",
+   "revision_number": "04",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -1122,15 +1069,21 @@
    "print_columns": null,
    "sop": {
     "declared_number": "SOP010",
-    "declared_title": "Preservation, Storage, Packing & Dispatch Procedure",
-    "purpose": "<p>Keep product as good as it was at inspection until the customer receives it, and send the right documents with it.</p>",
-    "scope": "<p>Storage of all stock, and finished and traded goods from release to delivery.</p>",
+    "declared_title": "Packing, Dispatch & Traceability",
+    "purpose": "<p>Send only released product, checked and packed, with the right documents, and trace any batch to its customer.</p>",
+    "scope": "<p>Finished and traded goods from release to delivery, and tracing any batch.</p>",
     "references": [
      {
-      "reference": "ISO 9001:2015 Clause 8.5.4, 8.6"
+      "reference": "ISO 9001:2015 Clause 8.5.2, 8.5.4, 8.6"
      },
      {
       "reference": "EN 10204"
+     },
+     {
+      "reference": "WI-011 – Final Packing & Labelling"
+     },
+     {
+      "reference": "WI-012 – Dispatch Preparation & Documentation"
      },
      {
       "reference": "SOP-006 – Receipt, Identification & Traceability"
@@ -1143,84 +1096,82 @@
      {
       "term": "EN 10204",
       "definition": "The standard for inspection certificates: 2.1, 2.2 and 3.1."
+     },
+     {
+      "term": "LR number",
+      "definition": "Lorry Receipt number: the transporter's receipt for the goods, used to track the consignment."
      }
     ],
     "responsibilities": [
      {
-      "role": "Storekeeper",
-      "responsibility": "Stores, packs, labels and loads."
+      "role": "Sales Executive",
+      "responsibility": "Makes the Delivery Note, completes the dispatch checklist, ships, sends the documents and traces batches."
      },
      {
-      "role": "Sales Executive",
-      "responsibility": "Makes the Delivery Note and sends the documents."
+      "role": "Storekeeper",
+      "responsibility": "Packs, labels and loads."
      },
      {
       "role": "Engineer",
-      "responsibility": "Completes the inspections the certificates come from."
+      "responsibility": "Completes any inspection a certificate needs."
      }
     ],
     "procedure_steps": [
      {
       "step_no": "1",
-      "step_title": "Store",
-      "responsible": "Storekeeper",
-      "step_content": "<p>Keep accepted stock labelled in its place.</p>",
-      "erp_record": "Warehouse"
-     },
-     {
-      "step_no": "2",
-      "step_title": "Handle",
-      "responsible": "Storekeeper",
-      "step_content": "<p>Handle and stack product so it is not damaged or mixed up.</p>",
-      "erp_record": "on the shop floor"
-     },
-     {
-      "step_no": "3",
       "step_title": "Make the Delivery Note",
       "responsible": "Sales Executive",
-      "step_content": "<p>Make the Delivery Note from the Sales Order with the batch of each line.</p>",
+      "step_content": "<p>Make the Delivery Note from the Sales Order, with the batch of each line.</p>",
       "erp_record": "Delivery Note; REG-024"
      },
      {
-      "step_no": "4",
+      "step_no": "2",
+      "step_title": "Check before dispatch",
+      "responsible": "Sales Executive",
+      "step_content": "<p>Complete the dispatch checklist below. Do not dispatch until every line is met.</p>",
+      "erp_record": "Dispatch Checklist (FRM-019)"
+     },
+     {
+      "step_no": "3",
       "step_title": "Pack and label",
       "responsible": "Storekeeper",
       "step_content": "<p>Pack to the customer's requirement and label each package.</p>",
-      "erp_record": "Shipment: Packing List (FRM-047); box labels"
+      "erp_record": "Packing List [New] (FRM-047); box labels"
+     },
+     {
+      "step_no": "4",
+      "step_title": "Ship and send the documents",
+      "responsible": "Sales Executive",
+      "step_content": "<p>Make the Shipment from the Delivery Note, with the carrier and the LR or docket number. Load the goods in a covered vehicle. Email the documents the customer needs.</p>",
+      "erp_record": "Shipment; dispatch email"
      },
      {
       "step_no": "5",
-      "step_title": "Check the certificates",
-      "responsible": "Sales Executive; Engineer",
-      "step_content": "<p>Check that every certificate the order needs is ready. The Engineer finishes any missing inspection.</p>",
-      "erp_record": "FRM-030, FRM-041, FRM-039, FRM-038"
-     },
-     {
-      "step_no": "6",
-      "step_title": "Send the documents",
+      "step_title": "Trace",
       "responsible": "Sales Executive",
-      "step_content": "<p>Email the documents the customer needs.</p>",
-      "erp_record": "Dispatch email"
-     },
-     {
-      "step_no": "7",
-      "step_title": "Transport",
-      "responsible": "Storekeeper",
-      "step_content": "<p>Load the goods in a covered vehicle. Record the vehicle and LR number.</p>",
-      "erp_record": "Delivery Note: vehicle and LR no. (FRM-019)"
+      "step_content": "<p>When asked, trace a batch back to its receipt and forward to the customer.</p>",
+      "erp_record": "Batch; stock ledger"
      },
      {
       "step_no": "",
-      "step_title": "Rules",
+      "step_title": "Dispatch checklist",
       "responsible": "",
-      "step_content": "<ul><li>Nothing is issued or sent from Inspection Required or Rejected.</li></ul>",
-      "erp_record": ""
+      "step_content": "<ul><li>Item, drawing revision and quantity match the customer's PO and the Sales Order.</li><li>Every batch comes from Finished Goods or Stores, never from Inspection Required or Rejected.</li><li>The final inspection is passed for every line that needs one.</li><li>The certificates the order needs are ready: CoC, 2.2 or 3.1 report, Sampling & Inspection Record.</li><li>Packing is to the customer's requirement, every package is labelled and the packing list is complete.</li><li>The invoice and e-way bill are ready.</li><li>The vehicle is covered, and the vehicle and LR numbers are on the Delivery Note.</li></ul>",
+      "erp_record": "FRM-019"
      }
     ],
     "records_generated": [
      {
       "number": "REG024",
       "title": "Dispatch Register"
+     },
+     {
+      "number": "FRM019",
+      "title": "Dispatch Checklist"
+     },
+     {
+      "number": "FRM047",
+      "title": "Packing List"
      },
      {
       "number": "FRM030",
@@ -1237,19 +1188,11 @@
      {
       "number": "FRM038",
       "title": "Sampling & Inspection Record"
-     },
-     {
-      "number": "FRM047",
-      "title": "Packing List"
-     },
-     {
-      "number": "FRM019",
-      "title": "Dispatch Checklist"
      }
     ],
-    "workflow": "Released stock → Delivery Note by batch → Pack and label → Certificates ready → Dispatch email → Transport"
+    "workflow": "Delivery Note by batch → Dispatch checklist → Pack and label → Ship and send documents → Trace"
    },
-   "revision_date": "2026-12-23"
+   "revision_date": "2026-12-25"
   },
   {
    "name": "HCCPL/QMS/SOP-012",
@@ -1261,7 +1204,7 @@
    "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "03",
+   "revision_number": "04",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -1275,10 +1218,13 @@
     "scope": "<p>Incoming, in-process and final inspection of every item that needs inspection.</p>",
     "references": [
      {
-      "reference": "ISO 9001:2015 Clause 8.6, 9.1.1"
+      "reference": "ISO 9001:2015 Clause 7.5.3, 8.6, 9.1.1"
      },
      {
       "reference": "WI-002 – Incoming Material Inspection"
+     },
+     {
+      "reference": "WI-008 – In-Process Inspection"
      },
      {
       "reference": "WI-009 – Final Inspection & Product Release"
@@ -1288,9 +1234,6 @@
      },
      {
       "reference": "SOP-008 – Production Planning & Process Control"
-     },
-     {
-      "reference": "SOP-010 – Preservation, Storage, Packing & Dispatch"
      },
      {
       "reference": "SOP-013 – Control of Nonconforming Outputs"
@@ -1305,54 +1248,50 @@
       "definition": "Critical to quality: a characteristic that must always be measured."
      },
      {
-      "term": "Cpk",
-      "definition": "How well a process holds a tolerance. 1.33 or more is capable."
+      "term": "Critical item group",
+      "definition": "An Item Group set in ERPNext to need incoming or final inspection."
      }
     ],
     "responsibilities": [
      {
-      "role": "Quality Manager",
-      "responsibility": "Approves inspection plans and reviews results."
-     },
-     {
       "role": "Engineer",
-      "responsibility": "Builds the plans, inspects at every stage and releases accepted stock."
-     },
-     {
-      "role": "Production Lead",
-      "responsibility": "Calls the in-process checks."
+      "responsibility": "Builds the inspection plans, inspects received material of the critical item groups, does the final inspection and releases stock."
      },
      {
       "role": "Storekeeper",
-      "responsibility": "Moves released and rejected stock."
+      "responsibility": "Checks every receipt for the right quantity and material, and posts the transfers the inspections draft."
+     },
+     {
+      "role": "HOD Production & Stores",
+      "responsibility": "Is responsible for the in-process checks, done with the Technicians (SOP-008)."
      }
     ],
     "procedure_steps": [
      {
       "step_no": "1",
       "step_title": "Build the plan",
-      "responsible": "Engineer; approved by the Quality Manager",
-      "step_content": "<p>Build the inspection plan from the approved drawing: each characteristic, its tolerance, the stage, the sample and the instrument.</p>",
-      "erp_record": "Inspection plan"
+      "responsible": "Engineer",
+      "step_content": "<p>Build the inspection plan from the approved drawing: each characteristic, its tolerance, the stage, the sample and the instrument. Attach the drawing with its number and revision. A new drawing revision gets a new plan revision; ERPNext locks the old plan.</p>",
+      "erp_record": "Inspection plan; REG-026"
      },
      {
       "step_no": "2",
-      "step_title": "Change the plan",
-      "responsible": "Quality Manager",
-      "step_content": "<p>A new drawing revision gets a new plan revision. ERPNext locks the old plan.</p>",
-      "erp_record": "Inspection plan"
+      "step_title": "Receiving checks",
+      "responsible": "Storekeeper",
+      "step_content": "<p>On every receipt, check the right quantity, the right material and its condition, and tick the checks (SOP-006).</p>",
+      "erp_record": "Purchase Receipt: receiving checks"
      },
      {
       "step_no": "3",
       "step_title": "Incoming",
       "responsible": "Engineer",
-      "step_content": "<p>Inspect received material to its plan and check the MTC against the order. Record the accepted and rejected quantities. Put a green sticker on accepted stock and a red sticker on rejected stock.</p>",
+      "step_content": "<p>Inspect received material of the critical item groups to its plan and check the MTC against the order. Record the accepted and rejected quantities.</p>",
       "erp_record": "Quality Inspection (FRM-006)"
      },
      {
       "step_no": "4",
       "step_title": "In-process",
-      "responsible": "Engineer",
+      "responsible": "HOD Production & Stores; Technician",
       "step_content": "<p>Do the First, Random and Last Checks (SOP-008).</p>",
       "erp_record": "FRM-009"
      },
@@ -1365,44 +1304,16 @@
      },
      {
       "step_no": "6",
-      "step_title": "Decide",
+      "step_title": "Decide and release",
       "responsible": "Engineer",
-      "step_content": "<p>Accept, accept under concession (SOP-013), rework or reject.</p>",
-      "erp_record": "Quality Inspection"
-     },
-     {
-      "step_no": "7",
-      "step_title": "Release",
-      "responsible": "Engineer; Storekeeper",
-      "step_content": "<p>The Engineer's accepted inspection releases the stock. The Storekeeper moves it out of Inspection Required, and rejected stock to Rejected.</p>",
-      "erp_record": "Stock transfer"
-     },
-     {
-      "step_no": "8",
-      "step_title": "Act on rejections",
-      "responsible": "Engineer",
-      "step_content": "<p>Raise an NCR on the inspection (SOP-013).</p>",
-      "erp_record": "NCR (FRM-020)"
-     },
-     {
-      "step_no": "9",
-      "step_title": "Keep the evidence",
-      "responsible": "Engineer",
-      "step_content": "<p>Send the Sampling & Inspection Record with the certificates (SOP-010).</p>",
-      "erp_record": "FRM-038"
-     },
-     {
-      "step_no": "10",
-      "step_title": "Review capability",
-      "responsible": "Quality Manager",
-      "step_content": "<p>Review Cpk for each characteristic at each Management Review. Reduce sampling only where Cpk is 1.33 or more.</p>",
-      "erp_record": "QI Capability report"
+      "step_content": "<p>Accept, accept under concession (SOP-013), rework or reject, and submit. ERPNext drafts the transfer: accepted quantity to its warehouse, rejected quantity to Rejected. Put a green sticker on accepted stock and a red sticker on rejected stock. Raise an NCR on any rejection (SOP-013).</p>",
+      "erp_record": "Quality Inspection; stock transfer; NCR (FRM-020)"
      },
      {
       "step_no": "",
       "step_title": "Rules",
       "responsible": "",
-      "step_content": "<ul><li>Measure every sample of a CTQ characteristic.</li><li>Use only calibrated instruments (SOP-017). ERPNext warns about, or blocks, an inspection with an overdue instrument.</li><li>Nothing leaves Inspection Required without an inspection.</li></ul>",
+      "step_content": "<ul><li>Measure every sample of a CTQ characteristic. ERPNext does not submit the inspection until they are measured.</li><li>Use only calibrated instruments (SOP-017). ERPNext warns about an inspection that uses an overdue instrument.</li><li>Nothing leaves Inspection Required except through its inspection.</li></ul>",
       "erp_record": ""
      }
     ],
@@ -1420,21 +1331,21 @@
       "title": "Final Inspection Report (PDI)"
      },
      {
-      "number": "FRM038",
-      "title": "Sampling & Inspection Record"
-     },
-     {
       "number": "FRM020",
       "title": "Nonconforming Product Report (NCR)"
      },
      {
       "number": "REG015",
       "title": "Incoming Material Register"
+     },
+     {
+      "number": "REG026",
+      "title": "Customer Drawing Register"
      }
     ],
-    "workflow": "Plan from the drawing → Incoming → In-process → Final → Decide → Release → Certificates (SOP-010)"
+    "workflow": "Plan from the drawing → Receiving checks → Incoming → In-process → Final → Decide and release"
    },
-   "revision_date": "2026-12-23"
+   "revision_date": "2026-12-25"
   },
   {
    "name": "HCCPL/QMS/SOP-013",
@@ -1446,7 +1357,7 @@
    "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "03",
+   "revision_number": "04",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -1478,26 +1389,22 @@
     "responsibilities": [
      {
       "role": "Engineer",
-      "responsibility": "Raises the NCR (from a failed inspection, or at the NCR step of a customer complaint) and re-inspects reworked product."
-     },
-     {
-      "role": "Quality Manager",
-      "responsibility": "Proposes what happens to it."
+      "responsibility": "Raises the NCR, re-inspects reworked product and closes the NCR."
      },
      {
       "role": "Managing Director",
-      "responsibility": "Approves every NCR and its disposition."
+      "responsibility": "Decides what happens to the product and approves every NCR."
      },
      {
       "role": "Storekeeper",
-      "responsibility": "Keeps it in Rejected."
+      "responsibility": "Keeps it in Rejected and issues scrap."
      },
      {
-      "role": "Production Lead",
+      "role": "HOD Production & Stores",
       "responsibility": "Stops the job and reworks."
      },
      {
-      "role": "Purchase Executive",
+      "role": "Buyer",
       "responsibility": "Returns material to the supplier."
      },
      {
@@ -1523,28 +1430,28 @@
      {
       "step_no": "3",
       "step_title": "Decide",
-      "responsible": "Quality Manager; Managing Director",
-      "step_content": "<p>The Quality Manager proposes: return, rework, repair, re-grade, accept under concession, or scrap. The Managing Director approves the NCR and the disposition (Disposition Approved By on the NCR) before anything is done with the material.</p>",
+      "responsible": "Managing Director",
+      "step_content": "<p>Decide the disposition: return, rework, repair, re-grade, accept under concession, or scrap. Approve the NCR (Disposition Approved By) before anything is done with the material.</p>",
       "erp_record": "NCR"
      },
      {
       "step_no": "4",
       "step_title": "Concession",
-      "responsible": "Quality Manager; Managing Director; Sales Executive",
-      "step_content": "<p>The Quality Manager proposes the concession and the Managing Director approves it. If the customer receives the product as it is, the Sales Executive first gets the customer's written approval and attaches it to the NCR.</p>",
+      "responsible": "Managing Director; Sales Executive",
+      "step_content": "<p>The Managing Director approves a concession. If the customer receives the product as it is, the Sales Executive first gets the customer's written approval and attaches it to the NCR.</p>",
       "erp_record": "NCR; Quality Inspection"
      },
      {
       "step_no": "5",
       "step_title": "Return",
-      "responsible": "Purchase Executive",
+      "responsible": "Buyer",
       "step_content": "<p>Return the material to the supplier against the receipt.</p>",
       "erp_record": "Purchase Return"
      },
      {
       "step_no": "6",
       "step_title": "Rework",
-      "responsible": "Production Lead; Engineer",
+      "responsible": "HOD Production & Stores; Engineer",
       "step_content": "<p>Rework the product, then re-inspect it before use.</p>",
       "erp_record": "Stock transfer; Quality Inspection"
      },
@@ -1558,8 +1465,8 @@
      {
       "step_no": "8",
       "step_title": "Close",
-      "responsible": "Quality Manager",
-      "step_content": "<p>Close the NCR when done; closing a complaint closes its NCR. If it could happen again, raise a corrective action (SOP-014).</p>",
+      "responsible": "Engineer",
+      "step_content": "<p>Close the NCR when done; closing a complaint closes its NCR. If it could happen again, the corrective action follows SOP-014.</p>",
       "erp_record": "NCR; CAR (FRM-021)"
      },
      {
@@ -1590,7 +1497,7 @@
     ],
     "workflow": "Found → NCR → Segregate → Decide → MD approves → Return / Rework / Re-grade / Concession / Scrap → Re-inspect → Close → Corrective action if needed"
    },
-   "revision_date": "2026-12-23"
+   "revision_date": "2026-12-25"
   },
   {
    "name": "HCCPL/QMS/SOP-014",
@@ -1602,7 +1509,7 @@
    "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "02",
+   "revision_number": "03",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -1636,12 +1543,12 @@
     ],
     "responsibilities": [
      {
-      "role": "Quality Manager",
-      "responsibility": "Raises and tracks CARs and checks that they worked."
+      "role": "Engineer",
+      "responsibility": "Raises the NCR, finds the root cause and proposes the actions."
      },
      {
-      "role": "Engineer",
-      "responsibility": "Finds the root cause and plans the actions when given that step; each action has a named owner."
+      "role": "HOD Quality Systems",
+      "responsibility": "Raises the CAR, approves its actions, checks they worked and closes it."
      },
      {
       "role": "Managing Director",
@@ -1651,24 +1558,24 @@
     "procedure_steps": [
      {
       "step_no": "1",
-      "step_title": "Raise",
-      "responsible": "Quality Manager",
-      "step_content": "<p>Raise a CAR when a rule below applies, or when a complaint, NCR, supplier problem, audit finding or Management Review needs one.</p>",
-      "erp_record": "CAR (FRM-021)"
+      "step_title": "Record the problem",
+      "responsible": "Engineer",
+      "step_content": "<p>Raise the NCR (SOP-013), or the Issue for a problem that is not product.</p>",
+      "erp_record": "NCR (FRM-020); Issue"
      },
      {
       "step_no": "2",
-      "step_title": "Find the cause",
+      "step_title": "Find the root cause",
       "responsible": "Engineer",
-      "step_content": "<p>Find the root cause (5 Why or fishbone) and record it on the CAR.</p>",
-      "erp_record": "FRM-021"
+      "step_content": "<p>When a rule below applies, find the root cause (5 Why or fishbone) and propose the actions.</p>",
+      "erp_record": "RCA on the Issue"
      },
      {
       "step_no": "3",
-      "step_title": "Plan",
-      "responsible": "Engineer",
-      "step_content": "<p>Write each action with its owner and target date.</p>",
-      "erp_record": "FRM-021"
+      "step_title": "Raise the CAR",
+      "responsible": "HOD Quality Systems",
+      "step_content": "<p>Raise the CAR from the root cause. Approve each action with its owner and target date. A CAR can also come from an audit finding, a risk or a Management Review.</p>",
+      "erp_record": "CAR (FRM-021)"
      },
      {
       "step_no": "4",
@@ -1679,23 +1586,16 @@
      },
      {
       "step_no": "5",
-      "step_title": "Check it worked",
-      "responsible": "Quality Manager",
-      "step_content": "<p>30 days after the actions are done (after Close, for a complaint), a person other than the action owner confirms the problem has not come back. If it has, the CAR goes back to the root cause.</p>",
+      "step_title": "Check it worked and close",
+      "responsible": "HOD Quality Systems",
+      "step_content": "<p>30 days after the actions are done (after Close, for a complaint), confirm the problem has not come back, then close the CAR. If it has come back, the CAR goes back to the root cause.</p>",
       "erp_record": "FRM-021; REG-018"
-     },
-     {
-      "step_no": "6",
-      "step_title": "Close",
-      "responsible": "Quality Manager",
-      "step_content": "<p>Close the CAR once the check confirms it worked.</p>",
-      "erp_record": "REG-018"
      },
      {
       "step_no": "",
       "step_title": "Rules",
       "responsible": "",
-      "step_content": "<ul><li>Report Issue raises a CAR by itself for a justified product complaint, a Critical issue, or the third issue of the same type in 90 days (from the same customer, for a complaint).</li><li>A High or Very High risk (SOP-002) also gets a CAR.</li></ul>",
+      "step_content": "<ul><li>A root cause and a CAR are needed for a justified product complaint, a Critical issue, the third issue of the same type in 90 days (from the same customer, for a complaint), or a High or Very High risk (SOP-002). ERPNext raises these by itself.</li><li>Any other NCR closes with its correction alone, unless the HOD Quality Systems decides it needs a CAR.</li></ul>",
       "erp_record": ""
      }
     ],
@@ -1709,9 +1609,9 @@
       "title": "Corrective Action Records"
      }
     ],
-    "workflow": "Problem → CAR → Root cause → Action plan → Do → Check it worked → Close"
+    "workflow": "NCR (SOP-013) → Root cause → CAR → Do → Check it worked → Close"
    },
-   "revision_date": "2026-12-23"
+   "revision_date": "2026-12-25"
   },
   {
    "name": "HCCPL/QMS/SOP-015",
@@ -1723,7 +1623,7 @@
    "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "02",
+   "revision_number": "03",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -1751,53 +1651,53 @@
     ],
     "responsibilities": [
      {
-      "role": "Quality Manager",
-      "responsibility": "Plans the programme, assigns auditors and verifies closure."
+      "role": "HOD Quality Systems",
+      "responsibility": "Plans the programme, appoints the auditors and verifies closure."
      },
      {
       "role": "Internal Auditor",
-      "responsibility": "Audits and reports."
+      "responsibility": "Audits and reports. A trained HCCPL employee or an external auditing firm."
      },
      {
       "role": "Department Head",
-      "responsibility": "Gives evidence and fixes findings."
+      "responsibility": "Each HOD gives evidence and fixes findings."
      }
     ],
     "procedure_steps": [
      {
       "step_no": "1",
       "step_title": "Plan the year",
-      "responsible": "Quality Manager",
-      "step_content": "<p>Plan the audits so that every process is audited at least once a year.</p>",
+      "responsible": "HOD Quality Systems",
+      "step_content": "<p>Plan the audits so that every process is audited at least once a year, and appoint an auditor for each.</p>",
       "erp_record": "Internal Audit (REG-010)"
      },
      {
       "step_no": "2",
       "step_title": "Audit",
       "responsible": "Internal Auditor",
-      "step_content": "<p>Audit with the checklist: interview, observe and check records. An auditor never audits their own area.</p>",
-      "erp_record": "Internal Audit: findings (FRM-023)"
+      "step_content": "<p>Audit with the checklist: interview, observe and check records. Record each finding as a nonconformity, an observation or an improvement, and issue the report.</p>",
+      "erp_record": "Internal Audit: findings and report (FRM-023)"
      },
      {
       "step_no": "3",
-      "step_title": "Report",
-      "responsible": "Internal Auditor",
-      "step_content": "<p>Record each finding as a nonconformity, an observation or an improvement, and issue the report.</p>",
-      "erp_record": "Internal Audit: report (FRM-023)"
-     },
-     {
-      "step_no": "4",
       "step_title": "Fix",
-      "responsible": "Department Head",
+      "responsible": "HOD",
       "step_content": "<p>Correct each nonconformity and raise a corrective action (SOP-014).</p>",
       "erp_record": "CAR (FRM-021)"
      },
      {
-      "step_no": "5",
+      "step_no": "4",
       "step_title": "Close",
-      "responsible": "Quality Manager",
+      "responsible": "HOD Quality Systems",
       "step_content": "<p>Verify the fix worked, then close the finding.</p>",
       "erp_record": "REG-010"
+     },
+     {
+      "step_no": "",
+      "step_title": "Rules",
+      "responsible": "",
+      "step_content": "<ul><li>An auditor never audits their own work. The QMS processes the HOD Quality Systems runs are audited by an external firm or another trained auditor.</li><li>An external firm is appointed by the Managing Director and works to this procedure.</li></ul>",
+      "erp_record": ""
      }
     ],
     "records_generated": [
@@ -1816,7 +1716,7 @@
     ],
     "workflow": "Annual programme → Audit → Report → Fix → Verify → Close"
    },
-   "revision_date": "2026-12-23"
+   "revision_date": "2026-12-25"
   },
   {
    "name": "HCCPL/QMS/SOP-016",
@@ -1828,7 +1728,7 @@
    "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "02",
+   "revision_number": "03",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -1838,7 +1738,7 @@
    "sop": {
     "declared_number": "SOP016",
     "declared_title": "Management Review Procedure",
-    "purpose": "<p>The Managing Director checks at least once a year that the QMS works, and decides what to improve.</p>",
+    "purpose": "<p>The Managing Director checks that the QMS works and meets the business's direction, and decides what to change.</p>",
     "scope": "<p>All processes in the QMS.</p>",
     "references": [
      {
@@ -1861,55 +1761,48 @@
       "responsibility": "Chairs the review, decides and gives resources."
      },
      {
-      "role": "Quality Manager",
-      "responsibility": "Schedules the review, prepares the data, records the minutes and follows up."
+      "role": "HOD Quality Systems",
+      "responsibility": "Schedules the review, prepares the inputs, records the minutes and follows up the decisions."
      },
      {
       "role": "Department Head",
-      "responsibility": "Reports the area's performance."
+      "responsibility": "Each HOD reports the area's performance."
      }
     ],
     "procedure_steps": [
      {
       "step_no": "1",
       "step_title": "Schedule",
-      "responsible": "Quality Manager",
+      "responsible": "HOD Quality Systems",
       "step_content": "<p>Hold the review at least once a year.</p>",
-      "erp_record": "Quality Meeting"
+      "erp_record": "Management Review Meeting"
      },
      {
       "step_no": "2",
       "step_title": "Prepare",
-      "responsible": "Quality Manager; Department Head",
+      "responsible": "HOD Quality Systems; HOD",
       "step_content": "<p>Collect the inputs listed in the rules.</p>",
-      "erp_record": "Quality Meeting agenda"
+      "erp_record": "Management Review Meeting: agenda"
      },
      {
       "step_no": "3",
-      "step_title": "Meet",
+      "step_title": "Review and decide",
       "responsible": "Managing Director",
-      "step_content": "<p>Review the inputs.</p>",
-      "erp_record": "Minutes (FRM-024)"
+      "step_content": "<p>Review the inputs. Record decisions on improvements, changes to the QMS, resources, objectives, and risks and opportunities. Each decision gets an owner and a date.</p>",
+      "erp_record": "Minutes (FRM-024); Quality Action"
      },
      {
       "step_no": "4",
-      "step_title": "Decide",
-      "responsible": "Managing Director",
-      "step_content": "<p>Record decisions on improvements, changes to the QMS, resources, objectives and risks.</p>",
-      "erp_record": "FRM-024; Quality Action"
-     },
-     {
-      "step_no": "5",
       "step_title": "Follow up",
-      "responsible": "Quality Manager",
-      "step_content": "<p>Track the actions and report their status at the next review.</p>",
+      "responsible": "HOD Quality Systems",
+      "step_content": "<p>Track the decisions and report their status at the next review.</p>",
       "erp_record": "REG-019"
      },
      {
       "step_no": "",
       "step_title": "Rules",
       "responsible": "",
-      "step_content": "<ul><li>Inputs: last review's actions; changes in internal and external issues; customer feedback and complaints (Complaints Summary report); quality objectives; nonconformities and corrective actions (REG-009, REG-018); audit results; supplier performance; risks and opportunities; resources; ideas for improvement.</li></ul>",
+      "step_content": "<ul><li>Inputs: last review's actions; changes in internal and external issues; customer feedback and complaints; quality objectives; process performance and product conformity; NCRs and corrective actions (REG-009, REG-018); audit results; supplier performance; how well the actions on risks and opportunities worked (REG-004); resources; ideas for improvement.</li></ul>",
       "erp_record": ""
      }
     ],
@@ -1925,7 +1818,7 @@
     ],
     "workflow": "Schedule → Collect inputs → Meet → Decide actions → Follow up"
    },
-   "revision_date": "2026-12-23"
+   "revision_date": "2026-12-25"
   },
   {
    "name": "HCCPL/QMS/SOP-017",
@@ -1937,7 +1830,7 @@
    "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "03",
+   "revision_number": "04",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -1965,12 +1858,12 @@
     ],
     "responsibilities": [
      {
-      "role": "Quality Manager",
-      "responsibility": "Keeps the register and the calibration schedule."
+      "role": "Engineer",
+      "responsibility": "Keeps the register, sets calibration intervals, calibrates and uses only calibrated instruments."
      },
      {
-      "role": "Engineer",
-      "responsibility": "Uses only calibrated instruments."
+      "role": "HOD Production & Stores",
+      "responsibility": "Calibrates the instruments assigned to Production."
      },
      {
       "role": "Technician",
@@ -1981,43 +1874,36 @@
      {
       "step_no": "1",
       "step_title": "Register",
-      "responsible": "Quality Manager",
+      "responsible": "Engineer",
       "step_content": "<p>Enter each instrument with its own ID and location.</p>",
       "erp_record": "Asset; REG-011"
      },
      {
       "step_no": "2",
       "step_title": "Set the interval",
-      "responsible": "Quality Manager",
-      "step_content": "<p>Set the calibration interval and the next due date.</p>",
-      "erp_record": "Calibration task"
+      "responsible": "Engineer",
+      "step_content": "<p>Set the calibration interval as a Calibration task on the instrument's Asset Maintenance. ERPNext sets the next due date.</p>",
+      "erp_record": "Asset Maintenance: Calibration task"
      },
      {
       "step_no": "3",
       "step_title": "Calibrate",
-      "responsible": "Quality Manager",
-      "step_content": "<p>Calibrate against a traceable standard or at an accredited lab. Attach the certificate.</p>",
-      "erp_record": "Calibration Record (FRM-025)"
+      "responsible": "Engineer; HOD Production & Stores",
+      "step_content": "<p>Calibrate before the due date, against a traceable standard or at an accredited lab. Attach the certificate.</p>",
+      "erp_record": "Calibration Record (FRM-025); Maintenance and Calibration Due report"
      },
      {
       "step_no": "4",
       "step_title": "Check before use",
       "responsible": "Engineer",
-      "step_content": "<p>The calibration status shows on the inspection. Do not use an overdue instrument.</p>",
+      "step_content": "<p>Check the calibration status the inspection shows. Do not use an overdue instrument: ERPNext warns about one.</p>",
       "erp_record": "Quality Inspection"
      },
      {
       "step_no": "5",
-      "step_title": "Watch due dates",
-      "responsible": "Quality Manager",
-      "step_content": "<p>Calibrate each instrument before its due date.</p>",
-      "erp_record": "Calibration Due report"
-     },
-     {
-      "step_no": "6",
       "step_title": "Out of calibration",
-      "responsible": "Quality Manager",
-      "step_content": "<p>Take the instrument out of use and use Report Issue (Calibration Issue) on it. The results it gave since its last good calibration are re-checked, and a failed lot gets its own NCR.</p>",
+      "responsible": "Engineer",
+      "step_content": "<p>Take the instrument out of use and use Report Issue (Calibration Issue) on it. Re-check the results it gave since its last good calibration; a failed lot gets its own NCR.</p>",
       "erp_record": "Issue; NCR (FRM-020)"
      }
     ],
@@ -2033,7 +1919,7 @@
     ],
     "workflow": "Register → Set interval → Calibrate → Check before use → Overdue or damaged: stop and check past results"
    },
-   "revision_date": "2026-12-23"
+   "revision_date": "2026-12-25"
   },
   {
    "name": "HCCPL/QMS/SOP-018",
@@ -2045,7 +1931,7 @@
    "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "02",
+   "revision_number": "03",
    "body_mode": "Structured SOP",
    "has_source_file": true,
    "mapped_doctype": null,
@@ -2068,67 +1954,64 @@
     "definitions": [],
     "responsibilities": [
      {
+      "role": "HOD Quality Systems",
+      "responsibility": "Plans preventive maintenance with the HOD Production & Stores."
+     },
+     {
+      "role": "HOD Production & Stores",
+      "responsibility": "Plans preventive maintenance with the HOD Quality Systems, does the maintenance and releases machines for it."
+     },
+     {
       "role": "Engineer",
-      "responsibility": "Plans and does the maintenance."
+      "responsibility": "Repairs machines with the HOD Production & Stores when a breakdown needs it."
      },
      {
-      "role": "Production Lead",
+      "role": "Foreman",
       "responsibility": "Reports problems and stops unsafe machines."
-     },
-     {
-      "role": "Department Head",
-      "responsibility": "Releases machines for planned maintenance."
      }
     ],
     "procedure_steps": [
      {
       "step_no": "1",
       "step_title": "Register",
-      "responsible": "Engineer",
+      "responsible": "HOD Production & Stores",
       "step_content": "<p>List every machine with its ID.</p>",
       "erp_record": "Asset (REG-020)"
      },
      {
       "step_no": "2",
       "step_title": "Plan PM",
-      "responsible": "Engineer",
+      "responsible": "HOD Quality Systems; HOD Production & Stores",
       "step_content": "<p>Schedule preventive maintenance for each machine from the maker's advice, its usage and its breakdown history.</p>",
-      "erp_record": "Asset Maintenance: PM schedule per machine"
+      "erp_record": "Asset Maintenance: Preventive Maintenance task per machine"
      },
      {
       "step_no": "3",
       "step_title": "Isolate",
-      "responsible": "Engineer",
+      "responsible": "HOD Production & Stores",
       "step_content": "<p>WARNING: a machine that is not isolated can start and cause serious injury. Before any PM or repair, switch off and isolate every energy source, lock or tag the isolator, and try to start the machine to check it cannot run.</p>",
       "erp_record": "on the shop floor"
      },
      {
       "step_no": "4",
       "step_title": "Do PM",
-      "responsible": "Engineer",
+      "responsible": "HOD Production & Stores",
       "step_content": "<p>Follow the checklist and record what was done.</p>",
       "erp_record": "Asset Maintenance Log (FRM-027)"
      },
      {
       "step_no": "5",
       "step_title": "Breakdown",
-      "responsible": "Production Lead",
+      "responsible": "Foreman",
       "step_content": "<p>Stop the machine safely and use Report Issue (Equipment Breakdown) on it. ERPNext opens an Asset Repair; if production was affected, what was made is inspected.</p>",
       "erp_record": "Issue; Asset Repair (FRM-026)"
      },
      {
       "step_no": "6",
       "step_title": "Repair and release",
-      "responsible": "Engineer",
+      "responsible": "HOD Production & Stores",
       "step_content": "<p>Repair and test the machine, check the safety devices, remove the locks, and release the machine to production.</p>",
       "erp_record": "Asset Repair (FRM-026); Maintenance Register (REG-021)"
-     },
-     {
-      "step_no": "7",
-      "step_title": "Review",
-      "responsible": "Engineer",
-      "step_content": "<p>Review the history for repeat failures at each Management Review.</p>",
-      "erp_record": "REG-021"
      }
     ],
     "records_generated": [
@@ -2151,7 +2034,7 @@
     ],
     "workflow": "Register machine → PM schedule → Do PM → Breakdown: report, repair, test, release → Review history"
    },
-   "revision_date": "2026-12-23"
+   "revision_date": "2026-12-25"
   },
   {
    "name": "HCCPL/QMS/WI-001",
@@ -2163,7 +2046,7 @@
    "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "00",
+   "revision_number": "01",
    "body_mode": "Structured SOP",
    "has_source_file": false,
    "mapped_doctype": null,
@@ -2191,77 +2074,77 @@
     "responsibilities": [
      {
       "role": "Storekeeper",
-      "responsibility": "ERPNext role Stock User; the stores in-charge holds Stock Manager. Carries out every step of this instruction."
+      "responsibility": "Carries out every step of this instruction."
      }
     ],
     "procedure_steps": [
      {
       "step_no": "1",
       "step_title": "Confirm the order",
-      "responsible": "Stock User",
+      "responsible": "Storekeeper",
       "step_content": "<p>Before unloading, find the open Purchase Order for the supplier and item in ERPNext. If there is none, do not unload; inform Purchase.</p>",
       "erp_record": "Purchase Order"
      },
      {
       "step_no": "2",
       "step_title": "Unload",
-      "responsible": "Stock User",
+      "responsible": "Storekeeper",
       "step_content": "<p>Unload in the landing area only. Keep each delivery apart from other deliveries and from stocked material.</p>",
       "erp_record": "On the shop floor"
      },
      {
       "step_no": "3",
       "step_title": "Count",
-      "responsible": "Stock User",
+      "responsible": "Storekeeper",
       "step_content": "<p>Count or weigh each item and compare with the delivery challan and the Purchase Order.</p>",
       "erp_record": "On the shop floor"
      },
      {
       "step_no": "4",
       "step_title": "Check the material",
-      "responsible": "Stock User",
+      "responsible": "Storekeeper",
       "step_content": "<p>Check that the item, grade and size match the Purchase Order, and that the packaging and material are undamaged.</p>",
       "erp_record": "On the shop floor"
      },
      {
       "step_no": "5",
       "step_title": "Make the receipt",
-      "responsible": "Stock User",
+      "responsible": "Storekeeper",
       "step_content": "<p>From the Purchase Order, create the Purchase Receipt. Enter the quantity actually received, the challan number and date, and Received By.</p>",
       "erp_record": "Purchase Receipt"
      },
      {
       "step_no": "6",
       "step_title": "Attach the MTC",
-      "responsible": "Stock User",
+      "responsible": "Storekeeper",
       "step_content": "<p>Where the item group requires a Material Test Certificate, attach it to the receipt. If the supplier has not sent it, the receipt can still be posted; ERPNext warns, and Purchase must obtain it.</p>",
       "erp_record": "Purchase Receipt: Material Test Certificate"
      },
      {
       "step_no": "7",
       "step_title": "Record the checks",
-      "responsible": "Stock User",
+      "responsible": "Storekeeper",
       "step_content": "<p>Tick Right quantity, Right material and Visual check OK. If any check fails, enter only what is acceptable to receive, write the reason in the remarks and inform Purchase.</p>",
       "erp_record": "Purchase Receipt: Receiving checks"
      },
      {
       "step_no": "8",
       "step_title": "Post",
-      "responsible": "Stock User",
+      "responsible": "Storekeeper",
       "step_content": "<p>Submit the receipt. Items that need inspection are posted to the Inspection Required warehouse and assigned to Engineering automatically.</p>",
       "erp_record": "Purchase Receipt: Submit"
      },
      {
       "step_no": "9",
       "step_title": "Label",
-      "responsible": "Stock User",
+      "responsible": "Storekeeper",
       "step_content": "<p>Press Print Labels, enter one label per package for each batch, print on the A4 label sheet and stick a label on every package.</p>",
       "erp_record": "Purchase Receipt → Print Labels"
      },
      {
       "step_no": "10",
       "step_title": "Place",
-      "responsible": "Stock User",
+      "responsible": "Storekeeper",
       "step_content": "<p>Place material that needs inspection in the Inspection Required area. Rack all other material in Stores and put on the green sticker.</p>",
       "erp_record": "On the shop floor"
      }
@@ -2272,7 +2155,8 @@
       "title": "Incoming Material Register"
      }
     ]
-   }
+   },
+   "revision_date": "2026-12-25"
   },
   {
    "name": "HCCPL/QMS/WI-002",
@@ -2284,7 +2168,7 @@
    "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "00",
+   "revision_number": "01",
    "body_mode": "Structured SOP",
    "has_source_file": false,
    "mapped_doctype": null,
@@ -2318,77 +2202,77 @@
     "responsibilities": [
      {
       "role": "Engineer",
-      "responsibility": "ERPNext role Quality Manager. Carries out every step of this instruction."
+      "responsibility": "Carries out every step of this instruction."
      }
     ],
     "procedure_steps": [
      {
       "step_no": "1",
       "step_title": "Take up the task",
-      "responsible": "Engineer (Quality Manager)",
+      "responsible": "Engineer",
       "step_content": "<p>Open My Work and select the Purchase Receipt assigned for inspection.</p>",
       "erp_record": "My Work; Inspection Status report"
      },
      {
       "step_no": "2",
       "step_title": "Start the inspection",
-      "responsible": "Engineer (Quality Manager)",
+      "responsible": "Engineer",
       "step_content": "<p>On the receipt, press Inspect and choose the line. The inspection opens on the item's inspection plan, with the drawing and the sample size.</p>",
       "erp_record": "Purchase Receipt → Inspect; Quality Inspection"
      },
      {
       "step_no": "3",
       "step_title": "Check the instruments",
-      "responsible": "Engineer (Quality Manager)",
+      "responsible": "Engineer",
       "step_content": "<p>Use only instruments whose calibration is in date. Do not use an instrument without a valid calibration label.</p>",
       "erp_record": "Monitoring & Measuring Instruments Register (REG-011)"
      },
      {
       "step_no": "4",
       "step_title": "Review the MTC",
-      "responsible": "Engineer (Quality Manager)",
+      "responsible": "Engineer",
       "step_content": "<p>Where an MTC is attached, compare its values with the specification on the plan.</p>",
       "erp_record": "Quality Inspection"
      },
      {
       "step_no": "5",
       "step_title": "Take the sample",
-      "responsible": "Engineer (Quality Manager)",
+      "responsible": "Engineer",
       "step_content": "<p>Take the number of pieces shown as the sample size, from different packages where there are several.</p>",
       "erp_record": "On the shop floor"
      },
      {
       "step_no": "6",
       "step_title": "Measure",
-      "responsible": "Engineer (Quality Manager)",
+      "responsible": "Engineer",
       "step_content": "<p>Measure each characteristic and enter the reading. A value outside tolerance turns red.</p>",
       "erp_record": "Quality Inspection: readings"
      },
      {
       "step_no": "7",
       "step_title": "Decide the quantities",
-      "responsible": "Engineer (Quality Manager)",
+      "responsible": "Engineer",
       "step_content": "<p>Enter the accepted and rejected quantities. Together they must equal the received quantity.</p>",
       "erp_record": "Quality Inspection: Accepted / Rejected quantity"
      },
      {
       "step_no": "8",
       "step_title": "Submit",
-      "responsible": "Engineer (Quality Manager)",
+      "responsible": "Engineer",
       "step_content": "<p>Submit the inspection. ERPNext drafts the transfer of accepted stock to Stores and rejected stock to Rejected, and assigns it to Stores for racking.</p>",
       "erp_record": "Quality Inspection (FRM-006)"
      },
      {
       "step_no": "9",
       "step_title": "Mark the material",
-      "responsible": "Engineer (Quality Manager)",
+      "responsible": "Engineer",
       "step_content": "<p>Put the green sticker on accepted packages and the red sticker on rejected packages.</p>",
       "erp_record": "On the shop floor"
      },
      {
       "step_no": "10",
       "step_title": "Report a rejection",
-      "responsible": "Engineer (Quality Manager)",
+      "responsible": "Engineer",
       "step_content": "<p>If any quantity is rejected, press Non Conformance on the inspection and follow SOP-013.</p>",
       "erp_record": "Non Conformance (FRM-020)"
      }
@@ -2407,7 +2291,8 @@
       "title": "Nonconforming Product Report (NCR)"
      }
     ]
-   }
+   },
+   "revision_date": "2026-12-25"
   },
   {
    "name": "HCCPL/QMS/WI-004",
@@ -2514,7 +2399,7 @@
    "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "00",
+   "revision_number": "01",
    "body_mode": "Structured SOP",
    "has_source_file": false,
    "mapped_doctype": null,
@@ -2538,74 +2423,74 @@
       "reference": "SOP013 – Control of Nonconforming Outputs"
      },
      {
-      "reference": "SOP010 – Preservation, Storage, Packing & Dispatch"
+      "reference": "SOP010 – Packing, Dispatch & Traceability"
      }
     ],
     "definitions": [],
     "responsibilities": [
      {
       "role": "Engineer",
-      "responsibility": "ERPNext role Quality Manager. Inspects and releases."
+      "responsibility": "Inspects and releases."
      },
      {
       "role": "Storekeeper",
-      "responsibility": "ERPNext role Stock User; the stores in-charge holds Stock Manager. Racks released goods, posts the transfer and labels them."
+      "responsibility": "Racks released goods, posts the transfer and labels them."
      }
     ],
     "procedure_steps": [
      {
       "step_no": "1",
       "step_title": "Take up the task",
-      "responsible": "Engineer (Quality Manager)",
+      "responsible": "Engineer",
       "step_content": "<p>When Production finishes a Work Order, its Manufacture entry is assigned to you. Open it from My Work.</p>",
       "erp_record": "My Work; Inspection Status report"
      },
      {
       "step_no": "2",
       "step_title": "Start the inspection",
-      "responsible": "Engineer (Quality Manager)",
+      "responsible": "Engineer",
       "step_content": "<p>Press Inspect on the Manufacture entry, or Final inspection on the Work Order. The inspection opens on the product's plan, with the drawing and the sample size.</p>",
       "erp_record": "Quality Inspection"
      },
      {
       "step_no": "3",
       "step_title": "Check the instruments",
-      "responsible": "Engineer (Quality Manager)",
+      "responsible": "Engineer",
       "step_content": "<p>Use only instruments whose calibration is in date.</p>",
       "erp_record": "Monitoring & Measuring Instruments Register (REG-011)"
      },
      {
       "step_no": "4",
       "step_title": "Take the sample and measure",
-      "responsible": "Engineer (Quality Manager)",
+      "responsible": "Engineer",
       "step_content": "<p>Take the sample shown, measure each characteristic and enter the readings. A value outside tolerance turns red.</p>",
       "erp_record": "Quality Inspection: readings"
      },
      {
       "step_no": "5",
       "step_title": "Decide the quantities",
-      "responsible": "Engineer (Quality Manager)",
+      "responsible": "Engineer",
       "step_content": "<p>Enter the accepted and rejected quantities and submit. ERPNext drafts the transfer: accepted to the Work Order's warehouse, rejected to Rejected.</p>",
       "erp_record": "Quality Inspection (FRM-010)"
      },
      {
       "step_no": "6",
       "step_title": "Mark the goods",
-      "responsible": "Engineer (Quality Manager)",
+      "responsible": "Engineer",
       "step_content": "<p>Put the green sticker on accepted goods and the red sticker on rejected goods. If any quantity is rejected, raise the Non Conformance and follow SOP-013.</p>",
       "erp_record": "Non Conformance (FRM-020)"
      },
      {
       "step_no": "7",
       "step_title": "Rack and post",
-      "responsible": "Stock User",
+      "responsible": "Storekeeper",
       "step_content": "<p>Rack the accepted goods in Finished Goods, scanning the labels, and post the transfer. Until it is posted the goods cannot be delivered.</p>",
       "erp_record": "Stock Entry (Material Transfer)"
      },
      {
       "step_no": "8",
       "step_title": "Label",
-      "responsible": "Stock User",
+      "responsible": "Storekeeper",
       "step_content": "<p>Print labels for the finished batch from the Stock Labels page and stick one on each package.</p>",
       "erp_record": "Stock Labels page"
      }
@@ -2628,7 +2513,8 @@
       "title": "Production Register"
      }
     ]
-   }
+   },
+   "revision_date": "2026-12-25"
   },
   {
    "name": "HCCPL/QMS/WI-011",
@@ -4129,47 +4015,57 @@
    "mapped_report": "Customer Complaint Register",
    "print_columns": [
     {
+     "fieldname": "name",
+     "label": "Complaint No.",
+     "width": "9%"
+    },
+    {
      "fieldname": "opening_date",
      "label": "Date",
      "width": "7%"
     },
     {
-     "fieldname": "customer_name",
+     "fieldname": "customer",
      "label": "Customer",
      "width": "11%"
     },
     {
-     "fieldname": "custom_sales_order",
-     "label": "Sales Order",
-     "width": "8%"
+     "fieldname": "reference",
+     "label": "SO / DN Ref.",
+     "width": "9%"
     },
     {
-     "fieldname": "subject",
+     "fieldname": "complaint",
      "label": "Complaint Description"
     },
     {
-     "fieldname": "custom_root_cause",
-     "label": "Investigation / Root Cause",
-     "width": "12%"
+     "fieldname": "justified",
+     "label": "Justified",
+     "width": "5%"
     },
     {
-     "fieldname": "resolution_details",
-     "label": "Action Taken",
-     "width": "12%"
-    },
-    {
-     "fieldname": "sla_resolution_date",
-     "label": "Complaint Closed On",
+     "fieldname": "disposition",
+     "label": "Disposition",
      "width": "8%"
     },
     {
-     "fieldname": "status",
-     "label": "Status",
-     "width": "6%"
+     "fieldname": "ncr",
+     "label": "NCR No.",
+     "width": "8%"
     },
     {
-     "fieldname": null,
-     "label": "Remarks",
+     "fieldname": "ca",
+     "label": "CAR No.",
+     "width": "8%"
+    },
+    {
+     "fieldname": "closed_on",
+     "label": "Closed On",
+     "width": "7%"
+    },
+    {
+     "fieldname": "step",
+     "label": "Status",
      "width": "7%"
     }
    ]
@@ -4192,52 +4088,67 @@
    "mapped_report": "Nonconforming Product Register",
    "print_columns": [
     {
-     "fieldname": "creation",
+     "fieldname": "name",
+     "label": "NCR No.",
+     "width": "8%"
+    },
+    {
+     "fieldname": "date",
      "label": "Date",
+     "width": "6%"
+    },
+    {
+     "fieldname": "source",
+     "label": "Stage",
      "width": "7%"
     },
     {
-     "fieldname": "custom_supplier",
-     "label": "Supplier",
-     "width": "9%"
+     "fieldname": "item_name",
+     "label": "Item",
+     "width": "10%"
     },
     {
-     "fieldname": "custom_item",
-     "label": "Product / Part No.",
-     "width": "8%"
+     "fieldname": "batch",
+     "label": "Batch / Lot",
+     "width": "7%"
     },
     {
-     "fieldname": "custom_batch_wo",
-     "label": "Batch / WO No.",
-     "width": "8%"
+     "fieldname": "party",
+     "label": "Customer / Supplier",
+     "width": "10%"
     },
     {
-     "fieldname": "subject",
-     "label": "Nonconformity Description"
+     "fieldname": "findings",
+     "label": "Nonconformity"
     },
     {
-     "fieldname": "custom_qty",
+     "fieldname": "qty",
      "label": "Qty.",
      "width": "4%"
     },
     {
-     "fieldname": "custom_disposition",
+     "fieldname": "disposition",
      "label": "Disposition",
-     "width": "9%"
-    },
-    {
-     "fieldname": "custom_approved_by",
-     "label": "Approved By",
      "width": "7%"
     },
     {
-     "fieldname": "custom_closure_date",
-     "label": "Closure Date",
-     "width": "7%"
+     "fieldname": "approved_by",
+     "label": "Approved By (MD)",
+     "width": "8%"
+    },
+    {
+     "fieldname": "car",
+     "label": "CAR No.",
+     "width": "8%"
     },
     {
      "fieldname": "status",
      "label": "Status",
+     "width": "5%"
+    },
+    {
+     "fieldname": "closed",
+     "label": "Closed On",
      "width": "6%"
     }
    ]
@@ -4320,28 +4231,18 @@
      "label": "MME Description"
     },
     {
-     "fieldname": null,
-     "label": "Make",
-     "width": "8%"
-    },
-    {
-     "fieldname": null,
-     "label": "Serial No.",
-     "width": "8%"
-    },
-    {
      "fieldname": "location",
      "label": "Location",
      "width": "9%"
     },
     {
-     "fieldname": null,
+     "fieldname": "range",
      "label": "Range",
      "width": "7%"
     },
     {
-     "fieldname": null,
-     "label": "Least Count (mm)",
+     "fieldname": "least_count",
+     "label": "Least Count",
      "width": "6%"
     },
     {
@@ -4408,7 +4309,7 @@
    "approval_authority": "Managing Director",
    "issue_number": "01",
    "issue_date": "2026-04-01",
-   "revision_number": "01",
+   "revision_number": "02",
    "body_mode": "Mapped Data",
    "has_source_file": true,
    "static_table": {
@@ -4428,7 +4329,7 @@
       "POL, QM, SOP, WI",
       "All controlled documents (current and superseded revisions)",
       "Quality",
-      "QM",
+      "HOD Quality Systems",
       "ERPNext: Controlled Document",
       "Current + all superseded revisions",
       "Not deleted"
@@ -4438,7 +4339,7 @@
       "FRM-001",
       "Document Change Request",
       "Quality",
-      "QM",
+      "HOD Quality Systems",
       "ERPNext: Document Change Request",
       "3 years",
       "Delete in ERPNext with MD approval; shred printouts"
@@ -4448,7 +4349,7 @@
       "FRM-004",
       "Purchase Requisition",
       "Purchase",
-      "Purchase Executive",
+      "Buyer",
       "ERPNext: Material Request",
       "3 years",
       "Delete in ERPNext with MD approval; shred printouts"
@@ -4458,7 +4359,7 @@
       "FRM-005",
       "Supplier Evaluation Form",
       "Purchase",
-      "Purchase Executive",
+      "Buyer",
       "ERPNext: Supplier Evaluation",
       "3 years",
       "Delete in ERPNext with MD approval; shred printouts"
@@ -4468,7 +4369,7 @@
       "FRM-006",
       "Incoming Inspection Report",
       "Quality",
-      "QM",
+      "Engineer",
       "ERPNext: Quality Inspection",
       "3 years",
       "Delete in ERPNext with MD approval; shred printouts"
@@ -4478,7 +4379,7 @@
       "FRM-007",
       "Job Card",
       "Production",
-      "Production Lead",
+      "HOD Production & Stores",
       "ERPNext: Job Card",
       "3 years",
       "Delete in ERPNext with MD approval; shred printouts"
@@ -4488,7 +4389,7 @@
       "FRM-008",
       "Material Requisition Slip",
       "Production",
-      "Production Lead",
+      "HOD Production & Stores",
       "ERPNext: Stock Entry",
       "3 years",
       "Delete in ERPNext with MD approval; shred printouts"
@@ -4498,7 +4399,7 @@
       "FRM-009",
       "In-Process Inspection Report",
       "Quality",
-      "QM",
+      "Engineer",
       "ERPNext: Quality Inspection",
       "3 years",
       "Delete in ERPNext with MD approval; shred printouts"
@@ -4508,7 +4409,7 @@
       "FRM-010",
       "Final Inspection Report (PDI)",
       "Quality",
-      "QM",
+      "Engineer",
       "ERPNext: Quality Inspection",
       "3 years",
       "Delete in ERPNext with MD approval; shred printouts"
@@ -4528,7 +4429,7 @@
       "FRM-020",
       "Nonconforming Product Report (NCR)",
       "Quality",
-      "QM",
+      "Engineer",
       "ERPNext: Non Conformance",
       "5 years",
       "Delete in ERPNext with MD approval; shred printouts"
@@ -4538,7 +4439,7 @@
       "FRM-021",
       "Corrective Action Request (CAR)",
       "Quality",
-      "QM",
+      "HOD Quality Systems",
       "ERPNext: Quality Action",
       "5 years",
       "Delete in ERPNext with MD approval; shred printouts"
@@ -4548,7 +4449,7 @@
       "FRM-023",
       "Internal Audit Report (replaces FRM-022)",
       "Quality",
-      "QM",
+      "HOD Quality Systems",
       "ERPNext: Internal Audit",
       "5 years",
       "Delete in ERPNext with MD approval; shred printouts"
@@ -4568,7 +4469,7 @@
       "FRM-025",
       "Calibration Record",
       "Quality",
-      "QM",
+      "Engineer",
       "ERPNext: Asset",
       "3 years",
       "Delete in ERPNext with MD approval; shred printouts"
@@ -4578,7 +4479,7 @@
       "FRM-026",
       "Maintenance Request",
       "Production",
-      "Production Lead",
+      "HOD Production & Stores",
       "ERPNext: Asset Repair",
       "3 years",
       "Delete in ERPNext with MD approval; shred printouts"
@@ -4588,7 +4489,7 @@
       "FRM-027",
       "Maintenance Checklist / Preventive Maintenance Record",
       "Production",
-      "Production Lead",
+      "HOD Production & Stores",
       "ERPNext: Asset Maintenance Log",
       "3 years",
       "Delete in ERPNext with MD approval; shred printouts"
@@ -4598,7 +4499,7 @@
       "FRM-028",
       "Customer Complaint Report",
       "Quality",
-      "QM",
+      "Sales Executive",
       "ERPNext: Issue",
       "5 years",
       "Delete in ERPNext with MD approval; shred printouts"
@@ -4608,7 +4509,7 @@
       "FRM-029",
       "Product Release Note",
       "Quality",
-      "QM",
+      "HOD Quality Systems",
       "ERPNext: Delivery Note",
       "3 years",
       "Delete in ERPNext with MD approval; shred printouts"
@@ -4618,53 +4519,43 @@
       "FRM-030",
       "Certificate of Conformity (CoC) (replaces FRM-040)",
       "Quality",
-      "QM",
+      "Engineer",
       "ERPNext: Delivery Note",
       "3 years",
       "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
       "21",
-      "FRM-031",
-      "Training Evaluation & Effectiveness Record",
-      "Quality",
-      "QM",
-      "ERPNext: Training Result",
-      "3 years",
-      "Delete in ERPNext with MD approval; shred printouts"
-     ],
-     [
-      "22",
       "FRM-032",
       "Risk & Opportunity Assessment",
       "Quality",
-      "QM",
+      "HOD Quality Systems",
       "ERPNext: Risk and Opportunity",
       "3 years",
       "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
-      "23",
+      "22",
       "FRM-033",
       "Employee Competency Evaluation Record",
       "Management",
-      "Managing Director",
+      "Business Development Executive",
       "ERPNext: Employee Skill Map",
       "3 years",
       "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
-      "24",
+      "23",
       "FRM-034",
       "Induction Training Checklist",
       "Management",
-      "Managing Director",
+      "Business Development Executive",
       "ERPNext: Employee Onboarding",
       "3 years",
       "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
-      "25",
+      "24",
       "FRM-036",
       "Techno-Commercial Review Form",
       "Sales",
@@ -4674,7 +4565,7 @@
       "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
-      "26",
+      "25",
       "FRM-037",
       "Quality Feedback Form",
       "Sales",
@@ -4684,47 +4575,47 @@
       "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
-      "27",
+      "26",
       "FRM-038",
       "Sampling & Inspection Record",
       "Quality",
-      "QM",
+      "Engineer",
       "ERPNext: Quality Inspection",
       "3 years",
       "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
-      "28",
+      "27",
       "FRM-039",
       "3.1 Detailed Inspection Report (EN 10204)",
       "Quality",
-      "QM",
+      "Engineer",
+      "ERPNext: Delivery Note",
+      "3 years",
+      "Delete in ERPNext with MD approval; shred printouts"
+     ],
+     [
+      "28",
+      "FRM-041",
+      "2.2 Inspection Report (EN 10204)",
+      "Quality",
+      "Engineer",
       "ERPNext: Delivery Note",
       "3 years",
       "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
       "29",
-      "FRM-041",
-      "2.2 Inspection Report (EN 10204)",
-      "Quality",
-      "QM",
-      "ERPNext: Delivery Note",
-      "3 years",
-      "Delete in ERPNext with MD approval; shred printouts"
-     ],
-     [
-      "30",
       "FRM-042",
       "Work Order",
       "Production",
-      "Production Lead",
+      "HOD Production & Stores",
       "ERPNext: Work Order",
       "3 years",
       "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
-      "31",
+      "30",
       "FRM-043",
       "Goods Receipt Note",
       "Stores",
@@ -4734,7 +4625,7 @@
       "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
-      "32",
+      "31",
       "FRM-044",
       "Order Acknowledgement",
       "Sales",
@@ -4744,17 +4635,17 @@
       "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
-      "33",
+      "32",
       "FRM-045",
       "Purchase Order",
       "Purchase",
-      "Purchase Executive",
+      "Buyer",
       "ERPNext: Purchase Order",
       "3 years",
       "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
-      "34",
+      "33",
       "FRM-046",
       "Quotation",
       "Sales",
@@ -4764,7 +4655,7 @@
       "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
-      "35",
+      "34",
       "FRM-047",
       "Packing List (replaces FRM-018)",
       "Stores",
@@ -4774,17 +4665,17 @@
       "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
-      "36",
+      "35",
       "REG-001",
       "Master Document Register",
       "Quality",
-      "QM",
+      "HOD Quality Systems",
       "ERPNext: Controlled Document",
       "While in force + 3 years",
       "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
-      "37",
+      "36",
       "REG-002",
       "Internal & External Issues Register",
       "Management",
@@ -4794,7 +4685,7 @@
       "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
-      "38",
+      "37",
       "REG-003",
       "Interested Parties Review Register",
       "Management",
@@ -4804,7 +4695,7 @@
       "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
-      "39",
+      "38",
       "REG-004",
       "Risk & Opportunity Register",
       "Management",
@@ -4814,7 +4705,7 @@
       "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
-      "40",
+      "39",
       "REG-005",
       "Legal & Statutory Requirements Register",
       "Management",
@@ -4824,67 +4715,67 @@
       "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
-      "41",
+      "40",
       "REG-006",
       "Employee Competency Matrix",
       "Management",
-      "Managing Director",
+      "Business Development Executive",
       "ERPNext: Employee Competency Matrix",
       "While in force + 3 years",
       "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
-      "42",
+      "41",
       "REG-007",
       "Approved Suppliers Register",
       "Purchase",
-      "Purchase Executive",
+      "Buyer",
       "ERPNext: Supplier",
       "While in force + 3 years",
       "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
-      "43",
+      "42",
       "REG-008",
       "Customer Complaint Register",
       "Quality",
-      "QM",
+      "Sales Executive",
       "ERPNext: Issue",
       "5 years",
       "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
-      "44",
+      "43",
       "REG-009",
       "Nonconforming Product Register",
       "Quality",
-      "QM",
+      "Engineer",
       "ERPNext: Non Conformance",
       "5 years",
       "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
-      "45",
+      "44",
       "REG-010",
       "Internal Audit Register",
       "Quality",
-      "QM",
+      "HOD Quality Systems",
       "ERPNext: Internal Audit",
       "5 years",
       "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
-      "46",
+      "45",
       "REG-011",
       "Monitoring & Measuring Instruments Register",
       "Quality",
-      "QM",
+      "Engineer",
       "ERPNext: Measuring Equipment Register",
       "While in force + 3 years",
       "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
-      "47",
+      "46",
       "REG-013",
       "Roles, Responsibilities and Authorities",
       "Management",
@@ -4894,37 +4785,37 @@
       "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
-      "48",
+      "47",
       "REG-015",
       "Incoming Material Register",
       "Quality",
-      "QM",
+      "Storekeeper",
       "ERPNext: Incoming Material Register",
       "3 years",
       "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
-      "49",
+      "48",
       "REG-016",
       "Production Register",
       "Production",
-      "Production Lead",
+      "HOD Production & Stores",
       "ERPNext: Work Order",
       "3 years",
       "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
-      "50",
+      "49",
       "REG-018",
       "Corrective Action Records",
       "Quality",
-      "QM",
+      "HOD Quality Systems",
       "ERPNext: Quality Action",
       "5 years",
       "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
-      "51",
+      "50",
       "REG-019",
       "Management Review Register",
       "Management",
@@ -4934,27 +4825,27 @@
       "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
-      "52",
+      "51",
       "REG-020",
       "Machine & Equipment Register",
       "Production",
-      "Production Lead",
+      "HOD Production & Stores",
       "ERPNext: Asset",
       "While in force + 3 years",
       "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
-      "53",
+      "52",
       "REG-021",
       "Maintenance Register",
       "Production",
-      "Production Lead",
+      "HOD Production & Stores",
       "ERPNext: Maintenance Register",
       "3 years",
       "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
-      "54",
+      "53",
       "REG-022",
       "PO Amendment Record Register",
       "Sales",
@@ -4964,17 +4855,17 @@
       "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
-      "55",
+      "54",
       "REG-023",
       "Annual Training Calendar",
       "Management",
-      "Managing Director",
+      "Business Development Executive",
       "ERPNext: Training Event",
       "3 years",
       "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
-      "56",
+      "55",
       "REG-024",
       "Dispatch Register",
       "Sales",
@@ -4984,7 +4875,7 @@
       "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
-      "57",
+      "56",
       "REG-025",
       "Customer Feedback Register",
       "Sales",
@@ -4994,28 +4885,28 @@
       "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
-      "58",
+      "57",
       "REG-026",
       "Customer Drawing Register",
       "Quality",
-      "QM",
+      "Engineer",
       "ERPNext: Controlled Document (this register)",
       "While in force + 3 years",
       "Delete in ERPNext with MD approval; shred printouts"
      ],
      [
-      "59",
+      "58",
       "REG-027",
       "Training Attendance Register (replaces REG-012)",
       "Management",
-      "Managing Director",
+      "Business Development Executive",
       "ERPNext: Training Attendance Register",
       "3 years",
       "Delete in ERPNext with MD approval; shred printouts"
      ]
     ]
    },
-   "revision_date": "2026-12-23"
+   "revision_date": "2026-12-25"
   },
   {
    "name": "HCCPL/QMS/REG-015",
@@ -5210,56 +5101,59 @@
    "body_mode": "Mapped Data",
    "has_source_file": true,
    "mapped_doctype": "Quality Action",
-   "mapped_filters": null,
+   "mapped_filters": "{\"per_car\": 1}",
    "mapped_report": "Corrective Action Records",
    "print_columns": [
     {
+     "fieldname": "name",
+     "label": "CAR No.",
+     "width": "8%"
+    },
+    {
      "fieldname": "date",
-     "label": "Date Raised",
-     "width": "7%"
+     "label": "Date",
+     "width": "6%"
     },
     {
-     "fieldname": "corrective_preventive",
-     "label": "Type",
-     "width": "7%"
+     "fieldname": "source",
+     "label": "Source",
+     "width": "8%"
     },
     {
-     "fieldname": "custom_source",
-     "label": "Source of Nonconformity",
+     "fieldname": "reference",
+     "label": "Source Ref. (NCR / Complaint / Audit)",
      "width": "9%"
     },
     {
-     "fieldname": "custom_related_reference",
-     "label": "Related NCR / Audit / Complaint",
-     "width": "9%"
+     "fieldname": "problem",
+     "label": "Problem"
     },
     {
-     "fieldname": null,
-     "label": "Problem Description"
+     "fieldname": "root_cause",
+     "label": "Root Cause"
     },
     {
-     "fieldname": "custom_root_cause",
-     "label": "Root Cause",
-     "width": "10%"
+     "fieldname": "action",
+     "label": "Corrective Action"
     },
     {
-     "fieldname": null,
-     "label": "Corrective Action",
-     "width": "11%"
+     "fieldname": "responsible",
+     "label": "Owner",
+     "width": "8%"
     },
     {
-     "fieldname": "custom_target_date",
+     "fieldname": "target",
      "label": "Target Date",
      "width": "6%"
     },
     {
-     "fieldname": "custom_completion_date",
-     "label": "Completion Date",
-     "width": "6%"
+     "fieldname": "effective",
+     "label": "Effective?",
+     "width": "5%"
     },
     {
-     "fieldname": "custom_effectiveness_verified",
-     "label": "Effectiveness Verified (Y/N)",
+     "fieldname": "verified",
+     "label": "Verified On",
      "width": "6%"
     },
     {
@@ -5340,7 +5234,7 @@
    "body_mode": "Mapped Data",
    "has_source_file": true,
    "mapped_doctype": "Asset",
-   "mapped_filters": null,
+   "mapped_filters": "{\"docstatus\": 1, \"status\": [\"not in\", [\"Scrapped\", \"Sold\"]], \"asset_category\": [\"!=\", \"Measuring Instruments\"]}",
    "mapped_report": null,
    "print_columns": [
     {
@@ -5679,101 +5573,55 @@
    "revision_number": "00",
    "body_mode": "Mapped Data",
    "has_source_file": true,
-   "static_table": {
-    "columns": [
-     "Sl. No.",
-     "Drawing No.",
-     "Drawing Title / Part Name",
-     "Customer (If Applicable)",
-     "Current Revision",
-     "Revision Date",
-     "Nature of Revision",
-     "Revised By",
-     "Approved By",
-     "Status (Active / Obsolete)",
-     "Remarks"
-    ],
-    "rows": [
-     [
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      ""
-     ],
-     [
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      ""
-     ],
-     [
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      ""
-     ],
-     [
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      ""
-     ],
-     [
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      ""
-     ],
-     [
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      ""
-     ]
-    ]
-   }
+   "mapped_doctype": "Quality Inspection Template",
+   "mapped_filters": null,
+   "mapped_report": "Customer Drawing Register",
+   "print_columns": [
+    {
+     "fieldname": "drawing_no",
+     "label": "Drawing No.",
+     "width": "13%"
+    },
+    {
+     "fieldname": "revision",
+     "label": "Rev.",
+     "width": "5%"
+    },
+    {
+     "fieldname": "items",
+     "label": "Part No.",
+     "width": "9%"
+    },
+    {
+     "fieldname": "item_name",
+     "label": "Part Name"
+    },
+    {
+     "fieldname": "customer",
+     "label": "Customer",
+     "width": "14%"
+    },
+    {
+     "fieldname": "source",
+     "label": "Source",
+     "width": "7%"
+    },
+    {
+     "fieldname": "revision_date",
+     "label": "Revision Date",
+     "width": "8%"
+    },
+    {
+     "fieldname": "status",
+     "label": "Status",
+     "width": "7%"
+    },
+    {
+     "fieldname": "remarks",
+     "label": "Remarks",
+     "width": "12%"
+    }
+   ]
   },
   {
    "name": "HCCPL/QMS/REG-027",

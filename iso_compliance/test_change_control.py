@@ -35,7 +35,7 @@ def run():
 	reg9 = frappe.get_doc("Controlled Document", "HCCPL/QMS/REG-009")
 	data = reg9.get_register_rows(limit=3)
 	labels = [c["label"] for c in data["columns"]]
-	ok(f"REG-009 shows Action Taken column ({labels})", "Action Taken" in labels)
+	ok(f"REG-009 shows Disposition column ({labels})", "Disposition" in labels)
 	sample = data["rows"][0] if data["rows"] else {}
 	ok("rich text stripped in rows", "<" not in str(sample.get("corrective_action") or ""))
 
