@@ -350,13 +350,17 @@ def on_feedback(doc, method=None):
 	if name:
 		if not doc.get("custom_feedback_request"):
 			doc.db_set("custom_feedback_request", name, update_modified=False)
-		frappe.db.set_value(DOCTYPE, name, "status", "Answered")
+		# only the first answer writes: a second contact answering seconds later must not wait on this row
+		if frappe.db.get_value(DOCTYPE, name, "status") != "Answered":
+			frappe.db.set_value(DOCTYPE, name, "status", "Answered")
 	# in the background: a problem there must never lose the customer's answer
 	frappe.enqueue("iso_compliance.feedback.follow_up", feedback=doc.name, request=name, enqueue_after_commit=True)
 
 
 def follow_up(feedback, request=None):
 	frappe.set_user("Administrator")  # the customer has no login
+	frappe.db.commit()  # nosemgrep: start clean, so the lock below sees what another contact's answer just saved
+	known = request and frappe.db.get_value(DOCTYPE, request, "issue", for_update=True)
 	if request:
 		close_tasks(DOCTYPE, request)
 	doc = frappe.get_doc("Quality Feedback", feedback)
@@ -366,7 +370,6 @@ def follow_up(feedback, request=None):
 	lines = "".join(f"<li>{escape_html(r.parameter)}: {cint(r.rating)} of {TOP}. {r.feedback or ''}</li>" for r in low)
 	text = f"<p>{_('From Quality Feedback {0}, {1}:').format(doc.name, escape_html(doc.get('custom_submitted_by') or doc.owner))}</p><ul>{lines}</ul>"
 	# a second unhappy contact of the same customer joins the Issue that is already open
-	known = request and frappe.db.get_value(DOCTYPE, request, "issue", for_update=True)
 	if known and frappe.db.get_value("Issue", known, "status") not in (None, "Closed", "Resolved"):
 		frappe.get_doc("Issue", known).add_comment("Comment", text)
 		return
