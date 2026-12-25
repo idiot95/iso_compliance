@@ -13,7 +13,9 @@ from iso_compliance.patches import register_fixes_2026_12_25
 from iso_compliance.patches.qms_review_2026_12_23 import _stamp_authority
 from iso_compliance.seed.controlled_documents import reseed_sop_text
 from iso_compliance.setup.install import ensure_management_review
+from iso_compliance.utils import give_task, holders
 
+REVIEW = "2027-01-05"
 HOD_PROD, QM = "HOD Production & Stores", "HOD Quality Systems"
 PRODUCTION = ("Technician", "Foreman", HOD_PROD)
 # second Saturday of the month, 12:30 to 14:00, as in 2026: (date, topic, trainer, designations; none = everyone)
@@ -42,9 +44,10 @@ SOP_NOTES = {
 def execute():
 	_feedback_template()
 	ensure_management_review()  # its fields, before the registers print them
-	for name, created in frappe.get_all("Quality Meeting", filters={"custom_meeting_date": ["is", "not set"]},
+	for name, created in frappe.get_all("Quality Meeting", filters={"custom_meeting_date": ["is", "not set"], "status": "Closed"},
 			fields=["name", "creation"], as_list=True):
 		frappe.db.set_value("Quality Meeting", name, "custom_meeting_date", getdate(created), update_modified=False)
+	_next_review()
 	if frappe.db.exists("DocType", "Training Event"):
 		_calendar()
 	if frappe.db.exists("DocType", "Controlled Document"):
@@ -53,6 +56,19 @@ def execute():
 			reseed_sop_text(names=[f"HCCPL/QMS/{short}"], note=note, commit=False)
 		register_fixes_2026_12_25.execute()  # writes only what differs from the seed
 		_stamp_authority(start)
+
+
+def _next_review():
+	"""The review Abdeali set for 5 Jan 2027: the open meeting gets the date, or is drafted."""
+	name = frappe.db.exists("Quality Meeting", {"status": "Open"})
+	if name:
+		frappe.db.set_value("Quality Meeting", name, "custom_meeting_date", REVIEW, update_modified=False)
+	else:
+		doc = frappe.get_doc({"doctype": "Quality Meeting", "status": "Open", "custom_meeting_date": REVIEW})
+		doc.insert(ignore_permissions=True)
+		name = doc.name
+	for user in holders(QM)[:1]:
+		give_task(user, "Quality Meeting", name, "Hold the yearly Management Review Meeting", REVIEW)
 
 
 def _feedback_template():

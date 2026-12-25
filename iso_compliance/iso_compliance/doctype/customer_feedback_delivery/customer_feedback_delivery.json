@@ -5,6 +5,8 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
+  "item_group",
+  "description",
   "sales_order",
   "po_no",
   "po_date",
@@ -14,11 +16,25 @@
  ],
  "fields": [
   {
+   "fieldname": "item_group",
+   "fieldtype": "Link",
+   "label": "Item Group",
+   "options": "Item Group",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Data",
+   "label": "Item Description",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
    "fieldname": "sales_order",
    "fieldtype": "Link",
    "label": "Our Order",
    "options": "Sales Order",
-   "in_list_view": 1,
    "read_only": 1
   },
   {

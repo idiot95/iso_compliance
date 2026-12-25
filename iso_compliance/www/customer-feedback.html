@@ -4,9 +4,17 @@
 <meta name="referrer" content="no-referrer">
 <style>
 .cf { max-width: 44rem; margin: 0 auto; padding: 1rem 0 3rem; }
-.cf table { width: 100%; font-size: .875rem; border-collapse: collapse; }
-.cf th, .cf td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--border-color, #ddd); }
-.cf-scroll { overflow-x: auto; margin: 1rem 0 2rem; }
+.cf h2 { font-size: 1.25rem; margin: 1.5rem 0 .25rem; }
+.cf-items { margin: 1rem 0 2rem; border-top: 1px solid var(--border-color, #ddd); }
+.cf-items details { border-bottom: 1px solid var(--border-color, #ddd); }
+.cf-items summary { position: relative; padding: .75rem 2rem .75rem 0; min-height: 48px; cursor: pointer; list-style: none; }
+.cf-items summary::-webkit-details-marker { display: none; }
+.cf-items summary::after { content: "+"; position: absolute; right: .5rem; top: .6rem; font-size: 1.25rem; }
+.cf-items details[open] summary::after { content: "–"; }
+.cf-items summary b, .cf-items summary span, .cf-items summary small { display: block; overflow-wrap: anywhere; }
+.cf-items summary:focus-visible { outline: 3px solid #1f5d3f; outline-offset: 2px; }
+.cf-items dl { display: grid; grid-template-columns: auto 1fr; gap: .25rem 1rem; margin: 0 0 1rem; font-size: .9375rem; }
+.cf-items dd { margin: 0; overflow-wrap: anywhere; }
 .cf fieldset { border: 0; padding: 0; margin: 0 0 1.75rem; }
 .cf legend { font-size: 1.0625rem; font-weight: 600; margin-bottom: .5rem; }
 .cf-scale { display: flex; gap: .5rem; }
@@ -34,23 +42,23 @@
 		<h1>{{ _("How are we doing?") }}</h1>
 		<p>{{ feedback_request.customer | e }}</p>
 		{% if feedback_request.deliveries %}
-		<div class="cf-scroll" tabindex="0" role="region" aria-label="{{ _('Your recent deliveries') }}">
-		<table>
-			<thead><tr><th>{{ _("Your PO") }}</th><th>{{ _("Our order") }}</th><th>{{ _("Delivery note") }}</th><th>{{ _("Delivered on") }}</th><th>{{ _("Order delivered") }}</th></tr></thead>
-			<tbody>
+		<h2>{{ _("What we delivered") }}</h2>
+		<p>{{ _("Tap an item to see our order, delivery note and date.") }}</p>
+		<div class="cf-items">
 			{% for r in feedback_request.deliveries %}
-			<tr><td>{{ (r.po_no or "–") | e }}{% if r.po_date %}<br><small>{{ frappe.format_date(r.po_date) }}</small>{% endif %}</td><td>{{ r.sales_order | e }}</td><td>{{ r.delivery_note | e }}</td><td>{{ frappe.format_date(r.delivery_date) }}</td><td>{{ (r.per_delivered or 0) | round | int }}%</td></tr>
+			<details>
+				<summary><b>{{ (r.item_group or "") | e }}</b><span>{{ (r.description or "") | e }}</span><small>{{ _("Your PO") }} {{ (r.po_no or "–") | e }}{% if r.po_date %}, {{ frappe.format_date(r.po_date) }}{% endif %} · {{ (r.per_delivered or 0) | round | int }}% {{ _("of the order delivered") }}</small></summary>
+				<dl><dt>{{ _("Our Sales Order") }}</dt><dd>{{ r.sales_order | e }}</dd><dt>{{ _("Delivery Note") }}</dt><dd>{{ r.delivery_note | e }}</dd><dt>{{ _("Delivered on") }}</dt><dd>{{ frappe.format_date(r.delivery_date) }}</dd></dl>
+			</details>
 			{% endfor %}
-			</tbody>
-		</table>
 		</div>
 		{% endif %}
-		<p>{{ _("1 is poor, 5 is excellent.") }}</p>
+		<p>{{ _("1 is poor, 6 is excellent.") }}</p>
 		{% for q in questions %}
 		<fieldset>
 			<legend>{{ _(q) | e }}</legend>
 			<div class="cf-scale">
-				{% for n in range(1, 6) %}
+				{% for n in range(1, top + 1) %}
 				<label><input type="radio" name="{{ q | e }}" value="{{ n }}"><span>{{ n }}</span></label>
 				{% endfor %}
 			</div>
@@ -76,7 +84,7 @@ frappe.ready(() => {
 		const sets = [...form.querySelectorAll("fieldset")];
 		const missing = sets.find((s) => !s.querySelector("input:checked"));
 		if (missing) {
-			error.textContent = "{{ _('Please rate every line from 1 to 5.') }}";
+			error.textContent = "{{ _('Please rate every line from 1 to 6.') }}";
 			missing.querySelector("input").focus();
 			return;
 		}

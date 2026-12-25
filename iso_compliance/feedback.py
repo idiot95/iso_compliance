@@ -11,8 +11,9 @@
 What the open page trusts, and what it does not:
 - The link carries a 40-character random key. Only its hash is stored, so the database
   does not hold a working link; the copy of the email on the record has the link taken out.
-- The key opens one customer's one request. It shows PO and order numbers, delivery notes,
-  dates and the % delivered: no prices, items, people or other customers.
+- The key opens one customer's one request. It shows the items delivered to that customer,
+  PO and order numbers, delivery notes, dates and the % delivered: no prices, people or
+  other customers.
 - It works once, for 60 days. A new send makes a new key and ends the old one.
 - Every wrong, used or expired key gets the same answer.
 - Ratings are checked against the template and comments are kept as plain text."""
@@ -23,7 +24,7 @@ import json
 import frappe
 from frappe import _
 from frappe.rate_limiter import rate_limit
-from frappe.utils import add_days, cint, escape_html, flt, formatdate, getdate, now_datetime, nowdate
+from frappe.utils import add_days, cint, escape_html, flt, formatdate, getdate, now_datetime, nowdate, strip_html
 
 from iso_compliance.utils import close_tasks, give_task, holders
 
@@ -36,6 +37,8 @@ DAYS_AFTER_DELIVERY = 30
 LINK_DAYS = 60
 MAX_DELIVERIES = 15
 MAX_COMMENT = 1000
+TOP = 6  # the scale is 1 to 6 (setup/install.py ensure_feedback_scale)
+GOOD = 5
 LOW = 2
 
 
@@ -82,17 +85,22 @@ def _seller(customer):
 
 
 def _fill_deliveries(doc):
-	"""The customer's latest deliveries with their PO, our order and how much of it is delivered."""
+	"""What was delivered to the customer lately: the item, their PO, our order and how much of it is delivered."""
 	notes = frappe.get_all("Delivery Note", filters={"customer": doc.customer, "docstatus": 1, "is_return": 0,
 		"posting_date": [">=", add_days(nowdate(), -365)]}, fields=["name", "posting_date"],
 		order_by="posting_date desc, creation desc", limit=MAX_DELIVERIES)
 	doc.set("deliveries", [])
 	for note in notes:
-		orders = frappe.get_all("Delivery Note Item", filters={"parent": note.name, "against_sales_order": ["is", "set"]},
-			pluck="against_sales_order", order_by="idx")
-		for order in dict.fromkeys(orders):
+		seen = set()
+		for item in frappe.get_all("Delivery Note Item", filters={"parent": note.name, "against_sales_order": ["is", "set"]},
+				fields=["item_code", "item_group", "item_name", "description", "against_sales_order"], order_by="idx"):
+			order = item.against_sales_order
+			if (item.item_code, order) in seen or len(doc.deliveries) >= MAX_DELIVERIES:
+				continue
+			seen.add((item.item_code, order))
 			so = frappe.db.get_value("Sales Order", order, ["po_no", "po_date", "per_delivered"], as_dict=True)
-			doc.append("deliveries", {"sales_order": order, "po_no": so.po_no, "po_date": so.po_date,
+			text = " ".join(strip_html(item.description or "").split()) or item.item_name
+			doc.append("deliveries", {"item_group": item.item_group, "description": text[:140], "sales_order": order, "po_no": so.po_no, "po_date": so.po_date,
 				"per_delivered": so.per_delivered, "delivery_note": note.name, "delivery_date": note.posting_date})
 
 
@@ -109,9 +117,9 @@ def _open_request(name):
 
 def _table(doc):
 	head = "".join(f"<th style='text-align:left;padding:6px;border-bottom:1px solid #999'>{h}</th>"
-		for h in (_("Your PO"), _("PO Date"), _("Our Order"), _("Delivery Note"), _("Delivery Date"), _("Order Delivered")))
+		for h in (_("Item Group"), _("Item"), _("Your PO"), _("PO Date"), _("Order Delivered")))
 	rows = "".join("<tr>" + "".join(f"<td style='padding:6px;border-bottom:1px solid #ddd'>{escape_html(str(v or '–'))}</td>" for v in (
-		r.po_no, r.po_date and formatdate(r.po_date), r.sales_order, r.delivery_note, formatdate(r.delivery_date),
+		r.item_group, r.description, r.po_no, r.po_date and formatdate(r.po_date),
 		f"{flt(r.per_delivered):.0f}%")) + "</tr>" for r in doc.deliveries)
 	return f"<table style='border-collapse:collapse;font-size:13px'><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table>"
 
@@ -200,15 +208,15 @@ def submit(key=None, answers=None):
 			for i, q in enumerate(questions())]
 	except (TypeError, ValueError, KeyError, IndexError, AttributeError):
 		rows = []
-	if not rows or any(not 1 <= r["rating"] <= 5 for r in rows):
-		frappe.throw(_("Please rate every line from 1 to 5."))
+	if not rows or any(not 1 <= r["rating"] <= TOP for r in rows):
+		frappe.throw(_("Please rate every line from 1 to {0}.").format(TOP))
 
 	low = [r for r in rows if r["rating"] <= LOW]
 	customer = frappe.db.get_value(DOCTYPE, name, "customer")
 	doc = frappe.get_doc({
 		"doctype": "Quality Feedback", "template": TEMPLATE, "document_type": "Customer", "document_name": customer,
 		"custom_mode": "Survey", "custom_action_required": "Yes" if low else "No",
-		"custom_feedback_type": "Complaint" if low else "Positive" if all(r["rating"] >= 4 for r in rows) else "Suggestion",
+		"custom_feedback_type": "Complaint" if low else "Positive" if all(r["rating"] >= GOOD for r in rows) else "Suggestion",
 		"parameters": [{**r, "rating": str(r["rating"]), "feedback": escape_html(r["feedback"]).replace("\n", "<br>")} for r in rows],
 	})
 	doc.flags.ignore_permissions = True
@@ -239,7 +247,7 @@ def follow_up(feedback, request=None):
 	low = [r for r in doc.parameters if cint(r.rating) and cint(r.rating) <= LOW]
 	if not low:
 		return
-	lines = "".join(f"<li>{escape_html(r.parameter)}: {cint(r.rating)} of 5. {r.feedback or ''}</li>" for r in low)
+	lines = "".join(f"<li>{escape_html(r.parameter)}: {cint(r.rating)} of {TOP}. {r.feedback or ''}</li>" for r in low)
 	issue = frappe.get_doc({"doctype": "Issue", "subject": _("Low feedback rating from {0}").format(doc.document_name)[:140],
 		"customer": doc.document_name, "description": f"<p>{_('From Quality Feedback {0}:').format(doc.name)}</p><ul>{lines}</ul>"})
 	issue.insert(ignore_permissions=True)

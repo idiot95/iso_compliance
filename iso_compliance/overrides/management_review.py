@@ -32,7 +32,7 @@ def _feedback(since):
 		"parent": ["in", names or [""]]}, pluck="rating") if r]
 	if not ratings:
 		return _("{0} answers").format(len(names))
-	return _("{0} answers, average {1} of 5").format(len(names), round(sum(ratings) / len(ratings), 1))
+	return _("{0} answers, average {1} of 6").format(len(names), round(sum(ratings) / len(ratings), 1))
 
 
 def inputs(this=None):

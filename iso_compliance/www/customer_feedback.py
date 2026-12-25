@@ -22,3 +22,4 @@ def get_context(context):
 	doc = frappe.get_doc(feedback.DOCTYPE, name)
 	context.feedback_request = frappe._dict(customer=doc.customer, deliveries=doc.deliveries)
 	context.questions = feedback.questions()
+	context.top = feedback.TOP

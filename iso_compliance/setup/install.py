@@ -26,6 +26,7 @@ def after_install():
 	ensure_desk_registration()
 	ensure_naming_rules()
 	ensure_management_review()
+	ensure_feedback_scale()
 	ensure_review_notifications()
 	ensure_purchase_terms()
 	ensure_supplier_evaluation_templates()
@@ -40,6 +41,7 @@ def after_migrate():
 	ensure_desk_registration()
 	ensure_naming_rules()
 	ensure_management_review()
+	ensure_feedback_scale()
 	ensure_review_notifications()
 	ensure_purchase_terms()
 	ensure_supplier_evaluation_templates()
@@ -180,6 +182,16 @@ def ensure_management_review():
 			frappe.get_doc({"doctype": "Translation", "language": "en", "source_text": source, "translated_text": shown}).insert(
 				ignore_permissions=True)
 	frappe.db.commit()
+
+
+def ensure_feedback_scale():
+	"""Quality Feedback is rated 1 to 6, not ERPNext's 1 to 5 (Abdeali, 25 Dec 2026)."""
+	from frappe.custom.doctype.property_setter.property_setter import make_property_setter
+
+	options = "\n1\n2\n3\n4\n5\n6"
+	if frappe.get_meta("Quality Feedback Parameter").get_field("rating").options != options:
+		make_property_setter("Quality Feedback Parameter", "rating", "options", options, "Text", validate_fields_for_doctype=False)
+		frappe.db.commit()
 
 
 def ensure_desk_registration():

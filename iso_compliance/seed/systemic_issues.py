@@ -6,7 +6,7 @@ their Corrective Action (SOP-014, Abdeali 25 Dec 2026).
 
 Logged after the event, and each Issue says so. Who reported a problem, and when, is read
 from the NCR they raised at the time; where no NCR shows it, the Issue says that no earlier
-report is on record. Each stops at the effectiveness check, which needs evidence, not a tick.
+report is on record and names the department concerned, never a person. Each stops at the effectiveness check, which needs evidence, not a tick.
 
 Run once, by the HOD Quality Systems, after the fixes are live:
 POST /api/method/iso_compliance.seed.systemic_issues.log_all"""
@@ -18,6 +18,7 @@ from frappe.utils import escape_html, formatdate, get_fullname, getdate, nowdate
 from iso_compliance.issues import engine
 
 # (problem, where it was reported, more NCRs of the same kind, severity, root cause, change made, date in the code or None = 25 Dec release)
+DEPARTMENT = {"HCCPL/QMS/SOP-004": "Sales", "HCCPL/QMS/SOP-017": "Engineering & Quality", "HCCPL/QMS/SOP-005": "Purchase"}
 PROBLEMS = (
 	("Material ordered from suppliers with repeated quality failures", "QA-NC-00010",
 		("QA-NC-00002", "QA-NC-00003", "QA-NC-00007", "QA-NC-00008", "QA-NC-00009"), "Major",
@@ -79,7 +80,7 @@ def _log(problem, source, more, severity, cause, change, live_on):
 		lines.append("Reported by: " + "; ".join(
 			_said(n) for n in sorted({source, *more}, key=lambda n: frappe.db.get_value("Non Conformance", n, "creation"))) + ".")
 	else:
-		lines.append("No earlier report is on record.")
+		lines.append(f"Department concerned: {DEPARTMENT[source]}. No earlier report is on record.")
 	lines.append(f"Logged on {formatdate(nowdate())} by {get_fullname(frappe.session.user)}, after the process was changed.")
 	doctype = "Non Conformance" if from_ncr else "Controlled Document"
 	name = engine.report_issue(doctype, source, {"issue_type": "Process Nonconformance", "custom_severity": severity,
