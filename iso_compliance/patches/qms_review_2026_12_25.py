@@ -24,11 +24,11 @@ from iso_compliance.seed.controlled_documents import load_seed, reseed_sop_text
 SOP_NOTES = {
 	"SOP-001": "No manual withdrawal step: the approved change request advances the revision and keeps the history. Wording rule and HOD list removed. Customer drawings are a rule pointing to SOP-012. The HOD Quality Systems runs document control.",
 	"SOP-002": "Quality Manager is the HOD Quality Systems.",
-	"SOP-003": "Onboarding starts from the accepted Job Offer, on the department's template. Yearly training calendar. Training results are not recorded (FRM-031 withdrawn).",
+	"SOP-003": "Onboarding starts when the Employee is created, on the department's template. Yearly training calendar. Training results are not recorded (FRM-031 withdrawn).",
 	"SOP-004": "The Engineer confirms the inspection requirements in the technical check. Quarterly customer feedback link.",
 	"SOP-005": "Any employee raises a Material Request; an HOD or the Buyer approves it; critical raw material under 3 lakh approves itself. Inbound shipment booked by the Buyer and tracked by the Storekeeper. Rating guide shows the template weights.",
 	"SOP-006": "Rejections taken up by the Buyer (rate, documents), Storekeeper (quantity) and Engineer (quality). Storage moved in from SOP-010; dispatch and tracing moved to SOP-010.",
-	"SOP-008": "The HOD Production & Stores makes the Work Order. Check before start and material issue merged; First, Random and Last Check merged and done by Technicians too. Machine WIs listed. Change-the-process step removed.",
+	"SOP-008": "The HOD Production & Stores plans in the Production Plan and makes the Work Orders from it. Check before start and material issue merged; First, Random and Last Check merged and done by Technicians too. Machine WIs listed. Change-the-process step removed.",
 	"SOP-010": "Now Packing, Dispatch & Traceability: the dispatch checklist, dispatch and tracing, by the Sales Executive.",
 	"SOP-012": "Receiving checks by the Storekeeper; incoming inspection of the critical item groups by the Engineer. Plan steps merged; decide and release merged; evidence and Cpk steps removed.",
 	"SOP-013": "The Managing Director decides the disposition and approves every NCR; the Engineer closes the NCR.",

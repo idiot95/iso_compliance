@@ -333,7 +333,7 @@
     "declared_title": "Human Resource, Competency & Training Procedure",
     "purpose": "<p>Make sure everyone is competent for their job, with records to show it.</p>",
     "scope": "<p>All employees, including temporary and contract staff.</p>",
-    "workflow": "Recruit → Job Offer accepted → Onboarding → Assess → Train",
+    "workflow": "Recruit → Employee created → Onboarding → Assess → Train",
     "references": [
      {
       "reference": "ISO 9001:2015 Clause 7.2"
@@ -370,14 +370,14 @@
       "step_no": "1",
       "step_title": "Recruit",
       "responsible": "Business Development Executive; HOD",
-      "step_content": "<p>Hire against the position's requirements. Issue the appointment letter from the Job Offer.</p>",
+      "step_content": "<p>Hire against the position's requirements. Issue the appointment letter and create the Employee.</p>",
       "erp_record": "Job Offer; Employee"
      },
      {
       "step_no": "2",
       "step_title": "Onboard",
       "responsible": "Business Development Executive",
-      "step_content": "<p>When the Job Offer is accepted, start the Employee Onboarding from the department's template. Each activity goes to its owner: login and email, QMS induction, safety and 5S, and the job's own systems and WIs.</p>",
+      "step_content": "<p>When the Employee is created, start the Employee Onboarding from the department's template. Each activity goes to its owner: login and email, QMS induction, safety and 5S, and the job's own systems and WIs.</p>",
       "erp_record": "Employee Onboarding (FRM-034)"
      },
      {
@@ -940,7 +940,7 @@
     "responsibilities": [
      {
       "role": "HOD Production & Stores",
-      "responsibility": "Makes and releases Work Orders, allocates people and machines, is responsible for the in-process checks, and stops the job on a problem."
+      "responsibility": "Plans in the Production Plan, makes and releases the Work Orders, allocates people and machines, is responsible for the in-process checks, and stops the job on a problem."
      },
      {
       "role": "Technician",
@@ -958,48 +958,55 @@
     "procedure_steps": [
      {
       "step_no": "1",
-      "step_title": "Plan and release",
+      "step_title": "Plan",
       "responsible": "HOD Production & Stores",
-      "step_content": "<p>Make the Work Order from the confirmed Sales Order. Check material and the delivery date, and raise a Material Request for any shortage. Submit the Work Order and print the Work Order form for the job.</p>",
-      "erp_record": "Work Order (FRM-042); Material Request"
+      "step_content": "<p>Make a Production Plan from the confirmed Sales Orders. Check material and the delivery dates, and raise a Material Request for any shortage.</p>",
+      "erp_record": "Production Plan; Material Request"
      },
      {
       "step_no": "2",
+      "step_title": "Release",
+      "responsible": "HOD Production & Stores",
+      "step_content": "<p>Make the Work Orders from the Production Plan and submit them. Print the Work Order form for each job.</p>",
+      "erp_record": "Work Order (FRM-042)"
+     },
+     {
+      "step_no": "3",
       "step_title": "Prepare and issue",
       "responsible": "HOD Production & Stores; Storekeeper",
       "step_content": "<p>Put the drawing, the WI and calibrated instruments at the machine. The Storekeeper issues the material by batch (SOP-006).</p>",
       "erp_record": "Work Order; Material Requisition Slip (FRM-008)"
      },
      {
-      "step_no": "3",
+      "step_no": "4",
       "step_title": "Run",
       "responsible": "Technician",
       "step_content": "<p>Work each operation to the drawing and the machine's WI. Record time and quantity on the Job Card.</p>",
       "erp_record": "Job Card (FRM-007); WI"
      },
      {
-      "step_no": "4",
+      "step_no": "5",
       "step_title": "Check",
       "responsible": "Technician; HOD Production & Stores",
       "step_content": "<p>Do the First Check on the first pieces of each set-up; the job continues only when they pass. Do the Random and Last Checks during the run and at its end.</p>",
       "erp_record": "Quality Inspection (FRM-009)"
      },
      {
-      "step_no": "5",
+      "step_no": "6",
       "step_title": "Stop on a deviation",
       "responsible": "HOD Production & Stores; Engineer",
       "step_content": "<p>Stop the job when a check fails or the process goes wrong. Raise an NCR (SOP-013).</p>",
       "erp_record": "NCR (FRM-020)"
      },
      {
-      "step_no": "6",
+      "step_no": "7",
       "step_title": "Track",
       "responsible": "HOD Production & Stores",
       "step_content": "<p>Follow planned against actual dates and quantities. Replan a late order and tell the Sales Executive.</p>",
       "erp_record": "Production Register (REG-016)"
      },
      {
-      "step_no": "7",
+      "step_no": "8",
       "step_title": "Finish",
       "responsible": "HOD Production & Stores",
       "step_content": "<p>Finish the Work Order and return leftover material. Finished items of the final-inspection item groups go to Inspection Required until the final inspection (SOP-012).</p>",
@@ -1039,7 +1046,7 @@
       "title": "Production Register"
      }
     ],
-    "workflow": "Sales Order → Work Order → Prepare and issue → Run → First, Random and Last Check → Finish"
+    "workflow": "Sales Order → Production Plan → Work Order → Prepare and issue → Run → First, Random and Last Check → Finish"
    },
    "revision_date": "2026-12-25"
   },
@@ -1089,6 +1096,10 @@
      {
       "term": "EN 10204",
       "definition": "The standard for inspection certificates: 2.1, 2.2 and 3.1."
+     },
+     {
+      "term": "LR number",
+      "definition": "Lorry Receipt number: the transporter's receipt for the goods, used to track the consignment."
      }
     ],
     "responsibilities": [
