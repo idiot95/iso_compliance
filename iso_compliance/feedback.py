@@ -14,17 +14,20 @@ What the open page trusts, and what it does not:
 - Each contact's link carries its own 40-character key, made from the site's encryption key,
   so a reminder repeats the same link. Only the key's hash is stored: the database does not
   hold a working link, and the copy of the email on the record has the link taken out.
-- The key opens one customer's one request. It shows the items delivered to that customer,
-  PO and order numbers, delivery notes, dates and the % delivered: no prices, people or
-  other customers.
+- The key opens one customer's one request. It shows the items and quantities delivered to
+  that customer, PO and order numbers, delivery notes, dates and the % delivered: no prices,
+  people or other customers.
 - It takes one answer, for 60 days. Every wrong, used or expired key gets the same reply.
 - The address the link was sent to is known. The address typed on the page is only what the
   person says: both are kept.
 - Ratings are checked against the template and comments are kept as plain text."""
 
+import base64
 import hashlib
 import hmac
+import html
 import json
+import re
 import time
 
 import frappe
@@ -46,7 +49,8 @@ ROUND_DAYS = 350
 SECONDS_BETWEEN = 2  # Exchange Online takes 30 messages a minute from one mailbox
 DAYS_AFTER_DELIVERY = 30
 LINK_DAYS = 60
-MAX_DELIVERIES = 15
+GREEN = "#456B33"  # the logo's green
+LOGO = "hcc-wordmark.jpg"
 MAX_COMMENT = 1000
 TOP = 6  # the scale is 1 to 6 (setup/install.py ensure_feedback_scale)
 GOOD = 5
@@ -102,24 +106,60 @@ def _seller(customer):
 	return min(sellers, key=lambda u: frappe.db.count(DOCTYPE, {"assigned_to": u, "status": "To Send"})) if sellers else None
 
 
+def _plain(description):
+	"""The item's description on one line: each paragraph kept apart, no HTML."""
+	text = strip_html(re.sub(r"</(p|div|li|h\d)>|<br[^>]*>", "\n", description or ""))
+	lines = [" ".join(line.split()) for line in html.unescape(text).splitlines()]
+	text = " · ".join(line for line in lines if line)
+	return text if len(text) <= 140 else text[:139].rsplit(" ", 1)[0].rstrip(" ·,") + "…"
+
+
 def _fill_deliveries(doc):
-	"""What was delivered to the customer lately: the item, their PO, our order and how much of it is delivered."""
+	"""Everything delivered to the customer in the last year: the item, quantity, their PO, our order and how much of it is delivered."""
 	notes = frappe.get_all("Delivery Note", filters={"customer": doc.customer, "docstatus": 1, "is_return": 0,
 		"posting_date": [">=", add_days(nowdate(), -365)]}, fields=["name", "posting_date"],
-		order_by="posting_date desc, creation desc", limit=MAX_DELIVERIES)
+		order_by="posting_date desc, creation desc")
 	doc.set("deliveries", [])
 	for note in notes:
-		seen = set()
-		for item in frappe.get_all("Delivery Note Item", filters={"parent": note.name, "against_sales_order": ["is", "set"]},
-				fields=["item_code", "item_group", "item_name", "description", "against_sales_order"], order_by="idx"):
-			order = item.against_sales_order
-			if (item.item_code, order) in seen or len(doc.deliveries) >= MAX_DELIVERIES:
+		lines = {}
+		for item in frappe.get_all("Delivery Note Item", filters={"parent": note.name},
+				fields=["item_code", "item_group", "item_name", "description", "qty", "uom", "against_sales_order"], order_by="idx"):
+			key = (item.item_code, item.uom, item.against_sales_order)
+			if key in lines:
+				lines[key].qty += item.qty
 				continue
-			seen.add((item.item_code, order))
-			so = frappe.db.get_value("Sales Order", order, ["po_no", "po_date", "per_delivered"], as_dict=True)
-			text = " ".join(strip_html(item.description or "").split()) or item.item_name
-			doc.append("deliveries", {"item_group": item.item_group, "description": text[:140], "sales_order": order, "po_no": so.po_no, "po_date": so.po_date,
-				"per_delivered": so.per_delivered, "delivery_note": note.name, "delivery_date": note.posting_date})
+			order = item.against_sales_order
+			so = order and frappe.db.get_value("Sales Order", order, ["po_no", "po_date", "per_delivered"], as_dict=True) or frappe._dict()
+			lines[key] = doc.append("deliveries", {"item_code": item.item_code, "item_group": item.item_group,
+				"description": _plain(item.description) or item.item_name, "qty": item.qty, "uom": item.uom,
+				"sales_order": order, "po_no": so.po_no, "po_date": so.po_date, "per_delivered": so.per_delivered,
+				"delivery_note": note.name, "delivery_date": note.posting_date})
+
+
+def summary(doc):
+	"""The customer's year in numbers, for the email and the page: totals, quantity per item group, and each item once with its deliveries."""
+	groups, items = {}, {}
+	for r in doc.deliveries:
+		group = re.sub(r"\s*\[.*?\]| FG\b", "", r.item_group or "") or _("Other")
+		groups[(group, r.uom)] = groups.get((group, r.uom), 0) + flt(r.qty)
+		item = items.setdefault((r.item_code, r.uom), frappe._dict(group=group, description=r.description, uom=r.uom, qty=0, lines=[]))
+		item.qty += flt(r.qty)
+		item.lines.append(r)
+	most = max(groups.values(), default=0) or 1
+	totals = [(sum(groups.values()), _("item delivered"), _("items delivered")),
+		(len({r.delivery_note for r in doc.deliveries}), _("delivery"), _("deliveries")),
+		(len({r.sales_order for r in doc.deliveries if r.sales_order}), _("order"), _("orders")),
+		(len({r.item_code for r in doc.deliveries}), _("product"), _("different products"))]
+	return frappe._dict(
+		customer=re.sub(r" - \d+$", "", doc.customer),  # "Tata Steel Limited - 1" is our own numbering
+		totals=[(number(n), one if n == 1 else many) for n, one, many in totals if n],
+		groups=[frappe._dict(name=g, qty=number(q), uom=uom, width=max(2, round(100 * q / most)))
+			for (g, uom), q in sorted(groups.items(), key=lambda x: -x[1])],
+		products=sorted(items.values(), key=lambda i: -i.qty))
+
+
+def number(value):
+	return f"{flt(value):,.2f}".rstrip("0").rstrip(".")
 
 
 # ------------------------------------------------------------------ sending it
@@ -137,18 +177,59 @@ def _waiting(doc):
 	return [r for r in doc.recipients if r.status != "Answered"]
 
 
-def _table(doc):
-	head = "".join(f"<th style='text-align:left;padding:6px;border-bottom:1px solid #999'>{h}</th>"
-		for h in (_("Item Group"), _("Item"), _("Your PO"), _("PO Date"), _("Order Delivered")))
-	rows = "".join("<tr>" + "".join(f"<td style='padding:6px;border-bottom:1px solid #ddd'>{escape_html(str(v or '–'))}</td>" for v in (
-		r.item_group, r.description, r.po_no, r.po_date and formatdate(r.po_date),
-		f"{flt(r.per_delivered):.0f}%")) + "</tr>" for r in doc.deliveries)
-	return f"<table style='border-collapse:collapse;font-size:13px'><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table>"
+def _totals(year):
+	"""The customer's year, as email HTML: tables and inline styles, because Outlook knows little else."""
+	if not year.totals:
+		return ""
+	cells = "".join(f"<td width='{100 // len(year.totals)}%' valign='top' style='padding:16px 8px;text-align:center'>"
+		f"<div style='font-size:24px;line-height:30px;font-weight:bold;color:{GREEN}'>{n}</div>"
+		f"<div style='font-size:13px;line-height:18px;color:#5b6157'>{label}</div></td>" for n, label in year.totals)
+	return f"<table role='presentation' width='100%' cellpadding='0' cellspacing='0' bgcolor='#eef3ea'><tr>{cells}</tr></table>"
+
+
+def _groups(year):
+	"""Quantity per item group, the largest six."""
+	bars = "".join(f"<tr><td style='padding:8px 0 2px;font-size:14px'>{escape_html(g.name)}</td>"
+		f"<td align='right' style='padding:8px 0 2px;font-size:14px;font-weight:bold;white-space:nowrap'>{g.qty} {escape_html(g.uom or '')}</td></tr>"
+		f"<tr><td colspan='2'><table role='presentation' width='{g.width}%' cellpadding='0' cellspacing='0'><tr>"
+		f"<td bgcolor='{GREEN}' height='6' style='height:6px;font-size:1px;line-height:6px'>&nbsp;</td></tr></table></td></tr>" for g in year.groups[:6])
+	return f"<table role='presentation' width='100%' cellpadding='0' cellspacing='0'>{bars}</table>" if bars else ""
+
+
+def _email(doc, message, link):
+	"""The branded email. A number under the first question opens the page with that rating already chosen; nothing is sent until they press Send."""
+	year, first = summary(doc), questions()[0]
+	link = escape_html(link)
+	scale = "".join(f"<td width='{100 // TOP}%' style='padding:0 3px'><a href='{link}&amp;r={n}' style='display:block;padding:12px 0;border:1px solid {GREEN};"
+		f"color:{GREEN};font-size:17px;font-weight:bold;text-align:center;text-decoration:none'>{n}</a></td>" for n in range(1, TOP + 1))
+	totals = f"<tr><td style='padding:16px 28px 8px'><div style='padding-bottom:10px;font-size:18px;font-weight:bold'>{_('Your last 12 months with us')}</div>{_totals(year)}</td></tr>" \
+		if year.totals else ""
+	groups = f"<tr><td style='padding:0 28px 28px'><div style='font-size:18px;font-weight:bold'>{_('What we delivered')}</div>{_groups(year)}" \
+		f"<p style='margin:16px 0 0;font-size:14px'><a href='{link}#deliveries' style='color:{GREEN}'>{_('See every delivery')}</a></p></td></tr>" if year.totals else ""
+	return f"""<table role='presentation' width='100%' cellpadding='0' cellspacing='0' bgcolor='#f6f7f5'><tr><td align='center' style='padding:24px 8px'>
+<table role='presentation' width='600' cellpadding='0' cellspacing='0' bgcolor='#ffffff' style='width:100%;max-width:600px;font-family:Segoe UI,Arial,sans-serif;font-size:16px;line-height:24px;color:#1f211d'>
+<tr><td style='padding:20px 28px'><img src='cid:logo' width='206' height='60' alt='Hatim Carbon Company Private Limited' style='display:block;border:0'></td></tr>
+<tr><td bgcolor='{GREEN}' style='padding:28px;color:#ffffff'><div style='font-size:28px;line-height:34px;font-weight:bold'>{_("How did we do this year?")}</div>
+<div style='padding-top:6px'>{escape_html(year.customer)}</div></td></tr>
+<tr><td style='padding:24px 28px 8px'>{escape_html(message).replace(chr(10), "<br>")}</td></tr>
+{totals}<tr><td style='padding:16px 28px 0'><div style='font-size:18px;font-weight:bold'>{_(first)}</div><div style='padding-bottom:10px;font-size:14px;color:#5b6157'>{_("Tap a number to start. 1 is poor, {0} is excellent.").format(TOP)}</div>
+<table role='presentation' width='100%' cellpadding='0' cellspacing='0'><tr>{scale}</tr></table></td></tr>
+<tr><td style='padding:20px 28px 28px'><table role='presentation' cellpadding='0' cellspacing='0'><tr><td bgcolor='{GREEN}'><a href='{link}' style='display:inline-block;padding:14px 28px;color:#ffffff;font-weight:bold;text-decoration:none'>{_("Give feedback")}</a></td></tr></table></td></tr>
+{groups}<tr><td bgcolor='#2b2b28' style='padding:18px 28px;font-size:13px;line-height:20px;color:#ffffff'>Hatim Carbon Co. Pvt. Ltd.<br>{_("This link is only for you and works until {0}.").format(formatdate(doc.expires_on))}</td></tr>
+</table></td></tr></table>"""
+
+
+def _logo():
+	"""Sent inside the email: Outlook blocks pictures that it would have to fetch."""
+	with open(frappe.get_app_path("iso_compliance", "public", "images", LOGO), "rb") as f:
+		content = base64.b64encode(f.read()).decode()
+	return {"@odata.type": "#microsoft.graph.fileAttachment", "name": LOGO, "contentType": "image/jpeg",
+		"contentBytes": content, "contentId": "logo", "isInline": True}
 
 
 def _greeting(contact):
 	return _("Dear Customer,\n\nThank you for your orders. Once a year we ask how we are doing. "
-		"Please rate us on the page below. It takes about a minute and needs no login.\n\nRegards,\n{0}").format(contact)
+		"Please rate us below. It takes about a minute and needs no login.\n\nRegards,\n{0}").format(contact)
 
 
 @frappe.whitelist()
@@ -158,7 +239,8 @@ def draft(name):
 	doc = _open_request(name)
 	if not dispatch._is_connected():
 		return {"connect_url": dispatch.connect_url(return_to=doc.get_url())}
-	return {"to": ", ".join(r.email for r in _waiting(doc)), "table": _table(doc),
+	year = summary(doc)
+	return {"to": ", ".join(r.email for r in _waiting(doc)), "table": _totals(year) + _groups(year),
 		"message": _greeting(frappe.utils.get_fullname(frappe.session.user) + "\nHatim Carbon Co. Pvt. Ltd.")}
 
 
@@ -244,19 +326,16 @@ def _send_all(doc, session, mailbox, message, pause=0):
 def _send_one(doc, row, session, mailbox, message):
 	from hcc_erp_edits import dispatch
 
-	key = _key(row.name)
+	key, year = _key(row.name), summary(doc)
 	link = f"{frappe.utils.get_url('/customer-feedback')}?key={key}"
-	button = f"<p><a href='{link}' style='display:inline-block;padding:12px 20px;background:#1f5d3f;color:#fff;text-decoration:none'>" \
-		f"{_('Give feedback')}</a></p><p>{_('The link works until {0}.').format(formatdate(doc.expires_on))}</p>"
-	text = escape_html(message).replace("\n", "<br>")
 	subject = _("Your feedback on our supplies")
 	row.db_set({"status": "Sent", "sent_on": now_datetime(), "key_hash": _hash(key), "error": None})
 	frappe.db.commit()  # nosemgrep: before the email leaves, so it is never sent twice
 	try:
 		base = dispatch._base("me") if mailbox == "me" else f"{dispatch.GRAPH}/users/{mailbox}"
 		dispatch._graph(session, "POST", f"{base}/sendMail", json={"message": {
-			"subject": subject, "body": {"contentType": "HTML", "content": f"<p>{text}</p>{button}{_table(doc)}"},
-			"toRecipients": dispatch._recipients(row.email)}, "saveToSentItems": True})
+			"subject": subject, "body": {"contentType": "HTML", "content": _email(doc, message, link)},
+			"toRecipients": dispatch._recipients(row.email), "attachments": [_logo()]}, "saveToSentItems": True})
 	except Exception as e:
 		row.db_set({"status": "Failed", "error": strip_html(str(e))[:140]})
 		frappe.log_error("Customer feedback email not sent", frappe.get_traceback(), DOCTYPE, doc.name)
@@ -265,7 +344,7 @@ def _send_one(doc, row, session, mailbox, message):
 	frappe.get_doc({"doctype": "Communication", "communication_type": "Communication", "communication_medium": "Email",
 		"sent_or_received": "Sent", "subject": subject,
 		"sender": frappe.db.get_value("User", frappe.session.user, "email") if mailbox == "me" else mailbox,
-		"content": f"<p>{text}</p><p>[{_('personal link, not kept here')}]</p>{_table(doc)}", "recipients": row.email,
+		"content": f"<p>{escape_html(message).replace(chr(10), '<br>')}</p><p>[{_('personal link, not kept here')}]</p>{_totals(year)}{_groups(year)}", "recipients": row.email,
 		"reference_doctype": DOCTYPE, "reference_name": doc.name, "status": "Linked", "delivery_status": "Sent",
 	}).insert(ignore_permissions=True)
 	return 1

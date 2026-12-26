@@ -5,8 +5,11 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
+  "item_code",
   "item_group",
   "description",
+  "qty",
+  "uom",
   "sales_order",
   "po_no",
   "po_date",
@@ -15,6 +18,13 @@
   "per_delivered"
  ],
  "fields": [
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "label": "Item",
+   "options": "Item",
+   "read_only": 1
+  },
   {
    "fieldname": "item_group",
    "fieldtype": "Link",
@@ -28,6 +38,20 @@
    "fieldtype": "Data",
    "label": "Item Description",
    "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "qty",
+   "fieldtype": "Float",
+   "label": "Quantity",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "uom",
+   "fieldtype": "Link",
+   "label": "UOM",
+   "options": "UOM",
    "read_only": 1
   },
   {
@@ -74,7 +98,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-25 12:00:00.000000",
+ "modified": "2026-12-26 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "ISO Compliance",
  "name": "Customer Feedback Delivery",

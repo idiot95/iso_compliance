@@ -3,33 +3,57 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <style>
-.cf { max-width: 44rem; margin: 0 auto; padding: 1rem 0 3rem; }
-.cf h2 { font-size: 1.25rem; margin: 1.5rem 0 .25rem; }
-.cf-items { margin: 1rem 0 2rem; border-top: 1px solid var(--border-color, #ddd); }
-.cf-items details { border-bottom: 1px solid var(--border-color, #ddd); }
-.cf-items summary { position: relative; padding: .75rem 2rem .75rem 0; min-height: 48px; cursor: pointer; list-style: none; }
-.cf-items summary::-webkit-details-marker { display: none; }
-.cf-items summary::after { content: "+"; position: absolute; right: .5rem; top: .6rem; font-size: 1.25rem; }
-.cf-items details[open] summary::after { content: "–"; }
-.cf-items summary b, .cf-items summary span, .cf-items summary small { display: block; overflow-wrap: anywhere; }
-.cf-items summary:focus-visible { outline: 3px solid #1f5d3f; outline-offset: 2px; }
-.cf-items dl { display: grid; grid-template-columns: auto 1fr; gap: .25rem 1rem; margin: 0 0 1rem; font-size: .9375rem; }
-.cf-items dd { margin: 0; overflow-wrap: anywhere; }
+.cf-top { background: #fff; padding: 1rem; }
+.cf-top img { display: block; width: 206px; height: auto; margin: 0 auto; }
+.cf-hero { background: #456b33; color: #fff; padding: 2rem 1rem; }
+.cf-hero h1 { color: #fff; margin: 0; font-size: 2rem; line-height: 1.15; }
+.cf-hero p { margin: .5rem 0 0; color: #fff; }
+.cf-in { max-width: 44rem; margin: 0 auto; }
+.cf-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 1rem; margin: 1.5rem 0 0; }
+.cf-stats b { display: block; font-size: 1.75rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.cf { max-width: 44rem; margin: 0 auto; padding: 1.5rem 0 3rem; }
+.cf summary { position: relative; padding: .75rem 2rem .75rem 0; min-height: 48px; cursor: pointer; list-style: none; }
+.cf summary::-webkit-details-marker { display: none; }
+.cf summary::after { content: "+"; position: absolute; right: .5rem; top: .6rem; font-size: 1.25rem; }
+.cf details[open] > summary::after { content: "–"; }
+.cf summary b, .cf summary span, .cf summary small { display: block; overflow-wrap: anywhere; }
+.cf summary:focus-visible { outline: 3px solid #456b33; outline-offset: 2px; }
+#deliveries { margin-top: 2.5rem; border: 1px solid #858c80; border-radius: 8px; padding: 0 1rem; }
+#deliveries > summary { font-weight: 600; }
+.cf-group { margin: 0 0 .75rem; }
+.cf-group div { display: flex; justify-content: space-between; gap: 1rem; }
+.cf-group svg { display: block; width: 100%; height: 6px; margin-top: .25rem; }
+.cf-item { border-top: 1px solid #ddd; }
+.cf-item ul { list-style: none; margin: 0 0 1rem; padding: 0; font-size: .9375rem; }
+.cf-item li { padding: .5rem 0; overflow-wrap: anywhere; }
 .cf fieldset { border: 0; padding: 0; margin: 0 0 1.75rem; }
 .cf legend { font-size: 1.0625rem; font-weight: 600; margin-bottom: .5rem; }
 .cf-scale { display: flex; gap: .5rem; }
 .cf-scale label { flex: 1; margin: 0; position: relative; cursor: pointer; }
 .cf-scale input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
 .cf-scale span { display: flex; align-items: center; justify-content: center; min-height: 48px; border: 1px solid #8a8a8a; border-radius: 8px; font-size: 1.0625rem; }
-.cf-scale input:checked + span { background: #1f5d3f; border-color: #1f5d3f; color: #fff; font-weight: 600; }
-.cf-scale input:focus-visible + span { outline: 3px solid #1f5d3f; outline-offset: 2px; }
+.cf-scale input:checked + span { background: #456b33; border-color: #456b33; color: #fff; font-weight: 600; }
+.cf-scale input:focus-visible + span { outline: 3px solid #456b33; outline-offset: 2px; }
 .cf textarea { width: 100%; margin-top: .5rem; min-height: 48px; font-size: 1rem; }
 .cf #cf-email { min-height: 48px; font-size: 1rem; margin-bottom: 1rem; }
 .cf label[for="cf-email"] { font-weight: 600; }
-.cf button { min-height: 48px; padding: 0 1.5rem; }
+.cf button { min-height: 48px; padding: 0 1.5rem; background: #456b33; border-color: #456b33; color: #fff; }
+.cf button:hover, .cf button:focus { background: #35531f; border-color: #35531f; }
+.cf-foot { background: #2b2b28; color: #fff; padding: 1.25rem 1rem; font-size: .875rem; }
 .cf-error { color: #b3261e; min-height: 1.5rem; }
 </style>
 {% endblock %}
+{% block navbar %}
+<div class="cf-top"><div class="cf-in"><img src="/assets/iso_compliance/images/hcc-wordmark.jpg" width="412" height="121" alt="Hatim Carbon Company Private Limited"></div></div>
+{% if feedback_request %}
+<div class="cf-hero" id="cf-hero"><div class="cf-in">
+	<h1>{{ _("How did we do this year?") }}</h1>
+	<p>{{ year.customer | e }}{% if year.totals %}, {{ _("your last 12 months with us:") }}{% endif %}</p>
+	<div class="cf-stats">{% for n, label in year.totals %}<div><b>{{ n }}</b>{{ label }}</div>{% endfor %}</div>
+</div></div>
+{% endif %}
+{% endblock %}
+{% block footer %}<div class="cf-foot"><div class="cf-in">Hatim Carbon Co. Pvt. Ltd.</div></div>{% endblock %}
 {% block page_content %}
 <div class="cf">
 {% if not feedback_request %}
@@ -41,20 +65,6 @@
 		<p>{{ _("Your feedback has reached us.") }}</p>
 	</div>
 	<form id="cf-form" novalidate>
-		<h1>{{ _("How are we doing?") }}</h1>
-		<p>{{ feedback_request.customer | e }}</p>
-		{% if feedback_request.deliveries %}
-		<h2>{{ _("What we delivered") }}</h2>
-		<p>{{ _("Tap an item to see our order, delivery note and date.") }}</p>
-		<div class="cf-items">
-			{% for r in feedback_request.deliveries %}
-			<details>
-				<summary><b>{{ (r.item_group or "") | e }}</b><span>{{ (r.description or "") | e }}</span><small>{{ _("Your PO") }} {{ (r.po_no or "–") | e }}{% if r.po_date %}, {{ frappe.format_date(r.po_date) }}{% endif %} · {{ (r.per_delivered or 0) | round | int }}% {{ _("of the order delivered") }}</small></summary>
-				<dl><dt>{{ _("Our Sales Order") }}</dt><dd>{{ r.sales_order | e }}</dd><dt>{{ _("Delivery Note") }}</dt><dd>{{ r.delivery_note | e }}</dd><dt>{{ _("Delivered on") }}</dt><dd>{{ frappe.format_date(r.delivery_date) }}</dd></dl>
-			</details>
-			{% endfor %}
-		</div>
-		{% endif %}
 		<p>{{ _("1 is poor, 6 is excellent.") }}</p>
 		{% for q in questions %}
 		<fieldset>
@@ -72,6 +82,20 @@
 		<p class="cf-error" id="cf-error" role="alert"></p>
 		<button type="submit" class="btn btn-primary">{{ _("Send feedback") }}</button>
 	</form>
+	{% if year.totals %}
+	<details id="deliveries">
+		<summary>{{ _("See what we delivered") }}</summary>
+		{% for g in year.groups %}
+		<div class="cf-group"><div><span>{{ g.name | e }}</span><b>{{ g.qty }} {{ (g.uom or "") | e }}</b></div><svg viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect width="{{ g.width }}" height="6" fill="#456b33"/></svg></div>
+		{% endfor %}
+		{% for i in year.products %}
+		<details class="cf-item">
+			<summary><b>{{ i.group | e }}: {{ number(i.qty) }} {{ (i.uom or "") | e }}</b><span>{{ (i.description or "") | e }}</span></summary>
+			<ul>{% for r in i.lines %}<li><b>{{ frappe.format_date(r.delivery_date) }}: {{ number(r.qty) }} {{ (r.uom or "") | e }}</b><br>{{ _("Delivery Note") }} {{ r.delivery_note | e }}{% if r.po_no %}<br>{{ _("Your PO") }} {{ r.po_no | e }}{% if r.po_date %}, {{ frappe.format_date(r.po_date) }}{% endif %}{% endif %}{% if r.sales_order %}<br>{{ _("Our order") }} {{ r.sales_order | e }}, {{ (r.per_delivered or 0) | round | int }}% {{ _("delivered") }}{% endif %}</li>{% endfor %}</ul>
+		</details>
+		{% endfor %}
+	</details>
+	{% endif %}
 {% endif %}
 </div>
 {% endblock %}
@@ -80,7 +104,16 @@
 frappe.ready(() => {
 	const form = document.getElementById("cf-form");
 	if (!form) return;
-	const key = new URLSearchParams(window.location.search).get("key");
+	const query = new URLSearchParams(window.location.search);
+	const key = query.get("key");
+	// a number tapped in the email: the first question, already answered
+	const rated = [...form.querySelector("fieldset").querySelectorAll("input")].find((i) => i.value === query.get("r"));
+	if (rated) rated.checked = true;
+	const deliveries = document.getElementById("deliveries");
+	if (deliveries && window.location.hash === "#deliveries") {
+		deliveries.open = true;
+		deliveries.scrollIntoView();
+	}
 	const error = document.getElementById("cf-error");
 	form.addEventListener("submit", (e) => {
 		e.preventDefault();
@@ -108,6 +141,8 @@ frappe.ready(() => {
 			callback(r) {
 				if (r.exc) return;
 				form.hidden = true;
+				document.getElementById("cf-hero").hidden = true;
+				if (deliveries) deliveries.hidden = true;
 				const done = document.getElementById("cf-done");
 				done.hidden = false;
 				done.focus();
