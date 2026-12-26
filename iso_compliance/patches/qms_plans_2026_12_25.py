@@ -7,6 +7,7 @@ yearly Management Review Meeting."""
 
 import frappe
 from frappe.utils import getdate, now_datetime
+from frappe.utils.fixtures import sync_fixtures
 
 from iso_compliance.feedback import QUESTIONS, TEMPLATE
 from iso_compliance.patches import register_fixes_2026_12_25
@@ -42,6 +43,7 @@ SOP_NOTES = {
 
 
 def execute():
+	sync_fixtures("iso_compliance")  # patches run before fixtures: the review's agenda reads the new Quality Feedback fields
 	_feedback_template()
 	ensure_management_review()  # its fields, before the registers print them
 	for name, created in frappe.get_all("Quality Meeting", filters={"custom_meeting_date": ["is", "not set"], "status": "Closed"},
