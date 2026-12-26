@@ -4,7 +4,7 @@
 """Security check (Abdeali, 26 Dec 2026). Files marked public opened for anyone who had their
 address: customers' POs and drawings among them. They become private: signed-in people who may
 read the document still open them. Pictures of the site itself (logos, user photos, workstation
-pictures) stay public. Also: no code details in error messages."""
+pictures) and in emails already sent stay public. Also: no code details in error messages."""
 
 import json
 import re
@@ -14,7 +14,7 @@ from urllib.parse import quote
 
 import frappe
 
-SITE_PICTURES = ("User", "Letter Head", "FCRM Settings", "Workstation", "Website Settings", "Navbar Settings")
+STAY_PUBLIC = ("Communication", "User", "Letter Head", "FCRM Settings", "Workstation", "Website Settings", "Navbar Settings")
 HOLDS_ADDRESS = ("Data", "Attach", "Attach Image", "Long Text", "Text", "Small Text", "Text Editor", "HTML Editor")
 
 
@@ -23,7 +23,7 @@ def execute():
 
 	rows = frappe.get_all("File", filters={"is_private": 0, "is_folder": 0, "file_url": ["like", "/files/%"]},
 		fields=["file_url", "attached_to_doctype"], limit_page_length=0)
-	keep = {r.file_url for r in rows if r.attached_to_doctype in SITE_PICTURES}
+	keep = {r.file_url for r in rows if r.attached_to_doctype in STAY_PUBLIC}
 	shown = "".join(str(v) for dt, field in (("Print Format", "html"), ("Letter Head", "content"), ("Letter Head", "footer"), ("Email Template", "response"))
 		for v in frappe.get_all(dt, pluck=field) if v)
 	moved, missing = {}, []
@@ -36,10 +36,10 @@ def execute():
 			frappe.db.set_value("File", {"file_url": url}, {"file_url": new, "is_private": 1}, update_modified=False)
 		else:
 			missing.append(url)
-	doctypes = {r.attached_to_doctype for r in rows if r.attached_to_doctype and r.attached_to_doctype not in SITE_PICTURES} | {
+	doctypes = {r.attached_to_doctype for r in rows if r.attached_to_doctype and r.attached_to_doctype not in STAY_PUBLIC} | {
 		"Quality Inspection", "Quality Inspection Template"}
 	changed = sum(_repoint(dt, moved) for dt in sorted(doctypes) if frappe.db.exists("DocType", dt))
-	print(f"private files: {len(moved)} moved, {changed} fields updated, {len(keep)} site pictures kept, {len(missing)} not on disk: {missing[:10]}")
+	print(f"private files: {len(moved)} moved, {changed} fields updated, {len(keep)} kept public, {len(missing)} not on disk: {missing[:10]}")
 
 
 def _move(url):
