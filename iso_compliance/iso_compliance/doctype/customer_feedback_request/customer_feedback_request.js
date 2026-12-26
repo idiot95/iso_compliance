@@ -5,6 +5,8 @@ const CFR_TYPES = { Rating: __("Rating 1 to 6"), "Yes or No": __("Yes or no"), "
 const cfr_esc = (s) => frappe.utils.escape_html(String(s == null ? "" : s));
 const cfr_open = (frm) => ["Draft", "Scheduled"].includes(frm.doc.status);
 const cfr_call = (method, args) => frappe.call({ method: CFR + method, args, type: "POST", freeze: true }).then((r) => r.message);
+const CFR_STEPS = ["tab_round", "tab_customers", "tab_questions", "tab_email", "tab_review"];
+const cfr_seen = (frm) => (frm.doc.steps_seen || "").split(",").filter(Boolean);
 const cfr_choices = (q) => (q.options || "").split("\n").map((c) => c.trim()).filter(Boolean);
 
 frappe.ui.form.on("Customer Feedback Request", {
@@ -36,10 +38,11 @@ frappe.ui.form.on("Customer Feedback Request", {
 		if (!open && frm.doc.status !== "Cancelled") cfr_track(frm);
 		else if (frm.__cfr_step !== name) {
 			frm.__cfr_step = name;
-			cfr_open_on(frm, "tab_round");
+			if (!frm.__cfr_moving) cfr_open_on(frm, "tab_round");
 		}
 	},
 
+	on_tab_change: (frm) => frm.__cfr && cfr_open_on(frm),
 	title: (frm) => cfr_render(frm),
 	send_on: (frm) => cfr_render(frm),
 	kind(frm) {
@@ -71,7 +74,7 @@ function cfr_steps(frm) {
 		steps: [
 			{ tab: "tab_round", label: __("Round"), left: [!d.title && __("a name"), d.kind === "Planned" && !d.send_on && __("the send date")] },
 			{ tab: "tab_customers", label: __("Customers"), left: [frm.is_new() && __("save the round"), !frm.is_new() && !ticked.length && (d.supplied_until ? __("a customer with an email address") : __("make the customer list"))] },
-			{ tab: "tab_questions", label: __("Questions"), left: [!questions.length && __("at least one question"), questions.some((q) => !(q.label || "").trim() || !(q.question || "").trim()) && __("a short name and text for every question")] },
+			{ tab: "tab_questions", label: __("Questions"), left: [!questions.length && __("at least one question"), questions.some((q) => !(q.question || "").trim()) && __("text for every question")] },
 			{ tab: "tab_email", label: __("Email"), left: [!d.subject && __("a subject")] },
 			{ tab: "tab_review", label: __("Review"), left: [next && !d.next_round && __("what happens to the next planned round"), next && d.next_round === "Other" && !d.next_round_date && __("its new date")] },
 		].map((s) => ({ ...s, left: s.left.filter(Boolean) })),
@@ -82,11 +85,15 @@ function cfr_render(frm) {
 	if (!frm.layout || !frm.layout.tabs || !frm.__cfr) return;
 	const { steps, next, ticked, later } = cfr_steps(frm);
 	const open = cfr_open(frm);
+	const seen = cfr_seen(frm);
+	const here = frm.layout.tabs.find((t) => t.is_active());
+	const ticks = !open || frm.doc.status === "Scheduled";
 	const k = steps.findIndex((s) => s.left.length);
+	const unseen = ticks ? -1 : steps.findIndex((s) => !seen.includes(s.tab));
 	steps.forEach((s, i) => {
 		const tab = frm.layout.tabs.find((t) => t.df.fieldname === s.tab);
 		if (!tab) return;
-		const state = !open || !s.left.length ? "done" : i === k ? "now" : "todo";
+		const state = ticks || (seen.includes(s.tab) && !s.left.length && tab !== here) ? "done" : tab === here ? "now" : "todo";
 		tab.tab_link.find(".nav-link").removeClass("cfr-step--done cfr-step--now cfr-step--todo").addClass(`cfr-step--${state}`)
 			.html(`<span class="cfr-step"><span class="cfr-step__dot">${state === "done" ? "✓" : i + 1}</span>${s.label}</span>`);
 	});
@@ -96,6 +103,7 @@ function cfr_render(frm) {
 			? [__("The mailbox {0} is not connected to ERPNext yet. Everything can be prepared; sending waits for its Email Account.", [frm.__cfr.no_reply]), "orange"]
 			: k >= 0 ? [__("Step {0} of 5 · {1}: still needed: {2}.", [k + 1, steps[k].label, steps[k].left.join(", ")]), "orange"]
 			: frm.doc.status === "Scheduled" ? [__("Scheduled. It goes out by itself on {0} at 10.", [frappe.datetime.str_to_user(frm.doc.send_on)]), "blue"]
+			: unseen >= 0 && unseen < 4 ? [__("Step {0} of 5 · {1}: not opened yet.", [unseen + 1, steps[unseen].label]), "blue"]
 			: [__("Everything is ready. Send it, or schedule it, on the Review step."), "green"];
 		frm.layout.show_message(`<div>${line[0]}</div>`, line[1], true);
 	}
@@ -106,9 +114,14 @@ function cfr_render(frm) {
 	steps.forEach((s, i) => cfr_nav(frm, s.tab, i, steps));
 }
 
-// Selecting the tab that is already open would only scroll the page.
+// Opens a step, or notes the one just opened. A step counts as seen once opened; that is kept with the next save.
 function cfr_open_on(frm, tab) {
-	if (!frm.layout.tabs.find((t) => t.df.fieldname === tab).is_active()) frm.layout.select_tab(tab);
+	// selecting the tab that is already open would only scroll the page
+	if (tab && !frm.layout.tabs.find((t) => t.df.fieldname === tab).is_active()) frm.layout.select_tab(tab);
+	const here = frm.layout.tabs.find((t) => t.is_active());
+	if (!here || !cfr_open(frm)) return;
+	if (!cfr_seen(frm).includes(here.df.fieldname)) frm.doc.steps_seen = CFR_STEPS.filter((t) => t === here.df.fieldname || cfr_seen(frm).includes(t)).join(",");
+	cfr_render(frm);
 }
 
 // Back and Next at the foot of each step; Next saves.
@@ -118,12 +131,19 @@ function cfr_nav(frm, tab, i, steps) {
 	// drawn once: leaving a field redraws the step, and a button replaced under the pointer loses its click
 	if (pane.find(".cfr-nav").length) return;
 	const $nav = $('<div class="cfr-nav"></div>').appendTo(pane);
-	const go = (n) => frm.layout.select_tab(steps[n].tab);
+	const go = (n) => {
+		cfr_open_on(frm, steps[n].tab);
+		frappe.utils.scroll_to(0);
+	};
 	if (i) $(`<button class="btn btn-default btn-sm">${__("Back")}</button>`).appendTo($nav).on("click", () => go(i - 1));
 	if (i < 4)
 		$(`<button class="btn btn-primary btn-sm cfr-next">${__("Next: {0}", [steps[i + 1].label])}</button>`).appendTo($nav).on("click", async () => {
-			if (frm.is_dirty() || frm.is_new()) await frm.save();
-			if (frm.is_dirty()) return;
+			frm.__cfr_moving = true; // the first save gives the round its name: do not go back to step 1
+			frm.dirty(); // the step just seen is saved too
+			await frm.save().catch(() => {});
+			frm.__cfr_moving = false;
+			if (frm.is_dirty() || frm.is_new()) return;
+			frm.__cfr_step = frm.doc.name;
 			if (i === 0 && !frm.doc.supplied_until) await cfr_list(frm);
 			go(i + 1);
 		});
@@ -145,22 +165,30 @@ function cfr_customers(frm) {
 		$w.html(`<p>${when}</p>`);
 	} else {
 		const rows = d.recipients || [];
-		const all = new Set(rows.map((r) => r.customer));
-		const reached = new Set(rows.filter((r) => r.send && r.email).map((r) => r.customer));
-		const none = [...new Set(rows.filter((r) => !r.email).map((r) => r.customer))].filter((c) => !rows.some((r) => r.customer === c && r.email));
+		const as = (r) => r.company || r.customer;
+		const all = new Set(rows.map(as));
+		const reached = new Set(rows.filter((r) => r.send && r.email).map(as));
+		const none = [...all].filter((c) => !rows.some((r) => as(r) === c && r.email));
+		const together = [...all].map((c) => [c, (rows.find((r) => as(r) === c).covers || "").split("\n").filter(Boolean)]).filter(([c, of]) => of.length > 1);
+		const lately = (frm.__cfr.lately || []).filter((e) => rows.some((r) => r.email === e && !r.send));
+		const note = (title, text) => `<div class="cfr-note"><b>${title}</b><br>${text}</div>`;
 		$w.html(`
-			<p>${__("Customers supplied to from {0} to {1}: {2}. {3} will get the email.", [
+			<p>${__("Customers supplied to from {0} to {1}: {2}. {3} will get the email. Every address gets one email.", [
 				frappe.datetime.str_to_user(frappe.datetime.add_days(d.supplied_from, 1)), frappe.datetime.str_to_user(d.supplied_until), `<b>${all.size}</b>`, `<b>${reached.size}</b>`])}</p>
 			${all.size ? "" : `<p>${__("Nobody has been supplied to since the last round.")}</p>`}
-			${none.length ? `<div class="cfr-note">${__("No email address, so left out until you add one below:")} ${none.map(cfr_esc).join(", ")}</div>` : ""}
+			${together.length ? note(__("Asked as one, with their figures added together"), together.map(([c, of]) => `${cfr_esc(c)}: ${of.map(cfr_esc).join(", ")}`).join("<br>")) : ""}
+			${none.length ? note(__("Left out until you add an address below"), `${none.map(cfr_esc).join(", ")}<br><span class="text-muted">${__("They have no address, or only one that another customer in the list has too. If they belong together, put them in one Customer Group.")}</span>`) : ""}
+			${lately.length ? note(__("Unticked: another round emailed them in the last 30 days"), lately.map(cfr_esc).join(", ")) : ""}
 			${frm.__cfr.stale ? `<div class="cfr-note">${__("Another round was sent after this list was made. Refresh the list and check it again.")}</div>` : ""}`);
 	}
 	if (frm.is_new() || !frm.__cfr.manager) return;
 	$(`<button class="btn btn-default btn-sm cfr-gap">${d.supplied_until ? __("Refresh List") : __("Make the List")}</button>`).appendTo($w).on("click", async () => {
 		if (frm.is_dirty()) await frm.save();
 		await cfr_list(frm);
-		frm.layout.select_tab("tab_customers");
+		cfr_open_on(frm, "tab_customers");
 	});
+	$(`<a class="btn btn-default btn-sm cfr-gap" target="_blank" rel="noopener" href="/app/customer-group/view/tree">${__("Customer Groups")}</a>`).appendTo($w);
+	$(`<p class="text-muted">${__("Companies that are managed together: put them in one Customer Group and tick Managed as One Company on it. Then refresh the list.")}</p>`).appendTo($w);
 }
 
 // ------------------------------------------------------------------ the question builder
@@ -174,31 +202,32 @@ function cfr_questions(frm) {
 		return;
 	}
 	const card = (q, i) => `
-		<div class="cfr-q" data-name="${cfr_esc(q.name)}">
-			<div class="cfr-q__bar">
-				<span class="cfr-grip" title="${__("Drag to move")}">${frappe.utils.icon("drag", "sm")}</span>
-				<span class="text-muted cfr-q__no">${i + 1}</span>
-				<button class="btn btn-xs btn-default" data-do="up" ${i ? "" : "disabled"} aria-label="${__("Move up")}">↑</button>
-				<button class="btn btn-xs btn-default" data-do="down" ${i < qs.length - 1 ? "" : "disabled"} aria-label="${__("Move down")}">↓</button>
-				<button class="btn btn-xs btn-default" data-do="copy">${__("Copy")}</button>
-				<button class="btn btn-xs btn-default" data-do="remove">${__("Delete")}</button>
+		<div class="cfr-pair" data-name="${cfr_esc(q.name)}">
+			<div class="cfr-q">
+				<div class="cfr-q__bar">
+					<span class="cfr-grip" title="${__("Drag to move")}">${frappe.utils.icon("drag", "sm")}</span>
+					<span class="text-muted cfr-q__no">${i + 1}</span>
+					<button class="btn btn-xs btn-default" data-do="up" ${i ? "" : "disabled"} aria-label="${__("Move up")}">↑</button>
+					<button class="btn btn-xs btn-default" data-do="down" ${i < qs.length - 1 ? "" : "disabled"} aria-label="${__("Move down")}">↓</button>
+					<button class="btn btn-xs btn-default" data-do="copy">${__("Copy")}</button>
+					<button class="btn btn-xs btn-default" data-do="remove">${__("Delete")}</button>
+				</div>
+				<input class="form-control" data-f="question" value="${cfr_esc(q.question)}" placeholder="${__("Question the customer sees")}" aria-label="${__("Question")}">
+				<div class="cfr-q__two">
+					<select class="form-control" data-f="answer_type" aria-label="${__("Answer")}">${Object.entries(CFR_TYPES).map(([v, l]) => `<option value="${v}" ${q.answer_type === v ? "selected" : ""}>${l}</option>`).join("")}</select>
+					<div class="cfr-q__ticks">
+						<label><input type="checkbox" data-f="required" ${q.required ? "checked" : ""}> ${__("Must answer")}</label>
+						${q.answer_type === "Written" ? "" : `<label><input type="checkbox" data-f="comment" ${q.comment ? "checked" : ""}> ${__("Comment box")}</label>`}
+					</div>
+				</div>
+				${q.answer_type === "Choose One" ? `<textarea class="form-control" rows="3" data-f="options" placeholder="${__("Choices, one on each line")}" aria-label="${__("Choices")}">${cfr_esc(q.options)}</textarea>` : ""}
 			</div>
-			<input class="form-control" data-f="question" value="${cfr_esc(q.question)}" placeholder="${__("Question the customer sees")}" aria-label="${__("Question")}">
-			<div class="cfr-q__two">
-				<input class="form-control" data-f="label" value="${cfr_esc(q.label)}" placeholder="${__("Short name for the results")}" aria-label="${__("Short name")}" maxlength="140">
-				<select class="form-control" data-f="answer_type" aria-label="${__("Answer")}">${Object.entries(CFR_TYPES).map(([v, l]) => `<option value="${v}" ${q.answer_type === v ? "selected" : ""}>${l}</option>`).join("")}</select>
-			</div>
-			${q.answer_type === "Choose One" ? `<textarea class="form-control" rows="3" data-f="options" placeholder="${__("Choices, one on each line")}" aria-label="${__("Choices")}">${cfr_esc(q.options)}</textarea>` : ""}
-			<div class="cfr-q__ticks">
-				<label><input type="checkbox" data-f="required" ${q.required ? "checked" : ""}> ${__("Must answer")}</label>
-				${q.answer_type === "Written" ? "" : `<label><input type="checkbox" data-f="comment" ${q.comment ? "checked" : ""}> ${__("Comment box")}</label>`}
-			</div>
+			<div class="cfr-see">${cfr_ask(q)}</div>
 		</div>`;
-	$w.html(`<div class="cfr-builder">
-		<div><div class="cfr-list">${qs.map(card).join("")}</div><button class="btn btn-default btn-sm" data-do="add">${__("Add Question")}</button></div>
-		<div><p class="text-muted">${__("What the customer sees")}</p><div class="cfr-preview">${cfr_page(qs)}</div></div></div>`);
+	$w.html(`<div class="cfr-pair cfr-pair--head text-muted"><div>${__("Your questions")}</div><div>${__("What the customer sees")}</div></div>
+		<div class="cfr-list">${qs.map(card).join("")}</div><button class="btn btn-default btn-sm" data-do="add">${__("Add Question")}</button>`);
 
-	const row = (el) => qs.find((q) => q.name === $(el).closest(".cfr-q").data("name"));
+	const row = (el) => qs.find((q) => q.name === $(el).closest(".cfr-pair").data("name"));
 	const order = (names) => {
 		frm.doc.questions = names.map((n) => qs.find((q) => q.name === n));
 		frm.doc.questions.forEach((q, i) => (q.idx = i + 1));
@@ -213,7 +242,7 @@ function cfr_questions(frm) {
 	$w.on("input.cfr", "[data-f]", function () {
 		row(this)[this.dataset.f] = this.type === "checkbox" ? (this.checked ? 1 : 0) : this.value;
 		frm.dirty();
-		$w.find(".cfr-preview").html(cfr_page(frm.doc.questions));
+		$(this).closest(".cfr-pair").find(".cfr-see").html(cfr_ask(row(this)));
 	});
 	$w.on("change.cfr", "[data-f]", function () {
 		if (this.dataset.f === "answer_type") done();
@@ -234,9 +263,9 @@ function cfr_questions(frm) {
 			frm.doc.questions.forEach((x, n) => (x.idx = n + 1));
 			return done();
 		}
-		const from = q || { label: "", question: "", answer_type: "Rating", options: "", required: 1, comment: 1 };
+		const from = q || { question: "", answer_type: "Rating", options: "", required: 1, comment: 1 };
 		const added = frm.add_child("questions", {
-			label: q ? `${from.label} 2` : "", question: from.question, answer_type: from.answer_type, options: from.options, required: from.required, comment: from.comment,
+			question: q ? __("{0} (copy)", [from.question]) : "", answer_type: from.answer_type, options: from.options, required: from.required, comment: from.comment,
 		});
 		if (q) {
 			names.splice(i + 1, 0, added.name);
@@ -249,19 +278,17 @@ function cfr_questions(frm) {
 	window.Sortable.create($w.find(".cfr-list").get(0), {
 		handle: ".cfr-grip",
 		animation: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 150,
-		onEnd: () => order($w.find(".cfr-q").map((n, el) => $(el).data("name")).get()),
+		onEnd: () => order($w.find(".cfr-list .cfr-pair").map((n, el) => $(el).data("name")).get()),
 	});
 }
 
-function cfr_page(qs) {
+function cfr_ask(q) {
 	const box = (list, tall) => `<div class="cfr-scale ${tall ? "cfr-scale--tall" : ""}">${list.map((c) => `<span>${cfr_esc(c)}</span>`).join("")}</div>`;
-	return `<div class="cfr-preview__top">${__("How did we do?")}</div><div class="cfr-preview__in">${qs
-		.map((q) => {
-			const answer = { Rating: () => box([1, 2, 3, 4, 5, 6]), "Yes or No": () => box([__("Yes"), __("No")]), "Choose One": () => box(cfr_choices(q), true), Written: () => `<div class="cfr-line cfr-line--tall"></div>` }[q.answer_type];
-			return `<div class="cfr-preview__q"><b>${cfr_esc(q.question) || __("(question)")}</b>${q.required ? "" : ` <small>(${__("optional")})</small>`}${answer ? answer() : ""}${q.comment && q.answer_type !== "Written" ? `<div class="cfr-line">${__("Comment (optional)")}</div>` : ""}</div>`;
-		})
-		.join("")}</div>`;
+	const answer = { Rating: () => box([1, 2, 3, 4, 5, 6]), "Yes or No": () => box([__("Yes"), __("No")]), "Choose One": () => box(cfr_choices(q), true), Written: () => `<div class="cfr-line cfr-line--tall"></div>` }[q.answer_type];
+	return `<b>${cfr_esc(q.question) || __("(question)")}</b>${q.required ? "" : ` <small>(${__("optional")})</small>`}${answer ? answer() : ""}${q.comment && q.answer_type !== "Written" ? `<div class="cfr-line">${__("Comment (optional)")}</div>` : ""}`;
 }
+
+const cfr_page = (qs) => `<div class="cfr-preview__top">${__("How did we do?")}</div><div class="cfr-preview__in">${qs.map((q) => `<div class="cfr-preview__q">${cfr_ask(q)}</div>`).join("")}</div>`;
 
 // ------------------------------------------------------------------ email and review
 
@@ -293,7 +320,7 @@ function cfr_review(frm, { steps, next, ticked, later }) {
 	const date = (v) => frappe.datetime.str_to_user(v);
 	const line = (label, value) => `<tr><td class="text-muted">${label}</td><td>${value}</td></tr>`;
 	const repeats = d.kind === "Planned" && d.repeat_every !== "Does not repeat";
-	const customers = new Set(ticked.map((r) => r.customer)).size;
+	const customers = new Set(ticked.map((r) => r.company || r.customer)).size;
 	let ask = "";
 	if (next) {
 		const months = next.months;
@@ -369,7 +396,7 @@ async function cfr_track(frm) {
 	if (cur_frm !== frm || frm.doc.name !== name) return;
 	if (p.status !== frm.doc.status) return void frm.reload_doc();
 	const done = new Set(p.answered);
-	const customers = new Set(p.rows.map((r) => r.customer));
+	const customers = new Map(p.rows.map((r) => [r.company || r.customer, r.customer]));
 	const count = (s) => p.rows.filter((r) => r.email && s.includes(r.status)).length;
 	const failed = count(["Failed"]);
 	const colour = { "To Send": "gray", Queued: "yellow", Sent: "blue", Failed: "red", Answered: "green" };
@@ -379,17 +406,17 @@ async function cfr_track(frm) {
 	$w.html(`
 		<div class="cfr-figures">
 			<div><b>${count(["Sent", "Answered"])}</b>${__("emails sent")}</div><div><b>${count(["Queued", "To Send"])}</b>${__("waiting to go")}</div>
-			<div><b>${failed}</b>${__("failed")}</div><div><b>${[...customers].filter((c) => done.has(c)).length} / ${customers.size}</b>${__("customers answered")}</div>
+			<div><b>${failed}</b>${__("failed")}</div><div><b>${[...customers.values()].filter((c) => done.has(c)).length} / ${customers.size}</b>${__("customers answered")}</div>
 		</div>
 		${failed && frm.__cfr.manager && frm.doc.status !== "Paused" ? `<p><button class="btn btn-default btn-sm" data-act="retry">${__("Send the Failed Ones Again")}</button></p>` : ""}
 		<div class="cfr-table">${p.rows.map((r) => `
 			<div class="cfr-row" data-row="${cfr_esc(r.name)}">
-				<div><b>${cfr_esc(r.customer)}</b><div class="text-muted">${cfr_esc(r.email) || __("no address")}</div></div>
+				<div><b>${cfr_esc(r.company || r.customer)}</b>${r.company && !r.customer.startsWith(r.company) ? `<div>${cfr_esc(r.customer)}</div>` : ""}<div class="text-muted">${cfr_esc(r.email) || __("no address")}</div></div>
 				<div>${r.email || r.status === "Answered" ? `<span class="indicator-pill ${colour[r.status]}">${__(r.status)}</span>` : ""}${r.answered_by ? `<div class="text-muted small">${cfr_esc(r.answered_by)}</div>` : ""}${r.error ? `<div class="text-danger small">${cfr_esc(r.error)}</div>` : ""}</div>
 				<div class="text-muted">${cfr_esc(frappe.user.full_name(r.assigned_to || ""))}</div>
 				<div class="cfr-row__do">${r.quality_feedback ? `<a class="btn btn-default btn-xs" href="/app/quality-feedback/${encodeURIComponent(r.quality_feedback)}">${__("See Answer")}</a>` : ""}
 				${r.issue ? `<a class="btn btn-default btn-xs" href="/app/issue/${encodeURIComponent(r.issue)}">${__("Issue")}</a>` : ""}
-				${mine(r) && works && p.status !== "Sending" && ["Sent", "Failed"].includes(r.status) ? `<button class="btn btn-default btn-xs" data-act="remind">${__("Follow Up")}</button>` : ""}
+				${mine(r) && works && p.status !== "Sending" && r.may_follow_up && !done.has(r.customer) ? `<button class="btn btn-default btn-xs" data-act="remind">${__("Follow Up")}</button>` : ""}
 				${mine(r) && !done.has(r.customer) ? `<button class="btn btn-default btn-xs" data-act="answer">${__("Enter Answer")}</button>` : ""}</div>
 			</div>`).join("")}</div>`);
 	$w.off(".cfr").on("click.cfr", "[data-act]", function () {
@@ -433,7 +460,7 @@ function cfr_answer(frm, r) {
 		return q.comment && q.answer_type !== "Written" ? [value, { fieldname: `c${i}`, fieldtype: "Data", label: __("Comment") }] : [value];
 	});
 	const d = new frappe.ui.Dialog({
-		title: __("Answer from {0}", [r.customer]),
+		title: __("Answer from {0}", [r.company || r.customer]),
 		fields,
 		primary_action_label: __("Save Answer"),
 		primary_action(v) {
@@ -461,13 +488,16 @@ function cfr_styles() {
 	.cfr-form .cfr-next { margin-left: auto; }
 	.cfr-form .cfr-gap { margin: 8px 8px 8px 0; }
 	.cfr-form .cfr-note { background: var(--subtle-fg); border-radius: var(--border-radius); padding: 10px 12px; margin-bottom: 10px; }
-	.cfr-form .cfr-builder { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-	.cfr-form .cfr-q { border: 1px solid var(--border-color); border-radius: var(--border-radius-md); padding: 12px; margin-bottom: 10px; background: var(--card-bg); }
+	.cfr-form .cfr-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 12px; }
+	.cfr-form .cfr-pair--head { margin-bottom: 8px; }
+	.cfr-form .cfr-q, .cfr-form .cfr-see { border: 1px solid var(--border-color); border-radius: var(--border-radius-md); padding: 12px; }
+	.cfr-form .cfr-q { background: var(--card-bg); }
+	.cfr-form .cfr-see { background: #fff; color: #1f211d; overflow-wrap: anywhere; }
 	.cfr-form .cfr-q__bar { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
 	.cfr-form .cfr-grip { cursor: grab; padding: 4px; touch-action: none; }
 	.cfr-form .cfr-q__no { margin-right: auto; }
-	.cfr-form .cfr-q__two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0; }
-	.cfr-form .cfr-q__ticks { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 8px; }
+	.cfr-form .cfr-q__two { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin: 8px 0; align-items: center; }
+	.cfr-form .cfr-q__ticks { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 	.cfr-form .cfr-q__ticks label { margin: 0; }
 	.cfr-form .cfr-preview { border: 1px solid var(--border-color); border-radius: var(--border-radius-md); overflow: hidden; background: #fff; color: #1f211d; max-width: 560px; }
 	.cfr-form .cfr-preview__top { background: #456b33; color: #fff; font-size: 18px; font-weight: 600; padding: 14px 16px; }
@@ -491,7 +521,10 @@ function cfr_styles() {
 	.cfr-form .cfr-row { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) minmax(0, 1.5fr) auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border-color); overflow-wrap: anywhere; }
 	.cfr-form .cfr-row__do { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
 	@media (max-width: 767px) {
-		.cfr-form .cfr-builder, .cfr-form .cfr-row { grid-template-columns: minmax(0, 1fr); }
+		.cfr-form .cfr-pair, .cfr-form .cfr-row { grid-template-columns: minmax(0, 1fr); }
+		.cfr-form .cfr-pair { gap: 8px; margin-bottom: 20px; }
+		.cfr-form .cfr-pair--head { display: none; }
+		.cfr-form .cfr-q__two { grid-template-columns: minmax(0, 1fr); }
 		.cfr-form .cfr-row { gap: 6px; }
 		.cfr-form .cfr-row__do { justify-content: flex-start; }
 	}`).appendTo("head");

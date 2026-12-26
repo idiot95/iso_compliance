@@ -40,6 +40,7 @@
 <div class="cf-hero" id="cf-hero"><div class="cf-in">
 	<h1>{{ _("How did we do?") }}</h1>
 	<p>{{ year.customer | e }}{% if year.totals %}, {{ _("your supplies from us, {0}:").format(year.period) }}{% endif %}</p>
+	{% if year.together %}<p><small>{{ year.together | join(", ") | e }}</small></p>{% endif %}
 	<div class="cf-stats">{% for n, label in year.totals %}<div><b>{{ n }}</b>{{ label }}</div>{% endfor %}</div>
 </div></div>
 {% endif %}

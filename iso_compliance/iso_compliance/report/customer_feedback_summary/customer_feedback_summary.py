@@ -44,7 +44,9 @@ def _asked(since, until, name=None):
 	"""{customer: contacts emailed} for the rounds sent in the period."""
 	rounds = [name] if name else frappe.get_all(feedback.DOCTYPE, filters=[["sent_on", ">=", since], ["sent_on", "<", frappe.utils.add_days(until, 1)]], pluck="name")
 	out = {}
+	groups = feedback.company_groups()
 	for customer in frappe.get_all(feedback.RECIPIENT, filters={"parent": ["in", rounds or [""]], "sent_on": ["is", "set"]}, pluck="customer"):
+		customer = feedback.asked_as(customer, groups)
 		out[customer] = out.get(customer, 0) + 1
 	return out
 

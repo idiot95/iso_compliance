@@ -4,7 +4,8 @@
 """Customer feedback in rounds (SOP-004, Abdeali 25 and 26 Dec 2026).
 
 A Customer Feedback Request is one round: its send date, its questions, its email, and one
-row per contact of every customer supplied to since the round before.
+row per contact of every customer supplied to since the round before. Companies whose
+Customer Group is marked Managed as One Company (Adani, Suzlon) are asked as one, and an address gets one email.
 
     run_due()       daily at 10: fills a round's list a week before its date, reminds the day before, sends on the day.
                     The very first round is sent by a person.
@@ -78,6 +79,7 @@ ANSWERS_PER_LINK = 5
 FREE_MAIL = ("gmail.com", "yahoo.com", "yahoo.co.in", "yahoo.in", "hotmail.com", "outlook.com", "live.com", "rediffmail.com", "icloud.com")
 BATCH, BATCH_MINUTES = 25, 5  # Exchange Online takes 30 messages a minute from one mailbox
 LINK_DAYS = 30
+FOLLOW_UP_DAYS = 7  # between two emails to one address
 GREEN = "#456B33"  # the logo's green
 LOGO = "hcc-wordmark.jpg"
 MAX_COMMENT = 1000
@@ -105,22 +107,56 @@ def is_stale(doc):
 
 def fill(doc):
 	"""Every customer supplied to since the last round, up to yesterday (the first time: in a year).
+	Companies managed as one are asked as one. An address is in the list once, whoever it buys for.
 	What was already ticked, assigned or added for a customer that is still in the list stays."""
 	last = _last_round(doc)
 	until = add_days(nowdate(), -1)
 	doc.supplied_from, doc.supplied_until = last.supplied_until if last else add_days(until, -365), until
-	kept = {}
+	groups = company_groups()
+	kept, companies = {}, {}
 	for row in doc.recipients:
-		kept.setdefault(row.customer, {})[(row.email or "").lower()] = row
-	doc.set("recipients", [])
+		kept.setdefault(asked_as(row.customer, groups), {})[(row.email or "").lower()] = row
 	for customer in supplied(doc.supplied_from, doc.supplied_until):
-		mine = kept.get(customer, {})
-		seller = next((r.assigned_to for r in mine.values() if r.assigned_to), None) or _seller(customer, doc)
-		since = _figures_from(customer, doc)
-		for email in list(dict.fromkeys([e for e in mine if e] + _emails_of(customer))) or [""]:
+		companies.setdefault(asked_as(customer, groups), []).append(customer)
+	doc.set("recipients", [])
+	taken, recent = set(), emailed_lately(doc.name)
+	for company, members in sorted(companies.items()):
+		mine = kept.get(company, {})
+		seller = next((r.assigned_to for r in mine.values() if r.assigned_to), None) or _seller(members, doc)
+		of = {e: r.customer for e, r in mine.items() if e and r.customer in members}
+		for customer in members:
+			for email in _emails_of(customer):
+				of.setdefault(email, customer)
+		about = _about(company, members, doc, groups)
+		for email in [e for e in of if e not in taken] or [""]:
 			old = mine.get(email)
-			doc.append("recipients", {"customer": customer, "email": email, "assigned_to": seller,
-				"send": old.send if old else int(not mine or any(r.send for r in mine.values())), "stats_from": since})
+			taken.add(email)
+			doc.append("recipients", {"company": company, "customer": of.get(email) or members[0], "email": email, "assigned_to": seller, **about,
+				"send": old.send if old else int((not mine or any(r.send for r in mine.values())) and email not in recent)})
+
+
+def company_groups():
+	"""{customer: its Customer Group} for the groups marked Managed as One Company, for example Adani."""
+	groups = frappe.get_all("Customer Group", filters={"custom_ask_as_one": 1, "is_group": 0}, pluck="name")
+	return dict(frappe.get_all("Customer", filters={"customer_group": ["in", groups or [""]]}, fields=["name", "customer_group"], as_list=True))
+
+
+def asked_as(customer, groups=None):
+	"""Its group where that is managed as one, else its own name. "Tata Steel Limited - 1" is our own numbering of the same company."""
+	return (company_groups() if groups is None else groups).get(customer) or re.sub(r" - \d+$", "", customer)
+
+
+def _about(company, members, doc, groups=None):
+	"""From when a company's figures count, and which customers they add up."""
+	since = _figures_from(members, doc)
+	groups = company_groups() if groups is None else groups
+	return {"stats_from": since, "covers": "\n".join(c for c in supplied(since, doc.supplied_until) if asked_as(c, groups) == company)}
+
+
+def emailed_lately(name=None):
+	"""Addresses that another round emailed while its links still work: they start unticked."""
+	return {e.lower() for e in frappe.get_all(RECIPIENT, filters={"parenttype": DOCTYPE, "parent": ["!=", name or ""], "email": ["is", "set"],
+		"sent_on": [">=", add_days(nowdate(), -LINK_DAYS)]}, pluck="email")}
 
 
 def supplied(since, until):
@@ -131,21 +167,31 @@ def supplied(since, until):
 	return [c for c in delivered if c not in disabled]
 
 
-def _figures_from(customer, doc):
+def _figures_from(members, doc):
 	"""The customer sees its supplies since the last round. If it did not answer that one, the
 	rounds it left unanswered are added in, back to its last answer."""
 	since = doc.supplied_from
 	for r in frappe.get_all(DOCTYPE, filters={"status": ["in", ASKED], "name": ["!=", doc.name or ""]},
 			fields=["name", "supplied_from"], order_by="supplied_until desc, sent_on desc"):
-		if customer in answered(r.name):
+		if answered(r.name) & set(members):
 			break
 		since = min(getdate(since), getdate(r.supplied_from))
 	return since
 
 
 def answered(name):
-	"""Customers with an answer in this round, however it came."""
-	return set(frappe.get_all("Quality Feedback", filters={"custom_feedback_request": name, "document_type": "Customer"}, pluck="document_name"))
+	"""Customers with an answer in this round, however it came. One answer counts for the whole group."""
+	got = set(frappe.get_all("Quality Feedback", filters={"custom_feedback_request": name, "document_type": "Customer"}, pluck="document_name"))
+	for covers in frappe.get_all(RECIPIENT, filters={"parenttype": DOCTYPE, "parent": name}, pluck="covers", distinct=True):
+		if got & set((covers or "").splitlines()):
+			got |= set(covers.splitlines())
+	return got
+
+
+def _rows_of(name, customer):
+	"""A round's contacts that speak for this customer."""
+	return [r for r in frappe.get_all(RECIPIENT, filters={"parenttype": DOCTYPE, "parent": name or ""}, order_by="idx",
+		fields=["name", "company", "customer", "covers", "assigned_to", "send"]) if customer == r.customer or customer in (r.covers or "").splitlines()]
 
 
 def _emails_of(customer):
@@ -158,10 +204,10 @@ def _emails_of(customer):
 	return [e for e in dict.fromkeys(emails) if validate_email_address(e) and not e.endswith(OWN_DOMAIN)]
 
 
-def _seller(customer, doc=None):
-	"""Who made the customer's latest order, if a Sales Executive; else the one with the fewest customers in this round."""
+def _seller(members, doc=None):
+	"""Who made the company's latest order, if a Sales Executive; else the one with the fewest customers in this round."""
 	sellers = holders(SALES)
-	last = frappe.get_all("Sales Order", filters={"customer": customer, "docstatus": 1}, pluck="owner",
+	last = frappe.get_all("Sales Order", filters={"customer": ["in", members], "docstatus": 1}, pluck="owner",
 		order_by="transaction_date desc", limit=1)
 	if last and last[0] in sellers:
 		return last[0]
@@ -169,12 +215,12 @@ def _seller(customer, doc=None):
 	return min(sellers, key=given.count) if sellers else None
 
 
-def summary(customer, since, until):
-	"""The customer's supplies in numbers, for the email and the page: totals and quantity per item group."""
+def summary(company, members, since, until):
+	"""The company's supplies in numbers, for the email and the page: totals and quantity per item group."""
 	rows = frappe.db.sql("""select i.item_code, i.item_group, i.uom, i.qty, i.against_sales_order, i.parent
 		from `tabDelivery Note Item` i join `tabDelivery Note` d on d.name = i.parent
-		where d.customer = %s and d.docstatus = 1 and d.is_return = 0 and d.posting_date > %s and d.posting_date <= %s""",
-		(customer, since, until), as_dict=True)
+		where d.customer in %s and d.docstatus = 1 and d.is_return = 0 and d.posting_date > %s and d.posting_date <= %s""",
+		(tuple(members), since, until), as_dict=True)
 	groups = {}
 	for r in rows:
 		group = re.sub(r"\s*\[.*?\]| FG\b", "", r.item_group or "") or _("Other")
@@ -185,7 +231,8 @@ def summary(customer, since, until):
 		(len({r.against_sales_order for r in rows if r.against_sales_order}), _("order"), _("orders")),
 		(len({r.item_code for r in rows}), _("product"), _("different products"))]
 	return frappe._dict(
-		customer=re.sub(r" - \d+$", "", customer),  # "Tata Steel Limited - 1" is our own numbering
+		customer=company,
+		together=sorted(names) if len(names := {asked_as(c, {}) for c in members}) > 1 else [],
 		period=_("{0} to {1}").format(formatdate(add_days(since, 1)), formatdate(until)),
 		totals=[(number(n), one if n == 1 else many) for n, one, many in totals if n],
 		groups=[frappe._dict(name=g, qty=number(q), uom=uom, width=max(2, round(100 * q / most)))
@@ -193,7 +240,7 @@ def summary(customer, since, until):
 
 
 def figures(doc, row):
-	return summary(row.customer, row.stats_from or doc.supplied_from, doc.supplied_until)
+	return summary(row.company, row.covers.splitlines(), row.stats_from or doc.supplied_from, doc.supplied_until)
 
 
 def number(value):
@@ -277,7 +324,7 @@ def run_due():
 		sends = _("The emails go out on {0}.").format(formatdate(doc.send_on)) if doc.status == "Scheduled" else _("Then send it.")
 		for user in owner if doc.kind == "Planned" else []:
 			give_task(user, DOCTYPE, name, _("{0}: check the addresses of {1} customers and untick any that should not get it. {2}").format(
-				doc.title, len({r.customer for r in doc.recipients}), sends), max(getdate(doc.send_on), getdate()))
+				doc.title, len({r.company for r in doc.recipients}), sends), max(getdate(doc.send_on), getdate()))
 	frappe.db.commit()  # nosemgrep: a round that fails below must not undo the lists above
 	if "staging" in frappe.utils.get_url():
 		return  # a test site never emails customers by itself
@@ -386,11 +433,12 @@ def _email(doc, year, message, link):
 	totals = f"<tr><td style='padding:16px 28px 8px'><div style='padding-bottom:10px;font-size:18px;font-weight:bold'>{_('Your supplies from us')}<div style='font-size:14px;font-weight:normal;color:#5b6157'>{year.period}</div></div>{_totals(year)}</td></tr>" \
 		if year.totals else ""
 	groups = f"<tr><td style='padding:0 28px 28px'><div style='font-size:18px;font-weight:bold'>{_('What we delivered')}</div>{_groups(year)}</td></tr>" if year.totals else ""
+	together = f"<div style='font-size:13px;line-height:18px'>{escape_html(', '.join(year.together))}</div>" if year.together else ""
 	return f"""<!DOCTYPE html><html><body style='margin:0'><table role='presentation' width='100%' cellpadding='0' cellspacing='0' bgcolor='#f6f7f5'><tr><td align='center' style='padding:24px 8px'>
 <table role='presentation' width='600' cellpadding='0' cellspacing='0' bgcolor='#ffffff' style='width:100%;max-width:600px;font-family:Segoe UI,Arial,sans-serif;font-size:16px;line-height:24px;color:#1f211d'>
 <tr><td style='padding:20px 28px'><img embed='{LOGO}' width='206' height='60' alt='Hatim Carbon Company Private Limited' style='display:block;border:0'></td></tr>
 <tr><td bgcolor='{GREEN}' style='padding:28px;color:#ffffff'><div style='font-size:28px;line-height:34px;font-weight:bold'>{_("How did we do?")}</div>
-<div style='padding-top:6px'>{escape_html(year.customer)}</div></td></tr>
+<div style='padding-top:6px'>{escape_html(year.customer)}</div>{together}</td></tr>
 <tr><td style='padding:24px 28px 8px'>{escape_html(message).replace(chr(10), "<br>")}</td></tr>
 {totals}{rate}
 <tr><td style='padding:20px 28px 28px'><table role='presentation' cellpadding='0' cellspacing='0'><tr><td bgcolor='{GREEN}'><a href='{link}' style='display:inline-block;padding:14px 28px;color:#ffffff;font-weight:bold;text-decoration:none'>{_("Give feedback")}</a></td></tr></table></td></tr>
@@ -481,7 +529,7 @@ def _start(name):
 	_make_next(doc)
 	close_tasks(DOCTYPE, doc.name)
 	for seller in {r.assigned_to for r in doc.recipients if r.send and r.email and r.assigned_to}:
-		n = len({r.customer for r in doc.recipients if r.send and r.email and r.assigned_to == seller})
+		n = len({r.company for r in doc.recipients if r.send and r.email and r.assigned_to == seller})
 		give_task(seller, DOCTYPE, doc.name, _("{0}: follow up the customers that have not answered (yours: {1})").format(doc.title, n), add_days(nowdate(), 7))
 	return sent
 
@@ -515,6 +563,8 @@ def wizard(name=None):
 		doc.check_permission("read")
 		out["stale"] = doc.status in OPEN and is_stale(doc)
 		out["answered"] = sorted(answered(name))
+		lately = emailed_lately(name) if doc.status in OPEN else set()
+		out["lately"] = sorted({r.email for r in doc.recipients if r.email and r.email.lower() in lately})
 	return out
 
 
@@ -523,7 +573,7 @@ def refresh_list(name):
 	doc = _round(name, *OPEN)
 	fill(doc)
 	doc.save()
-	return len({r.customer for r in doc.recipients})
+	return len({r.company for r in doc.recipients})
 
 
 @frappe.whitelist(methods=["POST"])
@@ -618,7 +668,7 @@ def _sample(doc):
 
 def sample_figures(doc):
 	row = _sample(doc)
-	return figures(doc, row) if row and doc.supplied_until else frappe._dict(customer=_("Customer"), period="", totals=[], groups=[])
+	return figures(doc, row) if row and doc.supplied_until else frappe._dict(customer=_("Customer"), period="", together=[], totals=[], groups=[])
 
 
 def sync():
@@ -651,7 +701,10 @@ def progress(name):
 	frappe.get_doc(DOCTYPE, name).check_permission("read")
 	_sync(name)
 	rows = frappe.get_all(RECIPIENT, filters={"parenttype": DOCTYPE, "parent": name, "send": 1}, order_by="idx",
-		fields=["name", "customer", "email", "status", "assigned_to", "sent_on", "answered_by", "quality_feedback", "issue", "error"])
+		fields=["name", "company", "customer", "email", "status", "assigned_to", "sent_on", "answered_by", "quality_feedback", "issue", "error"])
+	wait = str(add_days(nowdate(), -FOLLOW_UP_DAYS))
+	for r in rows:
+		r.may_follow_up = r.status == "Failed" or (r.status == "Sent" and str(r.sent_on)[:10] <= wait)
 	return {"status": frappe.db.get_value(DOCTYPE, name, "status"), "rows": rows, "answered": sorted(answered(name))}
 
 
@@ -674,6 +727,10 @@ def remind(name, row, message):
 		frappe.throw(_("The round is still being sent. Follow up when it is done."))
 	if found.status not in ("Sent", "Failed") or not found.email:
 		frappe.throw(_("There is nothing to follow up here: {0}.").format(_(found.status)))
+	if found.customer in answered(name):
+		frappe.throw(_("{0} has already answered.").format(found.company))
+	if found.status == "Sent" and getdate(found.sent_on) > getdate(add_days(nowdate(), -FOLLOW_UP_DAYS)):
+		frappe.throw(_("{0} was emailed on {1}. Wait {2} days before the next email.").format(found.email, formatdate(found.sent_on), FOLLOW_UP_DAYS))
 	if getdate(doc.expires_on) < getdate():
 		frappe.throw(_("The links of this round stopped working on {0}.").format(formatdate(doc.expires_on)))
 	if not mailbox():
@@ -696,11 +753,11 @@ def _key(row):
 
 
 def find(key, for_update=False):
-	"""The contact this key belongs to {name, parent, customer, email, status, answers, stats_from}, or None. One answer for wrong and expired."""
+	"""The contact this key belongs to {name, parent, company, customer, covers, email, status, answers, stats_from}, or None. One answer for wrong and expired."""
 	if not isinstance(key, str) or len(key) != 40:
 		return None
 	row = frappe.db.get_value(RECIPIENT, {"key_hash": _hash(key), "parenttype": DOCTYPE},
-		["name", "parent", "customer", "email", "status", "answers", "stats_from"], as_dict=True, for_update=for_update)
+		["name", "parent", "company", "customer", "covers", "email", "status", "answers", "stats_from"], as_dict=True, for_update=for_update)
 	if row and frappe.db.get_value(DOCTYPE, {"name": row.parent, "status": ["in", ASKED], "expires_on": [">=", nowdate()]}, "name"):
 		return row
 
@@ -759,7 +816,7 @@ def submit(key=None, answers=None, email=None):
 	email = validate_email_address(email.strip().lower()) if isinstance(email, str) and len(email) <= 140 else None
 	if not email:
 		frappe.throw(_("Please enter your email address."))
-	if frappe.db.exists("Quality Feedback", {"custom_feedback_request": link.parent, "document_name": link.customer, "custom_submitted_by": email}):
+	if frappe.db.exists("Quality Feedback", {"custom_feedback_request": link.parent, "document_name": ["in", [link.customer, *(link.covers or "").splitlines()]], "custom_submitted_by": email}):
 		frappe.throw(_("We already have feedback from {0}. Please use another email address.").format(escape_html(email)))
 	_mark(link, _record(doc, link.customer, rows, "Survey", email), email, cint(link.answers) + 1)
 
@@ -782,9 +839,8 @@ def on_feedback(doc, method=None):
 		return
 	name = doc.get("custom_feedback_request")
 	if not name:
-		mine = frappe.get_all(RECIPIENT, filters={"parenttype": DOCTYPE, "customer": doc.document_name, "send": 1}, pluck="parent")
-		name = frappe.db.get_value(DOCTYPE, {"name": ["in", mine or [""]], "status": ["in", ASKED], "sent_on": [">=", add_days(nowdate(), -ROUND_DAYS)]},
-			"name", order_by="sent_on desc")
+		rounds = frappe.get_all(DOCTYPE, filters={"status": ["in", ASKED], "sent_on": [">=", add_days(nowdate(), -ROUND_DAYS)]}, pluck="name", order_by="sent_on desc")
+		name = next((r for r in rounds if any(row.send for row in _rows_of(r, doc.document_name))), None)
 		if name:
 			doc.db_set("custom_feedback_request", name, update_modified=False)
 	# in the background: a problem there must never lose the customer's answer
@@ -795,9 +851,8 @@ def follow_up(feedback, request=None):
 	frappe.set_user("Administrator")  # the customer has no login
 	frappe.db.commit()  # nosemgrep: start clean, so the lock below sees what another contact's answer just saved
 	doc = frappe.get_doc("Quality Feedback", feedback)
-	mine = {"parenttype": DOCTYPE, "parent": request or "", "customer": doc.document_name}
-	rows = frappe.get_all(RECIPIENT, filters=mine, fields=["name", "assigned_to"], order_by="idx")
-	# the customer's first row stands for the customer: its lock keeps two answers from opening two Issues
+	rows = _rows_of(request, doc.document_name)
+	# the company's first row stands for the company: its lock keeps two answers from opening two Issues
 	known = rows and frappe.db.get_value(RECIPIENT, rows[0].name, "issue", for_update=True)
 	seller = rows[0].assigned_to if rows else None
 	if seller:
@@ -816,7 +871,7 @@ def follow_up(feedback, request=None):
 	issue.insert(ignore_permissions=True)
 	for r in rows:
 		frappe.db.set_value(RECIPIENT, r.name, "issue", issue.name, update_modified=False)
-	seller = seller or _seller(doc.document_name)
+	seller = seller or _seller([doc.document_name])
 	if seller:
 		give_task(seller, "Issue", issue.name, _("Low feedback rating: {0}").format(doc.document_name), getdate(add_days(nowdate(), 2)))
 
@@ -836,7 +891,7 @@ def _close_when_done(name, seller):
 
 def results(since, until=None, request=None):
 	"""([{customer, answers: [{...}], ratings: {question: average}, average}], {question: average}, average).
-	A customer's contacts are averaged first, so each customer counts once however many of its people answered.
+	A customer is a company, or a group managed as one. Its contacts are averaged first, so it counts once however many of its people answered.
 	An answer from an email outside the customer's own domains counts, with other_domain set."""
 	until = until or nowdate()
 	rows = frappe.get_all("Quality Feedback", filters=[["template", "like", f"{TEMPLATE}%"], ["document_type", "=", "Customer"],
@@ -846,11 +901,11 @@ def results(since, until=None, request=None):
 	for r in frappe.get_all("Quality Feedback Parameter", filters={"parenttype": "Quality Feedback", "parent": ["in", [r.name for r in rows] or [""]]},
 			fields=["parent", "parameter", "rating", "feedback", "custom_answer"], order_by="idx"):
 		given.setdefault(r.parent, []).append(r)
-	invited = {}
+	invited, groups = {}, company_groups()
 	for r in frappe.get_all(RECIPIENT, filters={"parenttype": DOCTYPE, "parent": ["in", [r.custom_feedback_request for r in rows if r.custom_feedback_request] or [""]]},
-			fields=["parent", "customer", "email"]):
-		if r.email:
-			invited.setdefault((r.parent, r.customer), []).append(r.email)
+			fields=["parent", "customer", "covers", "email"]):
+		for customer in {r.customer, *(r.covers or "").splitlines()} if r.email else ():
+			invited.setdefault((r.parent, customer), []).append(r.email)
 	customers = {}
 	for r in rows:
 		r.other_domain = _other_domain(r.custom_submitted_by, invited.get((r.custom_feedback_request, r.document_name)))
@@ -859,7 +914,7 @@ def results(since, until=None, request=None):
 		r.average = _mean(r.ratings.values())
 		said = [(p.parameter, ". ".join(t for t in ((p.custom_answer or "").strip(), strip_html(p.feedback or "").strip()) if t)) for p in points]
 		r.comments = "; ".join(f"{q}: {text}" for q, text in said if text)
-		customers.setdefault(r.document_name, []).append(r)
+		customers.setdefault(asked_as(r.document_name, groups), []).append(r)
 	out = [_together({"customer": c, "answers": a}, a) for c, a in customers.items()]
 	total = _together({}, out)
 	return out, total["ratings"], total["average"]

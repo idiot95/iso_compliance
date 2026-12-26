@@ -16,10 +16,10 @@
   {
    "fieldname": "label",
    "fieldtype": "Data",
-   "label": "Short Name",
-   "reqd": 1,
-   "in_list_view": 1,
-   "description": "Used in the results. Keep it when only the wording changes."
+   "label": "Name in the Results",
+   "description": "The question itself.",
+   "read_only": 1,
+   "hidden": 1
   },
   {
    "fieldname": "question",
@@ -57,7 +57,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-26 20:00:00.000000",
+ "modified": "2026-12-26 23:30:00.000000",
  "modified_by": "Administrator",
  "module": "ISO Compliance",
  "name": "Customer Feedback Question",

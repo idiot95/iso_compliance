@@ -2150,5 +2150,17 @@
   "module": "ISO Compliance",
   "in_standard_filter": 1,
   "description": "From the Work Order or the Purchase Receipt. Choose it here if it is blank. Printed on the stock label."
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Customer Group-custom_ask_as_one",
+  "dt": "Customer Group",
+  "fieldname": "custom_ask_as_one",
+  "fieldtype": "Check",
+  "label": "Managed as One Company",
+  "insert_after": "is_group",
+  "depends_on": "eval:!doc.is_group",
+  "module": "ISO Compliance",
+  "description": "For companies with one central management, for example Adani. They are asked for feedback as one: figures added together, one answer for all."
  }
 ]

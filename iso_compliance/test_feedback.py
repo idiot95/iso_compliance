@@ -318,8 +318,13 @@ class TestFeedback(IntegrationTestCase):
 		doc.db_set({"supplied_until": add_days(nowdate(), -1), "supplied_from": add_days(nowdate(), -1)})
 		with patch.object(feedback, "supplied", lambda *a: [self.a]):
 			feedback.refresh_list(doc.name)
+			doc.reload()
+			self.assertFalse(any(r.send for r in doc.recipients))  # emailed by the round before, a moment ago
+			for r in doc.recipients:
+				r.send = 1
+			doc.save()
 			feedback.send(doc.name)
-		self.assertEqual([q.label for q in nxt.reload().questions], ["Only one"])
+		self.assertEqual([q.label for q in nxt.reload().questions], ["Only one?"])
 
 	def test_a_list_made_before_another_round_is_checked_again(self):
 		self.deliver(self.a, 10)
@@ -371,13 +376,98 @@ class TestFeedback(IntegrationTestCase):
 		self.assertEqual(feedback._queue_all(stale), 0)
 		self.assertEqual(len(self.queued(doc)), 1)
 
-	def test_one_buyer_of_two_customers_answers_for_both(self):
-		self.make("Contact", first_name="shared", email_ids=[{"email_id": "buyer@alpha.test", "is_primary": 1}], links=[{"link_doctype": "Customer", "link_name": self.b}])
+	def test_an_address_gets_one_email_whoever_it_buys_for(self):
+		self.make("Contact", first_name="shared", email_ids=[{"email_id": "Buyer@alpha.test", "is_primary": 1}], links=[{"link_doctype": "Customer", "link_name": self.b}])
+		self.make("Contact", first_name="shared", email_ids=[{"email_id": "buyer@alpha.test", "is_primary": 1}], links=[{"link_doctype": "Customer", "link_name": self.c}])
+		self.deliver(self.c, 10)
 		doc = self.sent()
-		for r in doc.recipients:
-			if r.email == "buyer@alpha.test":
-				feedback.submit(self.key(r), self.answers(doc), "buyer@alpha.test")
+		self.assertEqual(sorted(r.email for r in doc.recipients), ["", "buyer@alpha.test", "buyer@beta.test", "works@alpha.test"])
+		self.assertEqual(len(self.queued(doc)), 3)
+		draft = self.round()
+		draft.append("recipients", {"customer": self.b, "email": "BUYER@alpha.test"})
+		draft.append("recipients", {"customer": self.a, "email": "buyer@alpha.test"})
+		with patch.object(feedback, "supplied", lambda *a: [self.a, self.b]):
+			self.assertRaisesRegex(frappe.ValidationError, "in the list twice", draft.save)
+
+	def as_one(self, *customers):
+		group = self.make("Customer Group", customer_group_name="TF Group", custom_ask_as_one=1)
+		for c in customers:
+			frappe.db.set_value("Customer", c, "customer_group", group)
+
+	def test_companies_managed_as_one_are_asked_as_one(self):
+		self.deliver(self.a, 10, qty=3)
+		self.deliver(self.b, 10, qty=4)
+		self.deliver(self.c, 10, qty=5)
+		doc = self.round()
+		self.assertEqual({r.company for r in doc.recipients}, {self.a, self.b, self.c})
+		self.as_one(self.a, self.b)
+		feedback.refresh_list(doc.name)
+		doc.reload()
+		group = [r for r in doc.recipients if r.company == "TF Group"]
+		self.assertEqual({r.email: r.customer for r in group}, {"buyer@alpha.test": self.a, "works@alpha.test": self.a, "buyer@beta.test": self.b})
+		self.assertEqual(len({r.assigned_to for r in group}), 1)
+		year = feedback.figures(doc, group[0])
+		self.assertEqual((year.customer, year.together, year.totals[0][0]), ("TF Group", [self.a, self.b], "7"))
+		feedback.send(doc.name)
+		row = next(r for r in group if r.email == "buyer@beta.test")
+		feedback.submit(self.key(row), self.answers(doc), "buyer@beta.test")
 		self.assertEqual(feedback.answered(doc.name), {self.a, self.b})
+		self.assertRaisesRegex(frappe.ValidationError, "already have", feedback.submit, self.key(group[0]), self.answers(doc), "buyer@beta.test")
+		feedback.submit(self.key(group[0]), self.answers(doc, "4"), "buyer@alpha.test")
+		out = feedback.results(nowdate(), request=doc.name)[0]
+		self.assertEqual([(c["customer"], len(c["answers"]), c["average"]) for c in out], [("TF Group", 2, 5.0)])
+		# the next round: the whole group has answered, so its figures start after this one
+		self.deliver(self.a, 0)
+		nxt = frappe.get_doc({"doctype": DOCTYPE, "supplied_from": doc.supplied_until})
+		self.assertEqual(getdate(feedback._figures_from([self.a], nxt)), getdate(doc.supplied_until))
+
+	def test_an_ordinary_customer_group_is_not_asked_as_one(self):
+		self.deliver(self.a, 10)
+		self.deliver(self.b, 10)
+		self.as_one(self.a, self.b)
+		frappe.db.set_value("Customer Group", "TF Group", "custom_ask_as_one", 0)
+		self.assertEqual({r.company for r in self.round().recipients}, {self.a, self.b})
+
+	def test_the_patch_gives_adani_its_own_group(self):
+		from iso_compliance.patches import customer_groups_asked_as_one as patch_groups
+
+		if not frappe.db.exists("Customer Group", patch_groups.WIND):
+			self.make("Customer Group", customer_group_name=patch_groups.WIND)
+		adani, other = self.customer("Adani TF One", "x@adani.test"), self.customer("TF Wind", "x@wind.test")
+		frappe.db.set_value("Customer", {"name": ["in", [adani, other]]}, "customer_group", patch_groups.WIND)
+		patch_groups._groups()
+		patch_groups._groups()
+		self.assertEqual(frappe.db.get_value("Customer", adani, "customer_group"), "Adani")
+		self.assertEqual(frappe.db.get_value("Customer", other, "customer_group"), patch_groups.WIND)
+		self.assertEqual({frappe.db.get_value("Customer Group", g, "parent_customer_group") for g in ("Adani", "Suzlon", patch_groups.WIND)}, {"Wind Energy"})
+		self.assertEqual(feedback.asked_as(adani), "Adani")
+
+	def test_an_address_emailed_lately_starts_unticked(self):
+		self.sent()
+		self.deliver(self.b, 0)
+		with patch.object(feedback, "supplied", lambda *a: [self.b]):
+			doc = self.round()
+			self.assertEqual([r.send for r in doc.recipients], [0])
+			self.assertEqual(feedback.wizard(doc.name)["lately"], ["buyer@beta.test"])
+		frappe.db.set_value(feedback.RECIPIENT, {"status": "Queued"}, "sent_on", add_days(nowdate(), -40))
+		with patch.object(feedback, "supplied", lambda *a: [self.b]):
+			self.assertEqual([r.send for r in self.round().recipients], [1])
+
+	def test_no_follow_up_within_a_week_or_after_an_answer(self):
+		doc = self.sent()
+		frappe.db.set_value("Email Queue", {"reference_name": doc.name}, "status", "Sent")
+		feedback._sync(doc.name)
+		first, second = [r.name for r in doc.recipients if r.customer == self.a]
+		self.assertRaisesRegex(frappe.ValidationError, "Wait 7 days", feedback.remind, doc.name, first, "Hello")
+		frappe.db.set_value(feedback.RECIPIENT, {"parent": doc.name}, "sent_on", add_days(nowdate(), -7))
+		feedback.remind(doc.name, first, "Hello")
+		feedback.enter_answer(doc.name, first, self.answers(doc))
+		self.assertRaisesRegex(frappe.ValidationError, "already answered", feedback.remind, doc.name, second, "Hello")
+
+	def test_the_same_question_twice(self):
+		doc = self.round(fill=False)
+		doc.append("questions", {"question": " product  QUALITY", "answer_type": "Rating"})
+		self.assertRaisesRegex(frappe.ValidationError, "in the list twice", doc.save)
 
 	def test_skipping_a_round_still_makes_the_next(self):
 		doc = self.round(fill=False, kind="Planned", send_on=add_days(nowdate(), 3), repeat_every="Every 3 months")
@@ -409,12 +499,12 @@ class TestFeedback(IntegrationTestCase):
 		send({grade: {"value": "4", "comment": "<b>ok</b>"}, again: {"value": "Yes"}, other: {"value": "Good <script>x</script>"}})
 		answer = frappe.get_doc("Quality Feedback", {"custom_feedback_request": doc.name})
 		self.assertEqual([(p.parameter, p.rating or "", bool(p.custom_answer)) for p in answer.parameters],
-			[("Grade", "4", False), ("Again", "", True), ("Else", "", True)])
+			[("Grade?", "4", False), ("Order again?", "", True), ("Anything else?", "", True)])
 		self.assertNotIn("<b>", answer.parameters[0].feedback)
 		self.assertNotIn("<script", answer.parameters[2].custom_answer)
 		out, ratings, average = feedback.results(nowdate(), request=doc.name)
-		self.assertEqual((ratings, average), ({"Grade": 4.0}, 4.0))
-		self.assertIn("Again: Yes", out[0]["answers"][0].comments)
+		self.assertEqual((ratings, average), ({"Grade?": 4.0}, 4.0))
+		self.assertIn("Order again?: Yes", out[0]["answers"][0].comments)
 
 	def test_a_colleague_answers_on_the_same_link_with_another_address(self):
 		doc = self.sent()
@@ -480,6 +570,7 @@ class TestFeedback(IntegrationTestCase):
 		doc = self.sent()
 		frappe.db.set_value("Email Queue", {"reference_name": doc.name}, "status", "Sent")
 		feedback._sync(doc.name)
+		frappe.db.set_value(feedback.RECIPIENT, {"parent": doc.name}, "sent_on", add_days(nowdate(), -7))
 		row = doc.reload().recipients[0]
 		other = next(s for s in self.sellers if s != row.assigned_to)
 		frappe.set_user(other)

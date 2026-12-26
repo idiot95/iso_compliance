@@ -6,11 +6,13 @@
  "engine": "InnoDB",
  "field_order": [
   "send",
+  "company",
   "customer",
   "email",
   "assigned_to",
   "status",
   "stats_from",
+  "covers",
   "sent_on",
   "answered_by",
   "answers",
@@ -30,13 +32,22 @@
    "columns": 1
   },
   {
+   "fieldname": "company",
+   "fieldtype": "Data",
+   "label": "Asked As",
+   "in_list_view": 1,
+   "columns": 2,
+   "read_only": 1,
+   "description": "The customer, or its Customer Group where that is managed as one company. All contacts under one name are asked about the same supplies."
+  },
+  {
    "fieldname": "customer",
    "fieldtype": "Link",
    "label": "Customer",
    "options": "Customer",
    "reqd": 1,
    "in_list_view": 1,
-   "columns": 3,
+   "columns": 2,
    "search_index": 1
   },
   {
@@ -61,8 +72,6 @@
    "label": "Status",
    "options": "To Send\nQueued\nSent\nFailed\nAnswered",
    "default": "To Send",
-   "in_list_view": 1,
-   "columns": 1,
    "read_only": 1,
    "no_copy": 1
   },
@@ -73,6 +82,13 @@
    "description": "A customer that did not answer last time is shown its figures since its last answer.",
    "read_only": 1,
    "no_copy": 1
+  },
+  {
+   "fieldname": "covers",
+   "fieldtype": "Small Text",
+   "label": "Companies Included",
+   "read_only": 1,
+   "description": "The answer counts for each of these."
   },
   {
    "fieldname": "sent_on",
@@ -143,7 +159,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-26 20:00:00.000000",
+ "modified": "2026-12-26 23:30:00.000000",
  "modified_by": "Administrator",
  "module": "ISO Compliance",
  "name": "Customer Feedback Recipient",

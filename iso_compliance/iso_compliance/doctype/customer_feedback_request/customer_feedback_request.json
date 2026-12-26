@@ -8,17 +8,22 @@
   "tab_round",
   "naming_series",
   "title",
-  "kind",
   "cb_round",
+  "kind",
+  "sb_when",
   "send_on",
+  "cb_when",
   "repeat_every",
   "sb_state",
-  "status",
-  "sent_on",
-  "expires_on",
-  "cb_state",
   "supplied_from",
+  "cb_state",
   "supplied_until",
+  "sb_sent",
+  "sent_on",
+  "cb_sent",
+  "expires_on",
+  "status",
+  "steps_seen",
   "tab_customers",
   "customers_html",
   "recipients",
@@ -59,6 +64,10 @@
    "in_list_view": 1
   },
   {
+   "fieldname": "cb_round",
+   "fieldtype": "Column Break"
+  },
+  {
    "fieldname": "kind",
    "fieldtype": "Select",
    "label": "Kind",
@@ -69,8 +78,9 @@
    "in_standard_filter": 1
   },
   {
-   "fieldname": "cb_round",
-   "fieldtype": "Column Break"
+   "fieldname": "sb_when",
+   "fieldtype": "Section Break",
+   "hide_border": 1
   },
   {
    "fieldname": "send_on",
@@ -79,6 +89,10 @@
    "in_list_view": 1,
    "no_copy": 1,
    "description": "It goes out by itself at 10 in the morning of this day, once scheduled."
+  },
+  {
+   "fieldname": "cb_when",
+   "fieldtype": "Column Break"
   },
   {
    "fieldname": "repeat_every",
@@ -91,38 +105,8 @@
   },
   {
    "fieldname": "sb_state",
-   "fieldtype": "Section Break"
-  },
-  {
-   "fieldname": "status",
-   "fieldtype": "Select",
-   "label": "Status",
-   "options": "Draft\nScheduled\nSending\nPaused\nSent\nCancelled",
-   "default": "Draft",
-   "in_list_view": 1,
-   "in_standard_filter": 1,
-   "read_only": 1,
-   "no_copy": 1
-  },
-  {
-   "fieldname": "sent_on",
-   "fieldtype": "Datetime",
-   "label": "Sent On",
-   "read_only": 1,
-   "no_copy": 1,
-   "depends_on": "sent_on"
-  },
-  {
-   "fieldname": "expires_on",
-   "fieldtype": "Date",
-   "label": "Links Work Until",
-   "read_only": 1,
-   "no_copy": 1,
-   "depends_on": "sent_on"
-  },
-  {
-   "fieldname": "cb_state",
-   "fieldtype": "Column Break"
+   "fieldtype": "Section Break",
+   "depends_on": "supplied_until"
   },
   {
    "fieldname": "supplied_from",
@@ -134,12 +118,62 @@
    "depends_on": "supplied_until"
   },
   {
+   "fieldname": "cb_state",
+   "fieldtype": "Column Break"
+  },
+  {
    "fieldname": "supplied_until",
    "fieldtype": "Date",
    "label": "Supplied Until",
    "read_only": 1,
    "no_copy": 1,
-   "depends_on": "supplied_until"
+   "depends_on": "supplied_until",
+   "description": "The day before the list was made."
+  },
+  {
+   "fieldname": "sb_sent",
+   "fieldtype": "Section Break",
+   "hide_border": 1,
+   "depends_on": "sent_on"
+  },
+  {
+   "fieldname": "sent_on",
+   "fieldtype": "Datetime",
+   "label": "Sent On",
+   "read_only": 1,
+   "no_copy": 1,
+   "depends_on": "sent_on"
+  },
+  {
+   "fieldname": "cb_sent",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "expires_on",
+   "fieldtype": "Date",
+   "label": "Links Work Until",
+   "read_only": 1,
+   "no_copy": 1,
+   "depends_on": "sent_on"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nScheduled\nSending\nPaused\nSent\nCancelled",
+   "default": "Draft",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "read_only": 1,
+   "no_copy": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "steps_seen",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "no_copy": 1,
+   "label": "Steps Seen"
   },
   {
    "fieldname": "tab_customers",
@@ -228,7 +262,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-26 21:00:00.000000",
+ "modified": "2026-12-26 23:30:00.000000",
  "modified_by": "Administrator",
  "module": "ISO Compliance",
  "name": "Customer Feedback Request",

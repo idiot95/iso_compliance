@@ -35,29 +35,33 @@ class CustomerFeedbackRequest(Document):
 	def _check_questions(self):
 		seen = set()
 		for q in self.questions:
-			q.label, q.question = (q.label or "").strip(), (q.question or "").strip()
+			q.question = " ".join((q.question or "").split())
+			q.label = q.question[:140]  # what the results call it
 			if q.label.lower() in seen:
-				frappe.throw(_("Two questions have the short name {0}. The results need a different one for each.").format(frappe.bold(q.label)))
+				frappe.throw(_("The question {0} is in the list twice.").format(frappe.bold(q.label)))
 			seen.add(q.label.lower())
 			if q.answer_type == "Choose One" and len(set(feedback.choices(q))) < 2:
 				frappe.throw(_("{0}: write at least two choices, one on each line.").format(frappe.bold(q.label)))
 
 	def _check_recipients(self):
-		"""Only customers supplied to since the last round, each with its own addresses once."""
+		"""Only customers supplied to since the last round, and every address once."""
 		allowed = set(feedback.supplied(self.supplied_from, self.supplied_until))
-		known = {r.customer: r for r in reversed(self.recipients) if r.stats_from}
+		groups = feedback.company_groups()
+		known = {r.company: r for r in reversed(self.recipients) if r.company}
 		seen = set()
 		for r in self.recipients:
 			if r.customer not in allowed:
 				frappe.throw(_("Row {0}: nothing was supplied to {1} since the last round.").format(r.idx, frappe.bold(r.customer)))
 			r.email = (r.email or "").strip().lower()
-			if r.email and (r.customer, r.email) in seen:
-				frappe.throw(_("Row {0}: {1} is in the list twice.").format(r.idx, frappe.bold(r.email)))
-			seen.add((r.customer, r.email))
-			if not r.stats_from:  # an address added by hand
-				same = known.get(r.customer)
-				r.stats_from = same.stats_from if same else feedback._figures_from(r.customer, self)
-				r.assigned_to = r.assigned_to or (same and same.assigned_to)
+			if r.email and r.email in seen:
+				frappe.throw(_("Row {0}: {1} is in the list twice. An address gets one email.").format(r.idx, frappe.bold(r.email)))
+			seen.add(r.email)
+			if not r.company or r.customer not in (r.covers or "").splitlines():  # added or changed by hand
+				r.company = feedback.asked_as(r.customer, groups)
+				if same := known.get(r.company):
+					r.stats_from, r.covers, r.assigned_to = same.stats_from, same.covers, r.assigned_to or same.assigned_to
+				else:
+					r.update(feedback._about(r.company, [r.customer], self, groups))
 
 	def check_ready(self):
 		if not self.questions:
