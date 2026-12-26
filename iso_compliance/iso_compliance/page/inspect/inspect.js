@@ -108,8 +108,8 @@ class Inspector {
 					<div class="qi-title">${esc(d.item_code)}${d.item_name && d.item_name !== d.item_code ? ` <span class="qi-title-sub">${esc(d.item_name)}</span>` : ""}</div>
 					<div class="qi-meta">${[
 						d.drawing_no && `${__("Drawing")} <b>${esc([d.drawing_no, d.drawing_revision && __("Rev") + " " + d.drawing_revision].filter(Boolean).join(" "))}</b>`,
-						d.lot_qty && `${__("Lot")} <b>${esc(format_number(d.lot_qty, null, 0))}</b>`,
-						`${__("Sample")} <b>${esc(d.sample_size)} ${__("pcs")}</b>${this.readonly ? "" : ` <button class="qi-set-sample">${__("Change")}</button>`}`,
+						d.lot_qty && `${__("Lot")} <b>${d.inspection_uom ? `${esc(d.lot_count || "–")} ${esc(d.inspection_uom)}</b> (${esc(format_number(d.lot_qty))} ${esc(d.stock_uom)})` : `${esc(format_number(d.lot_qty, null, 0))}</b>`}`,
+						`${__("Sample")} <b>${esc(d.sample_size)} ${d.inspection_uom ? esc(d.inspection_uom) : __("pcs")}</b>${this.readonly ? "" : ` <button class="qi-set-sample">${__("Change")}</button>`}`,
 					].filter(Boolean).join('<span class="qi-meta-sep">·</span>')}</div>
 				</div>
 				<div class="qi-progress">
@@ -396,9 +396,10 @@ class Inspector {
 		const d = this.d;
 		await frappe.require("/assets/iso_compliance/js/qi_sample.js");
 		window.iso_qi_sample.ask({
-			lot: d.lot_qty, value: d.sample_size, suggested: d.default_sample, action: __("Set"),
-			then: async (n) => {
-				await frappe.call({ method: `${INSPECT_API}.set_sample_size`, args: { qi: d.name, sample_size: n }, freeze: true });
+			lot: d.inspection_uom ? d.lot_count : d.lot_qty, uom: d.inspection_uom, stock: `${format_number(d.lot_qty)} ${d.stock_uom}`,
+			value: d.sample_size, suggested: d.default_sample, action: __("Set"),
+			then: async (n, lot_count) => {
+				await frappe.call({ method: `${INSPECT_API}.set_sample_size`, args: { qi: d.name, sample_size: n, lot_count }, freeze: true });
 				await this.load(d.name, true);
 				if (this.review) this.open_review();
 			},
@@ -482,6 +483,12 @@ class Inspector {
 				<label class="qi-field">${__("Customer concession no.")} <span class="qi-muted">${__("(if the deviation is from their spec)")}</span>
 					<input class="qi-conc-no" value="${esc(d.concession_no || "")}" ${this.readonly ? "disabled" : ""}></label>
 			</div>
+			${d.inspection_uom ? `<div class="qi-card">
+				<label class="qi-field">${__("Rejected, of {0} {1}", [esc(d.lot_count || "–"), esc(d.inspection_uom)])}
+					<input class="qi-rej-count" type="number" min="0" max="${esc(d.lot_count || "")}" inputmode="numeric" value="${d.accepted_count || d.rejected_count ? esc(d.rejected_count) : ""}" placeholder="${__("Blank: the whole lot follows the disposition")}" ${this.readonly ? "disabled" : ""}></label>
+				<label class="qi-field">${__("Rejected {0}", [esc(d.stock_uom)])} <span class="qi-muted">${__("(only if the pieces differ in size)")}</span>
+					<input class="qi-rej-qty" type="number" min="0" step="any" inputmode="decimal" value="${d.rejected_count && Math.abs(d.rejected_qty - (d.lot_qty * d.rejected_count) / d.lot_count) > 0.001 ? esc(d.rejected_qty) : ""}" ${this.readonly ? "disabled" : ""}></label>
+			</div>` : ""}
 			${d.non_conformance ? `<div class="qi-muted">${__("Non Conformance")}: <a href="/app/non-conformance/${encodeURIComponent(d.non_conformance)}">${esc(d.non_conformance)}</a></div>` : ""}
 			${!this.readonly && any_fail && !d.non_conformance ? `<button class="qi-nc">+ ${__("Raise Non Conformance (pre-filled)")}</button>` : ""}
 			<div class="qi-nav">
@@ -522,6 +529,8 @@ class Inspector {
 						concession_no: $p.find(".qi-conc-no").val() || "",
 						non_conformance: this.d.non_conformance || "",
 						submit: submit ? 1 : 0,
+						rejected_count: $p.find(".qi-rej-count").val(),
+						rejected_qty: $p.find(".qi-rej-qty").val(),
 					},
 					freeze: true,
 				})

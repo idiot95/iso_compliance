@@ -81,9 +81,24 @@ FIELDS = {
 		dict(fieldname="custom_inspection_pending", fieldtype="Check", label="Waiting for inspection",
 		     insert_after="custom_quality_inspection", read_only=1, hidden=1, allow_on_submit=1, no_copy=1),
 	],
+	"Item": [
+		dict(fieldname="custom_inspection_uom", fieldtype="Link", options="UOM", label="Inspection UOM",
+		     insert_after="inspection_required_before_delivery",
+		     description="Count lots in this unit when inspecting, e.g. Nos for rods stocked in Meter. "
+		                 "Blank: the stock unit. Add its factor under UOMs if every piece is the same size."),
+	],
 	QI: [
+		dict(fieldname="custom_inspection_uom", fieldtype="Link", options="UOM", label="Inspection UOM",
+		     insert_after="custom_lot_qty", read_only=1, depends_on="custom_inspection_uom"),
+		dict(fieldname="custom_lot_count", fieldtype="Int", label="Lot in inspection units",
+		     insert_after="custom_inspection_uom", depends_on="custom_inspection_uom"),
+		dict(fieldname="custom_accepted_count", fieldtype="Int", label="Accepted (inspection units)",
+		     insert_after="custom_disposition", depends_on="custom_inspection_uom"),
+		dict(fieldname="custom_rejected_count", fieldtype="Int", label="Rejected (inspection units)",
+		     insert_after="custom_accepted_count", depends_on="custom_inspection_uom",
+		     description="The quantities below follow from this. Correct them if the pieces differ in size."),
 		dict(fieldname="custom_accepted_qty", fieldtype="Float", label="Accepted quantity",
-		     insert_after="custom_disposition", depends_on="custom_lot_qty",
+		     insert_after="custom_rejected_count", depends_on="custom_lot_qty",
 		     description="Moves out of Inspection Required to stores or finished goods."),
 		dict(fieldname="custom_rejected_qty", fieldtype="Float", label="Rejected quantity",
 		     insert_after="custom_accepted_qty", depends_on="custom_lot_qty",
@@ -297,12 +312,51 @@ def _row_batch(row) -> str | None:
 	return batches[0] if len(set(batches)) == 1 else None
 
 
+def lot_units(item_code: str, lot: float) -> dict:
+	"""How a lot is counted when inspected: in the item's Inspection UOM (rods of
+	a lot stocked in metres), else in the stock unit. `count` is None when the
+	item has no factor for that unit: the inspector enters it."""
+	from iso_compliance.qi.inspection import default_sample
+
+	stock_uom, uom = frappe.get_cached_value("Item", item_code, ["stock_uom", "custom_inspection_uom"])
+	if not uom or uom == stock_uom:
+		return {"inspection_uom": None, "count": None, "stock_uom": stock_uom, "default_sample": default_sample(lot)}
+	factor = flt(frappe.db.get_value("UOM Conversion Detail", {"parenttype": "Item", "parent": item_code, "uom": uom},
+	                                 "conversion_factor"))
+	count = max(1, round(flt(lot) / factor)) if factor else None
+	return {"inspection_uom": uom, "count": count, "stock_uom": stock_uom,
+	        "default_sample": default_sample(count) if count else 1}
+
+
+@frappe.whitelist()
+def receipt_lot(purchase_receipt: str, row: str) -> dict:
+	"""What the sample question needs for one receipt row."""
+	frappe.has_permission("Purchase Receipt", "read", doc=purchase_receipt, throw=True)
+	r = next((i for i in frappe.get_doc("Purchase Receipt", purchase_receipt).items if i.name == row), None)
+	if not r:
+		frappe.throw(_("Row not found on {0}").format(purchase_receipt))
+	lot = flt(r.received_stock_qty) or flt(r.stock_qty)
+	return {"qty": lot, **lot_units(r.item_code, lot)}
+
+
+def lot_fields(units: dict, lot: float, sample_size=None, lot_count=None) -> dict:
+	"""The inspection's sample and lot count, checked against each other."""
+	count = (cint(lot_count) or units["count"]) if units["inspection_uom"] else None
+	if units["inspection_uom"] and lot_count is not None and cint(lot_count) < 1:
+		frappe.throw(_("Enter how many {0} are in the lot.").format(units["inspection_uom"]))
+	most = count or (None if units["inspection_uom"] else max(1, lot))
+	if sample_size is not None and (cint(sample_size) < 1 or (most and cint(sample_size) > most)):
+		frappe.throw(_("The sample must be between 1 and the lot ({0}).").format(most or "–"))
+	return {"sample_size": cint(sample_size) or units["default_sample"],
+	        "custom_inspection_uom": units["inspection_uom"], "custom_lot_count": count}
+
+
 def _open_inspection(*, inspection_type, stage, reference_type, reference_name, row, item_code, lot, batch_no,
-                     bom_no=None, extra=None, sample=None) -> str:
+                     bom_no=None, extra=None, sample=None, lot_count=None) -> str:
 	"""A draft inspection for one waiting row, on the item's new-format plan; an
 	item with none gets a one-off plan, built in the inspection (old-format
 	plans are retired)."""
-	from iso_compliance.qi.inspection import default_sample, one_off_plan, resolve_template
+	from iso_compliance.qi.inspection import one_off_plan, resolve_template
 
 	existing = frappe.db.get_value(QI, {"reference_type": reference_type, "reference_name": reference_name,
 	                                    "child_row_reference": row, "docstatus": ("<", 2)})
@@ -318,7 +372,7 @@ def _open_inspection(*, inspection_type, stage, reference_type, reference_name, 
 		"child_row_reference": row,
 		"item_code": item_code,
 		"batch_no": batch_no,
-		"sample_size": cint(sample) or default_sample(lot),
+		**lot_fields(lot_units(item_code, lot), lot, sample, lot_count),
 		"report_date": frappe.utils.nowdate(),
 		"inspected_by": frappe.session.user,
 		"quality_inspection_template": template,
@@ -333,8 +387,6 @@ def _open_inspection(*, inspection_type, stage, reference_type, reference_name, 
 def waiting(reference_type: str, reference_name: str) -> list[dict]:
 	"""The rows of a receipt or Manufacture entry still in Inspection Required, with
 	the state of their inspection: none, started (draft) or done."""
-	from iso_compliance.qi.inspection import default_sample
-
 	if reference_type not in ("Purchase Receipt", "Stock Entry"):
 		return []
 	frappe.has_permission(reference_type, "read", doc=reference_name, throw=True)
@@ -352,7 +404,7 @@ def waiting(reference_type: str, reference_name: str) -> list[dict]:
 		out.append({"row": r.name, "idx": r.idx, "item_code": r.item_code, "item_name": r.item_name, "qty": lot,
 		            # a receipt's BOM is on its line, a Manufacture entry's on the entry
 		            "bom_no": r.get("custom_bom_no") if reference_type == "Purchase Receipt" else doc.get("bom_no"),
-		            "default_sample": default_sample(lot),
+		            **lot_units(r.item_code, lot),
 		            "uom": r.stock_uom, "release": r.get("custom_release_warehouse"),
 		            "inspection": qi and qi.name, "state": "done" if qi and qi.docstatus == 1 else "started" if qi else "todo"})
 	return out
@@ -392,7 +444,8 @@ def work_orders_waiting(doctype, txt, searchfield, start, page_len, filters):
 
 
 @frappe.whitelist()
-def start_inspection(reference_type: str, reference_name: str, row: str, sample_size: int | None = None) -> str:
+def start_inspection(reference_type: str, reference_name: str, row: str, sample_size: int | None = None,
+                     lot_count: int | None = None) -> str:
 	"""Engineering starts (or resumes) the inspection of one waiting row, on the
 	sample they chose (the settings' percentage of the lot when not given)."""
 	from iso_compliance.qi.inspection import _check_can_inspect
@@ -403,18 +456,18 @@ def start_inspection(reference_type: str, reference_name: str, row: str, sample_
 		frappe.throw(_("That row is not waiting in Inspection Required."), title=_("Nothing to inspect"))
 	if w["inspection"]:
 		return w["inspection"]
-	if sample_size is not None and not 1 <= cint(sample_size) <= max(1, w["qty"]):
-		frappe.throw(_("The sample must be between 1 and the lot ({0}).").format(frappe.format(w["qty"])))
 	doc = frappe.get_doc(reference_type, reference_name)
 	src = next(r for r in doc.items if r.name == row)
 	if reference_type == "Purchase Receipt":
 		return _open_inspection(
 			inspection_type="Incoming", stage="Incoming", reference_type=reference_type, reference_name=reference_name,
 			row=row, item_code=src.item_code, lot=w["qty"], batch_no=_row_batch(src), bom_no=w["bom_no"], sample=sample_size,
+			lot_count=lot_count,
 			extra={"bom_no": w["bom_no"], "custom_supplier_cert": doc.get("custom_material_test_certificate")})
 	return _open_inspection(
 		inspection_type="Outgoing", stage="Final", reference_type=reference_type, reference_name=reference_name,
 		row=row, item_code=src.item_code, lot=w["qty"], batch_no=_row_batch(src), bom_no=w["bom_no"], sample=sample_size,
+		lot_count=lot_count,
 		extra={"custom_work_order": doc.get("work_order"), "bom_no": w["bom_no"],
 		       "custom_customer": _wo_customer(doc.get("work_order"))})
 
@@ -439,6 +492,49 @@ def qi_validate(doc, method=None):
 	src = _source_row(doc)
 	if src and doc.docstatus == 0 and not flt(doc.get("custom_lot_qty")):
 		doc.custom_lot_qty = src.lot
+		units = lot_units(doc.item_code, src.lot)
+		doc.custom_inspection_uom, doc.custom_lot_count = units["inspection_uom"], units["count"]
+	if src:
+		_counts_to_stock(doc, doc.get_doc_before_save())
+
+
+def _counts_to_stock(doc, before=None):
+	"""Accepted and rejected pieces into the stock quantities that the release
+	moves: 1 of 10 rods of a 30 m lot is 3 m. A quantity typed with its count
+	(pieces of different lengths) stays; one left behind by a new count goes."""
+	n, lot = cint(doc.get("custom_lot_count")), flt(doc.get("custom_lot_qty"))
+	if not doc.get("custom_inspection_uom") or not n:
+		return
+	was = before or {}
+	changed = lambda f: before is not None and flt(doc.get(f)) != flt(was.get(f))  # noqa: E731
+	accepted, rejected = cint(doc.get("custom_accepted_count")), cint(doc.get("custom_rejected_count"))
+	new_a, new_r = changed("custom_accepted_count"), changed("custom_rejected_count")
+	counts_changed = new_a or new_r or changed("custom_lot_count")
+	if not accepted and not rejected:  # left blank: the whole lot follows the verdict
+		if new_a or new_r:
+			doc.custom_accepted_qty = doc.custom_rejected_qty = 0
+		return
+	# one count entered: the other is the rest of the lot
+	if new_a and not new_r or (accepted and not rejected and not before):
+		rejected = n - accepted
+	elif counts_changed and not (new_a and new_r) or not accepted:
+		accepted = n - rejected
+	if accepted < 0 or rejected < 0 or accepted + rejected != n:
+		frappe.throw(_("Accepted ({0}) and rejected ({1}) must add up to the lot ({2} {3}).").format(
+			accepted, rejected, n, doc.custom_inspection_uom), title=_("Quantities"))
+	doc.custom_accepted_count, doc.custom_rejected_count = accepted, rejected
+
+	typed = flt(doc.get("custom_rejected_qty"))
+	if counts_changed and not changed("custom_rejected_qty"):
+		typed = 0
+	if not rejected or not accepted:
+		typed = lot if rejected else 0
+	elif not typed:
+		typed = flt(lot * rejected / n, 3)
+	elif typed >= lot:
+		frappe.throw(_("Rejected ({0}) must be less than the lot ({1}): some pieces are accepted.").format(typed, lot),
+		             title=_("Quantities"))
+	doc.custom_rejected_qty, doc.custom_accepted_qty = typed, flt(lot - typed, 6)
 
 
 def qi_before_submit(doc, method=None):
@@ -448,12 +544,19 @@ def qi_before_submit(doc, method=None):
 	doc.inspected_by = frappe.session.user  # whoever submits is the inspector of record
 	lot = flt(doc.custom_lot_qty) or src.lot
 	doc.custom_lot_qty = lot
+	if doc.get("custom_inspection_uom") and not cint(doc.get("custom_lot_count")):
+		frappe.throw(_("Enter how many {0} are in the lot.").format(doc.custom_inspection_uom), title=_("Quantities"))
 	# left blank: the whole lot follows the verdict
 	if not flt(doc.custom_accepted_qty) and not flt(doc.custom_rejected_qty):
 		if doc.status == "Rejected" and doc.get("custom_disposition") != "Accept under Concession":
 			doc.custom_rejected_qty = lot
 		else:
 			doc.custom_accepted_qty = lot
+		if doc.get("custom_inspection_uom"):
+			doc.custom_accepted_count = doc.custom_lot_count if flt(doc.custom_accepted_qty) else 0
+			doc.custom_rejected_count = doc.custom_lot_count - doc.custom_accepted_count
+	if doc.get("custom_inspection_uom") and not cint(doc.custom_accepted_count) and not cint(doc.custom_rejected_count):
+		frappe.throw(_("Enter how many {0} are rejected.").format(doc.custom_inspection_uom), title=_("Quantities"))
 	total = flt(doc.custom_accepted_qty) + flt(doc.custom_rejected_qty)
 	if abs(total - flt(doc.custom_lot_qty)) > 1e-6:
 		frappe.throw(_("Accepted ({0}) and rejected ({1}) must add up to the lot ({2}).").format(

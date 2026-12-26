@@ -32,17 +32,17 @@ hcc.inspection.show_waiting = async function (frm) {
 
 // One row: straight in. Several: say which, with where each one stands.
 hcc.inspection.pick = function (doctype, name, rows) {
-	const start = (r, sample_size) =>
+	const start = (r, sample_size, lot_count) =>
 		frappe
 			.call({
 				method: `${hcc.inspection.FLOW}.start_inspection`,
-				args: { reference_type: doctype, reference_name: name, row: r.row, sample_size },
+				args: { reference_type: doctype, reference_name: name, row: r.row, sample_size, lot_count },
 				freeze: true,
 				freeze_message: __("Starting the inspection…"),
 			})
 			.then(({ message }) => frappe.set_route("Form", "Quality Inspection", message));
 	// a new inspection asks how many pieces; a started one opens as it is
-	const go = (r) => (r.state === "todo" ? hcc.inspection.ask_sample(r.qty, r.default_sample, (n) => start(r, n)) : start(r));
+	const go = (r) => (r.state === "todo" ? hcc.inspection.ask_sample(r, (n, count) => start(r, n, count)) : start(r));
 	if (rows.length === 1) return go(rows[0]);
 	const esc = frappe.utils.escape_html;
 	const state = { todo: __("Not started"), started: __("Started") };
@@ -70,9 +70,9 @@ hcc.inspection.pick = function (doctype, name, rows) {
 };
 
 // How many pieces of the lot to measure, the settings' percentage offered.
-hcc.inspection.ask_sample = async function (lot, suggested, then) {
+hcc.inspection.ask_sample = async function (r, then) {
 	await frappe.require("/assets/iso_compliance/js/qi_sample.js");
-	window.iso_qi_sample.ask({ lot, suggested, then });
+	window.iso_qi_sample.ask({ ...window.iso_qi_sample.lot_args(r), then });
 };
 
 frappe.ui.form.on("Purchase Receipt", { refresh: hcc.inspection.show_waiting });

@@ -46,7 +46,7 @@
 	("Item", rec.item_code, rec.item_name, true),
 	("Drawing", (rec.drawing_no or "") ~ (" Rev " ~ rec.drawing_revision if rec.drawing_revision else ""), none, false),
 	("Batch", rec.batch_no, none, false),
-	("Lot / sample", (frappe.format(rec.lot_qty, {"fieldtype": "Float"}) ~ " / " if rec.lot_qty else "") ~ frappe.format(rec.sample_size, {"fieldtype": "Float"}) ~ " pcs", none, false),
+	("Lot / sample", (rec.lot_count ~ " " ~ rec.inspection_uom ~ " (" ~ frappe.format(rec.lot_qty, {"fieldtype": "Float"}) ~ " " ~ rec.stock_uom ~ ") / " ~ frappe.format(rec.sample_size, {"fieldtype": "Float"}) ~ " " ~ rec.inspection_uom) if rec.inspection_uom else (frappe.format(rec.lot_qty, {"fieldtype": "Float"}) ~ " / " if rec.lot_qty else "") ~ frappe.format(rec.sample_size, {"fieldtype": "Float"}) ~ " pcs", none, false),
 	("Stage", (rec.stage or "") ~ (" · " ~ rec.check_point if rec.check_point else ""), none, false),
 	("Reference", rec.reference.split(" ")[-1] ~ (" · " ~ rec.work_order if rec.work_order else ""), none, false),
 	("Customer", rec.customer, none, false),
