@@ -160,13 +160,29 @@ class TestLineBom(IntegrationTestCase):
 		row = next(r for r in labels.get_label_rows(pr.doctype, pr.name) if r["batch_no"] == batches[0])
 		stock = next(r for r in labels.stock_rows(warehouse=self.waiting, item_code=self.item) if r["batch_no"] == batches[0])
 		for html in (labels.render_sheet(pr.doctype, pr.name, [row]), labels.render_stock([stock])):
-			self.assertIn(f'<div class="hcc-bom">{self.drawing}</div>', html)
+			self.assertIn(f'<div class="hcc-bom" data-fit>{self.drawing}</div>', html)
 			self.assertNotIn(self.default_bom, html)
 			self.assertIn(labels.code128_svg(batches[0]), html)  # the batch number and nothing else
 
-	def test_a_label_without_a_bom_has_no_bom_line(self):
+	def test_a_label_whose_bom_is_not_known_has_a_box_to_write_it_in(self):
 		pr = self.receipt(self.purchase_order(self.sales_order(None)))
-		self.assertNotIn('class="hcc-bom"', labels.render_sheet(pr.doctype, pr.name, labels.get_label_rows(pr.doctype, pr.name)))
+		html = labels.render_sheet(pr.doctype, pr.name, labels.get_label_rows(pr.doctype, pr.name))
+		self.assertIn('class="hcc-band hcc-empty"', html)
+		self.assertNotIn(self.default_bom, html)
+
+	def test_a_label_of_an_item_without_boms_names_the_item(self):
+		html = labels.render_stock([{"item_code": self.raw, "item_name": "Carbon block", "labels": 1}])
+		self.assertIn('<div class="hcc-bom" data-fit>Carbon block</div>', html)
+		self.assertNotIn('class="hcc-band hcc-empty"', html)
+
+	def test_the_label_says_made_or_received(self):
+		pr = self.receipt(self.purchase_order(self.sales_order(self.drawing)))
+		wo = self.make("Work Order", submit=True, production_item=self.item, bom_no=self.drawing, qty=2, company=self.company,
+		               fg_warehouse=self.stores, wip_warehouse=self.stores, skip_transfer=1)
+		made = self.make("Batch", item=self.item, reference_doctype="Work Order", reference_name=wo)
+		for batch, word in ((self.batch(pr.items[0]), "Received"), (made, "Made")):
+			html = labels.render_stock([{"item_code": self.item, "batch_no": batch, "labels": 1}])
+			self.assertIn(f"<small>{word}</small>", html)
 
 	def test_a_batch_we_make_takes_its_work_orders_bom(self):
 		wo = self.make("Work Order", submit=True, production_item=self.item, bom_no=self.drawing, qty=2, company=self.company,
