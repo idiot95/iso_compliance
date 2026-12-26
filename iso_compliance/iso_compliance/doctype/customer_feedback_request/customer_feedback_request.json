@@ -109,14 +109,16 @@
    "fieldtype": "Datetime",
    "label": "Sent On",
    "read_only": 1,
-   "no_copy": 1
+   "no_copy": 1,
+   "depends_on": "sent_on"
   },
   {
    "fieldname": "expires_on",
    "fieldtype": "Date",
    "label": "Links Work Until",
    "read_only": 1,
-   "no_copy": 1
+   "no_copy": 1,
+   "depends_on": "sent_on"
   },
   {
    "fieldname": "cb_state",
@@ -128,14 +130,16 @@
    "label": "Supplied After",
    "description": "The end of the round before.",
    "read_only": 1,
-   "no_copy": 1
+   "no_copy": 1,
+   "depends_on": "supplied_until"
   },
   {
    "fieldname": "supplied_until",
    "fieldtype": "Date",
    "label": "Supplied Until",
    "read_only": 1,
-   "no_copy": 1
+   "no_copy": 1,
+   "depends_on": "supplied_until"
   },
   {
    "fieldname": "tab_customers",
@@ -224,7 +228,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-26 20:00:00.000000",
+ "modified": "2026-12-26 21:00:00.000000",
  "modified_by": "Administrator",
  "module": "ISO Compliance",
  "name": "Customer Feedback Request",

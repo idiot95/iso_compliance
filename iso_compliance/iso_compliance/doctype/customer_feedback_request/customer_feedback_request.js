@@ -36,7 +36,7 @@ frappe.ui.form.on("Customer Feedback Request", {
 		if (!open && frm.doc.status !== "Cancelled") cfr_track(frm);
 		else if (frm.__cfr_step !== name) {
 			frm.__cfr_step = name;
-			frm.layout.select_tab("tab_round");
+			cfr_open_on(frm, "tab_round");
 		}
 	},
 
@@ -104,6 +104,11 @@ function cfr_render(frm) {
 	cfr_email(frm);
 	cfr_review(frm, { steps, next, ticked, later });
 	steps.forEach((s, i) => cfr_nav(frm, s.tab, i, steps));
+}
+
+// Selecting the tab that is already open would only scroll the page.
+function cfr_open_on(frm, tab) {
+	if (!frm.layout.tabs.find((t) => t.df.fieldname === tab).is_active()) frm.layout.select_tab(tab);
 }
 
 // Back and Next at the foot of each step; Next saves.
@@ -394,7 +399,7 @@ async function cfr_track(frm) {
 	});
 	if (frm.__cfr_opened !== name) {
 		frm.__cfr_opened = name;
-		frm.layout.select_tab("tab_customers");
+		cfr_open_on(frm, "tab_customers");
 	}
 	clearTimeout(frm.__cfr_timer);
 	if (frm.doc.status === "Sending") frm.__cfr_timer = setTimeout(() => cur_frm === frm && frm.doc.name === name && cfr_track(frm), 20000);
