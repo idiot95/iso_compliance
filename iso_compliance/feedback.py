@@ -17,7 +17,7 @@ What the open page trusts, and what it does not:
 - The key opens one customer's one request. It shows the items and quantities delivered to
   that customer, PO and order numbers, delivery notes, dates and the % delivered: no prices,
   people or other customers.
-- It takes one answer, for 60 days. Every wrong, used or expired key gets the same reply.
+- It takes one answer, for 60 days, and is deleted with that answer. Every wrong, used or expired key gets the same reply.
 - The address the link was sent to is known. The address typed on the page is only what the
   person says: both are kept.
 - Ratings are checked against the template and comments are kept as plain text."""
@@ -414,7 +414,7 @@ def submit(key=None, answers=None, email=None):
 	})
 	doc.flags.ignore_permissions = True
 	doc.insert()
-	frappe.db.set_value(RECIPIENT, link.name, {"status": "Answered", "answered_by": email, "quality_feedback": doc.name})
+	frappe.db.set_value(RECIPIENT, link.name, {"status": "Answered", "key_hash": None, "answered_by": email, "quality_feedback": doc.name})
 
 
 # ------------------------------------------------------------------ after an answer, from either side
