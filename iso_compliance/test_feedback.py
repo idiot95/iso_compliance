@@ -30,7 +30,8 @@ class TestFeedback(IntegrationTestCase):
 		frappe.db.delete("Email Account", {"email_id": feedback.NO_REPLY})
 		self.make("Email Account", email_account_name="TF No Reply", email_id=feedback.NO_REPLY, enable_outgoing=1, enable_incoming=0,
 			smtp_server="localhost", no_smtp_authentication=1, password="x")
-		self.make("Item", item_code="TF-ITEM", item_group=self.leaf("Item Group"), stock_uom="Nos", is_stock_item=0)
+		if not frappe.db.exists("Item", "TF-ITEM"):
+			self.make("Item", item_code="TF-ITEM", item_group=self.leaf("Item Group"), stock_uom="Nos", is_stock_item=0)
 		self.sellers = [self.user(n, "Sales User") for n in ("seller1", "seller2")]
 		self.manager = self.user("manager", "Sales Manager")
 		for p in (patch.object(feedback, "holders", lambda d: self.sellers if d == feedback.SALES else [self.manager]),
@@ -84,8 +85,7 @@ class TestFeedback(IntegrationTestCase):
 			"expires_on": add_days(nowdate(), 30 - end), "supplied_from": add_days(nowdate(), -start), "supplied_until": add_days(nowdate(), -end),
 			"recipients": [{"customer": c, "email": "x@x.test"} for c in customers]})
 		doc.flags.by_system = True
-		with patch.object(feedback, "supplied", lambda *a: customers):
-			doc.insert()
+		doc.insert()
 		feedback._template(doc)
 		return doc
 
@@ -326,6 +326,58 @@ class TestFeedback(IntegrationTestCase):
 		doc = self.round()
 		self.old_round(465, 5)
 		self.assertRaisesRegex(frappe.ValidationError, "Refresh List", feedback.send, doc.name)
+
+	def test_a_list_made_early_is_made_again_a_week_before(self):
+		self.deliver(self.a, 10)
+		doc = self.round(kind="Planned", send_on=add_days(nowdate(), 7))
+		next(r for r in doc.recipients if r.email == "works@alpha.test").send = 0
+		doc.save()
+		doc.db_set("supplied_until", add_days(nowdate(), -9))
+		self.deliver(self.b, 2)
+		feedback.run_due()
+		doc.reload()
+		self.assertEqual({r.email: r.send for r in doc.recipients}, {"buyer@alpha.test": 1, "works@alpha.test": 0, "buyer@beta.test": 1})
+		self.assertTrue(frappe.db.exists("ToDo", {"reference_name": doc.name, "allocated_to": self.manager}))
+
+	def test_a_new_address_of_an_unticked_customer_stays_unticked(self):
+		self.deliver(self.b, 10)
+		doc = self.round()
+		doc.recipients[0].send = 0
+		doc.save()
+		self.make("Contact", first_name="n", email_ids=[{"email_id": "new@beta.test", "is_primary": 1}], links=[{"link_doctype": "Customer", "link_name": self.b}])
+		feedback.refresh_list(doc.name)
+		self.assertEqual({r.email: r.send for r in doc.reload().recipients}, {"buyer@beta.test": 0, "new@beta.test": 0})
+
+	def test_moving_a_round_that_has_its_list(self):
+		nxt, doc = self.planned_and_ad_hoc()
+		feedback.refresh_list(nxt.name)
+		doc.update({"next_round": "Move", "use_for_later": 1})
+		doc.save()
+		feedback.send(doc.name)
+		nxt.reload().save()  # can still be edited
+
+	def test_a_scheduled_round_keeps_a_date(self):
+		nxt, doc = self.planned_and_ad_hoc()
+		nxt.reload().send_on = None
+		self.assertRaisesRegex(frappe.ValidationError, "needs its Send On", nxt.save)
+
+	def test_two_people_resuming_send_once(self):
+		self.deliver(self.b, 10)
+		doc = self.round()
+		feedback.send(doc.name)
+		feedback.stop(doc.name)
+		stale = frappe.get_doc(DOCTYPE, doc.name)  # what the second person read before the first one was done
+		feedback.resume(doc.name)
+		self.assertEqual(feedback._queue_all(stale), 0)
+		self.assertEqual(len(self.queued(doc)), 1)
+
+	def test_one_buyer_of_two_customers_answers_for_both(self):
+		self.make("Contact", first_name="shared", email_ids=[{"email_id": "buyer@alpha.test", "is_primary": 1}], links=[{"link_doctype": "Customer", "link_name": self.b}])
+		doc = self.sent()
+		for r in doc.recipients:
+			if r.email == "buyer@alpha.test":
+				feedback.submit(self.key(r), self.answers(doc), "buyer@alpha.test")
+		self.assertEqual(feedback.answered(doc.name), {self.a, self.b})
 
 	def test_skipping_a_round_still_makes_the_next(self):
 		doc = self.round(fill=False, kind="Planned", send_on=add_days(nowdate(), 3), repeat_every="Every 3 months")

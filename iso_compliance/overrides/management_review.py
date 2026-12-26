@@ -32,7 +32,7 @@ def _feedback(since):
 	if not customers:
 		return _("{0} answers").format(0)
 	return _("{0} answers from {1} customers, average {2} of {3}").format(sum(len(c["answers"]) for c in customers), len(customers),
-		round(average, 1), TOP)
+		round(average, 1) if average else "-", TOP)
 
 
 def inputs(this=None):

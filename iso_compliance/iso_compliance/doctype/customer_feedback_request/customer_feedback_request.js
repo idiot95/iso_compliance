@@ -384,7 +384,7 @@ async function cfr_track(frm) {
 				<div class="text-muted">${cfr_esc(frappe.user.full_name(r.assigned_to || ""))}</div>
 				<div class="cfr-row__do">${r.quality_feedback ? `<a class="btn btn-default btn-xs" href="/app/quality-feedback/${encodeURIComponent(r.quality_feedback)}">${__("See Answer")}</a>` : ""}
 				${r.issue ? `<a class="btn btn-default btn-xs" href="/app/issue/${encodeURIComponent(r.issue)}">${__("Issue")}</a>` : ""}
-				${mine(r) && works && ["Sent", "Failed"].includes(r.status) ? `<button class="btn btn-default btn-xs" data-act="remind">${__("Follow Up")}</button>` : ""}
+				${mine(r) && works && p.status !== "Sending" && ["Sent", "Failed"].includes(r.status) ? `<button class="btn btn-default btn-xs" data-act="remind">${__("Follow Up")}</button>` : ""}
 				${mine(r) && !done.has(r.customer) ? `<button class="btn btn-default btn-xs" data-act="answer">${__("Enter Answer")}</button>` : ""}</div>
 			</div>`).join("")}</div>`);
 	$w.off(".cfr").on("click.cfr", "[data-act]", function () {

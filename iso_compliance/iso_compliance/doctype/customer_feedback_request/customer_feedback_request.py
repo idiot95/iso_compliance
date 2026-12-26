@@ -26,8 +26,11 @@ class CustomerFeedbackRequest(Document):
 			self.update(before or {"status": "Draft", "sent_on": None, "expires_on": None})  # changed by the buttons, not by saving
 		if self.kind == "Ad hoc":
 			self.repeat_every = "Does not repeat"
+		if self.status == "Scheduled" and not self.send_on:
+			frappe.throw(_("A scheduled round needs its Send On date. Press Back to Draft to take it off the schedule."))
 		self._check_questions()
-		self._check_recipients()
+		if self.supplied_until and not self.flags.by_system:  # without a list yet, sending makes it
+			self._check_recipients()
 
 	def _check_questions(self):
 		seen = set()
@@ -41,9 +44,7 @@ class CustomerFeedbackRequest(Document):
 
 	def _check_recipients(self):
 		"""Only customers supplied to since the last round, each with its own addresses once."""
-		if not self.recipients:
-			return
-		allowed = set(feedback.supplied(self.supplied_from, self.supplied_until)) if self.supplied_until else set()
+		allowed = set(feedback.supplied(self.supplied_from, self.supplied_until))
 		known = {r.customer: r for r in reversed(self.recipients) if r.stats_from}
 		seen = set()
 		for r in self.recipients:

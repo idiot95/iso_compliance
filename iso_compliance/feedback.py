@@ -120,7 +120,7 @@ def fill(doc):
 		for email in list(dict.fromkeys([e for e in mine if e] + _emails_of(customer))) or [""]:
 			old = mine.get(email)
 			doc.append("recipients", {"customer": customer, "email": email, "assigned_to": seller,
-				"send": old.send if old else 1, "stats_from": since})
+				"send": old.send if old else int(not mine or any(r.send for r in mine.values())), "stats_from": since})
 
 
 def supplied(since, until):
@@ -233,7 +233,8 @@ def _make_next(doc):
 		"subject": doc.subject, "message": doc.message})
 	for q in usual_questions():
 		new.append("questions", q)
-	new.update({"use_for_later": 1, "status": "Scheduled"})
+	# the first round ever is sent by a person
+	new.update({"use_for_later": 1, "status": "Scheduled" if frappe.db.exists(DOCTYPE, {"status": ["in", ASKED]}) else "Draft"})
 	new.flags.by_system = True
 	new.insert(ignore_permissions=True)
 	return new
@@ -264,8 +265,12 @@ def run_due():
 	owner = holders(ROUND_OWNER)[:1]
 	if not frappe.db.exists(DOCTYPE, {"kind": "Planned"}):
 		_first_round()
-	for name in frappe.get_all(DOCTYPE, filters={"status": ["in", OPEN], "send_on": ["<=", add_days(nowdate(), REVIEW_DAYS)],
-			"supplied_until": ["is", "not set"]}, pluck="name"):
+	for r in frappe.get_all(DOCTYPE, filters={"status": ["in", OPEN], "send_on": ["<=", add_days(nowdate(), REVIEW_DAYS)]},
+			fields=["name", "send_on", "supplied_until"]):
+		# a list someone made earlier than a week before the date is made again: more was supplied since
+		if r.supplied_until and getdate(r.supplied_until) >= getdate(add_days(r.send_on, -REVIEW_DAYS - 1)):
+			continue
+		name = r.name
 		doc = frappe.get_doc(DOCTYPE, name)
 		fill(doc)
 		doc.save(ignore_permissions=True)
@@ -273,6 +278,7 @@ def run_due():
 		for user in owner if doc.kind == "Planned" else []:
 			give_task(user, DOCTYPE, name, _("{0}: check the addresses of {1} customers and untick any that should not get it. {2}").format(
 				doc.title, len({r.customer for r in doc.recipients}), sends), max(getdate(doc.send_on), getdate()))
+	frappe.db.commit()  # nosemgrep: a round that fails below must not undo the lists above
 	if "staging" in frappe.utils.get_url():
 		return  # a test site never emails customers by itself
 	for r in frappe.get_all(DOCTYPE, filters={"status": "Scheduled", "send_on": add_days(nowdate(), 1)}, fields=["name", "title"]):
@@ -407,6 +413,8 @@ def _message(doc, seller, text=None):
 
 def _queue(doc, row, after=None, text=None):
 	"""Puts one contact's email in ERPNext's Email Queue. The row is saved with it, in one transaction."""
+	if not _claim(row, row.status, "Queued"):
+		return 0  # someone else is sending it at this moment
 	key = _key(row.name)
 	link = f"{frappe.utils.get_url('/customer-feedback')}?key={key}"
 	try:
@@ -420,6 +428,15 @@ def _queue(doc, row, after=None, text=None):
 		return 0
 	row.db_set({"status": "Queued", "sent_on": now_datetime(), "key_hash": _hash(key), "email_queue": queued.name, "error": None}, update_modified=False)
 	return 1
+
+
+def _claim(row, old, new):
+	"""Moves a contact from one status to another, unless it has moved meanwhile."""
+	frappe.db.sql(f"update `tab{RECIPIENT}` set status = %s where name = %s and status = %s", (new, row.name, old))
+	if frappe.db._cursor.rowcount != 1:
+		return False
+	row.status = new
+	return True
 
 
 def _mail(to, doc, html, seller=None, after=None):
@@ -570,7 +587,7 @@ def resume(name):
 		frappe.throw(_("The mailbox {0} is not connected to ERPNext yet.").format(NO_REPLY))
 	for row in doc.recipients:
 		if row.status == "Failed":
-			row.db_set({"status": "To Send", "error": None}, update_modified=False)
+			_claim(row, "Failed", "To Send")
 	return _queue_all(doc)
 
 
@@ -581,7 +598,7 @@ def send_test(name):
 	if not mailbox():
 		frappe.throw(_("The mailbox {0} is not connected to ERPNext yet.").format(NO_REPLY))
 	to = frappe.db.get_value("User", frappe.session.user, "email")
-	if not _mail(to, doc, preview(name)):
+	if not _may_email(to) or not _mail(to, doc, preview(name)):
 		frappe.throw(_("ERPNext does not send to {0}. Put your own address on your User.").format(to))
 	return to
 
@@ -653,6 +670,8 @@ def _contact(name, row):
 @frappe.whitelist(methods=["POST"])
 def remind(name, row, message):
 	doc, found = _contact(name, row)
+	if doc.status == "Sending":
+		frappe.throw(_("The round is still being sent. Follow up when it is done."))
 	if found.status not in ("Sent", "Failed") or not found.email:
 		frappe.throw(_("There is nothing to follow up here: {0}.").format(_(found.status)))
 	if getdate(doc.expires_on) < getdate():
@@ -680,7 +699,7 @@ def find(key, for_update=False):
 	"""The contact this key belongs to {name, parent, customer, email, status, answers, stats_from}, or None. One answer for wrong and expired."""
 	if not isinstance(key, str) or len(key) != 40:
 		return None
-	row = frappe.db.get_value(RECIPIENT, {"key_hash": _hash(key), "status": ["in", ["Queued", "Sent", "Answered"]], "parenttype": DOCTYPE},
+	row = frappe.db.get_value(RECIPIENT, {"key_hash": _hash(key), "parenttype": DOCTYPE},
 		["name", "parent", "customer", "email", "status", "answers", "stats_from"], as_dict=True, for_update=for_update)
 	if row and frappe.db.get_value(DOCTYPE, {"name": row.parent, "status": ["in", ASKED], "expires_on": [">=", nowdate()]}, "name"):
 		return row
@@ -740,7 +759,7 @@ def submit(key=None, answers=None, email=None):
 	email = validate_email_address(email.strip().lower()) if isinstance(email, str) and len(email) <= 140 else None
 	if not email:
 		frappe.throw(_("Please enter your email address."))
-	if frappe.db.exists("Quality Feedback", {"custom_feedback_request": link.parent, "custom_submitted_by": email}):
+	if frappe.db.exists("Quality Feedback", {"custom_feedback_request": link.parent, "document_name": link.customer, "custom_submitted_by": email}):
 		frappe.throw(_("We already have feedback from {0}. Please use another email address.").format(escape_html(email)))
 	_mark(link, _record(doc, link.customer, rows, "Survey", email), email, cint(link.answers) + 1)
 
