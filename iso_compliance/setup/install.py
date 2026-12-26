@@ -49,6 +49,14 @@ def after_migrate():
 	ensure_incoming_rejection_notification()
 	ensure_qi_setup()
 	ensure_issue_setup()
+	ensure_no_guest_scripts()
+
+
+def ensure_no_guest_scripts():
+	"""No API Server Script runs without a login (Abdeali, 26 Dec 2026). After every migrate,
+	because the hatim_carbon app's fixtures switch guest access on again."""
+	for script in frappe.get_all("Server Script", filters={"script_type": "API", "allow_guest": 1}, pluck="name"):
+		frappe.db.set_value("Server Script", script, "allow_guest", 0, update_modified=False)
 
 
 #: The two FRM-005 templates a new site starts with: the nine weighted criteria

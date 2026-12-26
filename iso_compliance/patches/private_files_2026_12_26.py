@@ -4,7 +4,7 @@
 """Security check (Abdeali, 26 Dec 2026). Files marked public opened for anyone who had their
 address: customers' POs and drawings among them. They become private: signed-in people who may
 read the document still open them. Pictures of the site itself (logos, user photos, workstation
-pictures) stay public. Also: no code details in error messages, and no script open to guests."""
+pictures) stay public. Also: no code details in error messages."""
 
 import json
 import re
@@ -20,8 +20,6 @@ HOLDS_ADDRESS = ("Data", "Attach", "Attach Image", "Long Text", "Text", "Small T
 
 def execute():
 	frappe.db.set_single_value("System Settings", "allow_error_traceback", 0)
-	for script in frappe.get_all("Server Script", filters={"script_type": "API", "allow_guest": 1}, pluck="name"):
-		frappe.db.set_value("Server Script", script, "allow_guest", 0)
 
 	rows = frappe.get_all("File", filters={"is_private": 0, "is_folder": 0, "file_url": ["like", "/files/%"]},
 		fields=["file_url", "attached_to_doctype"], limit_page_length=0)
