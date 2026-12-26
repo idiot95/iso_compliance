@@ -2,10 +2,11 @@
 # For license information, please see license.txt
 
 """Material identification labels: eight or forty to an A4 sheet, or one per
-label on a thermal roll. Each carries the item code and name, the batch (as a
-barcode), and for received material the supplier and date of receipt. The BOM
-number stands above the barcode when it is known: an item code is a generic
-shape, the BOM says which product it is.
+label on a thermal roll. Read in this order (Abdeali, 26-12-2026): the BOM in a
+black band, then the item code, the date, the batch with its barcode, and last
+the supplier. An item code is a generic shape, the BOM says which product it is.
+An item that has BOMs but whose BOM is not known gets an empty box to write it
+in; an item without BOMs has its name in the band. Nothing is printed twice.
 
 SOP-006 step 3 asks that accepted material be identified so that identity and
 traceability hold through storage and into production. The label is how that
@@ -22,7 +23,7 @@ scans into a Stock Entry and the row fills itself from live data, rather than
 from whatever was true when the label was printed. It also keeps the payload at
 eleven characters, which is what lets a Code128 scan off a small label.
 
-Rendered as inline SVG by python-barcode, which is already in the bench venv.
+Drawn as inline SVG from python-barcode's Code128, which is already in the bench venv.
 No CDN and no JavaScript, so the sheet prints identically from the browser and
 through wkhtmltopdf.
 
@@ -44,16 +45,16 @@ is this and where should it be" for a scanned label (`lookup`).
 
 from __future__ import annotations
 
-import io
 import re
 
 import frappe
 from frappe import _
-from frappe.utils import format_date
+from frappe.utils import formatdate
 
 from iso_compliance.overrides.line_bom import FIELD as BOM_FIELD, batch_boms
 
 LOGO = "/assets/iso_compliance/images/hcc-mark.png"
+FONTS = "/assets/iso_compliance/fonts"
 
 #: A4 label sheets, in millimetres.
 SHEETS = {
@@ -72,7 +73,23 @@ LAYOUTS = {
 	"a4-40": {"label": "A4 sheet, 40 labels (38.8 × 34.6 mm, 2 mm gaps)", "w": 38.8, "h": 34.6, "sheet": True},
 	"thermal-100x50": {"label": "Thermal roll, 100 × 50 mm", "w": 100, "h": 50},
 	"thermal-75x50": {"label": "Thermal roll, 75 × 50 mm", "w": 75, "h": 50},
-	"thermal-50x25": {"label": "Thermal roll, 50 × 25 mm (barcode and name only)", "w": 50, "h": 25},
+	"thermal-50x25": {"label": "Thermal roll, 50 × 25 mm", "w": 50, "h": 25},
+}
+
+#: The design of each label, in dots of a 203 dpi thermal printer (8 to the mm).
+#: p: padding, g: gap between the rows; band: height of the BOM band, bp: its
+#: padding, tag/bom: its type; item, date, batch: type of those; sm: small type.
+#: dot: width of the thinnest bar, bc: height of the barcode. "wide" labels set
+#: the batch number beside the barcode, the others under it. "foot": where the
+#: supplier or customer goes on a narrow label ("row": a line of its own). logo:
+#: its height, on dispatch labels.
+DOTS = 8
+DESIGN = {
+	"a4-8": dict(p=32, g=16, band=150, bp=14, tag=28, bom=54, item=66, date=42, batch=80, sm=24, dot=3, bc=104, wide=1, logo=44),
+	"a4-40": dict(p=14, g=8, band=78, bp=7, tag=13, bom=23, item=27, date=16, batch=36, sm=13, dot=2, bc=56, foot="row"),
+	"thermal-100x50": dict(p=20, g=12, band=108, bp=10, tag=24, bom=44, item=54, date=42, batch=76, sm=23, dot=3, bc=92, wide=1, logo=26),
+	"thermal-75x50": dict(p=18, g=11, band=112, bp=9, tag=22, bom=42, item=46, date=32, batch=48, sm=20, dot=3, bc=100, foot="side"),
+	"thermal-50x25": dict(p=10, g=6, band=56, bp=5, tag=14, bom=22, item=30, date=22, batch=32, sm=15, dot=2, bc=43),
 }
 DEFAULT_LAYOUT = "a4-8"
 
@@ -88,47 +105,30 @@ SUPPORTED = {"Purchase Receipt": "incoming", "Delivery Note": "outgoing"}
 # ---------------------------------------------------------------------------
 
 
-def code128_svg(value: str, module_width: float = 0.33, height: float = 11.0) -> str:
-	"""An inline <svg> Code128 of `value`, or "" if it cannot be rendered.
-
-	The built-in caption is switched off: the number is drawn in HTML instead, so
-	it uses the label's own font rather than the barcode library's default.
-	"""
+def _bars(value: str) -> str:
+	"""The Code128 of `value` as a string of 1 (bar) and 0 (space), one per module."""
 	if not value:
 		return ""
 	try:
 		import barcode
-		from barcode.writer import SVGWriter
 
-		buf = io.BytesIO()
-		barcode.get("code128", str(value), writer=SVGWriter()).write(
-			buf,
-			options={
-				"module_width": module_width,
-				"module_height": height,
-				"quiet_zone": 1.0,
-				"write_text": False,
-			},
-		)
-		svg = buf.getvalue().decode("utf-8")
+		return barcode.get("code128", str(value)).build()[0]
 	except Exception:
 		# A label without a barcode is still a usable label; a traceback instead
 		# of a print sheet is not.
 		frappe.log_error(frappe.get_traceback(), "iso_compliance: barcode render failed")
 		return ""
 
-	# Strip the XML declaration and DOCTYPE so the fragment can sit inside HTML.
-	start = svg.find("<svg")
-	if start == -1:
+
+def code128_svg(value: str) -> str:
+	"""An inline <svg> Code128 of `value`, one unit per module, or "" if it cannot
+	be drawn. It fills the box it is put in; the number is set in HTML beside it."""
+	bars = _bars(value)
+	if not bars:
 		return ""
-	svg = svg[start:]
-	# A viewBox (in px, the unit its mm coordinates resolve to) lets the label's
-	# CSS shrink the barcode to fit a small label instead of cutting it off.
-	m = re.match(r'<svg[^>]*width="([\d.]+)mm" height="([\d.]+)mm"', svg)
-	if m:
-		w, h = (float(x) * 96 / 25.4 for x in m.groups())
-		svg = svg.replace("<svg ", f'<svg viewBox="0 0 {w:.2f} {h:.2f}" preserveAspectRatio="none" ', 1)
-	return svg
+	path = "".join(f"M{m.start()} 0h{len(m.group())}v1h-{len(m.group())}z" for m in re.finditer("1+", bars))
+	return (f'<svg viewBox="0 0 {len(bars)} 1" preserveAspectRatio="none" shape-rendering="crispEdges">'
+	        f'<path d="{path}"/></svg>')
 
 
 # ---------------------------------------------------------------------------
@@ -227,9 +227,12 @@ def render_sheet(doctype: str, name: str, rows, guides: int | str = 0, layout: s
 
 	doc = frappe.get_doc(doctype, name)
 	header = _incoming_header(doc) if SUPPORTED[doctype] == "incoming" else _outgoing_header(doc)
+	outgoing = SUPPORTED[doctype] == "outgoing"
 	so_by_idx = _sales_orders_by_idx(doc) if SUPPORTED[doctype] == "outgoing" else {}
 	boms = batch_boms({row.get("batch_no") for row in rows or []})
 	line_boms = {line.idx: line.get(BOM_FIELD) for line in doc.get("items") or []}
+	# a customer's label never asks for a BOM to be written in
+	with_bom = set() if outgoing else _items_with_bom({row.get("item_code") for row in rows or []})
 
 	labels = []
 	for row in rows or []:
@@ -243,15 +246,12 @@ def render_sheet(doctype: str, name: str, rows, guides: int | str = 0, layout: s
 				"item_code": row.get("item_code"),
 				"batch_no": row.get("batch_no"),
 				"bom": boms.get(row.get("batch_no")) or line_boms.get(frappe.utils.cint(row.get("idx"))),
+				"bom_missing": row.get("item_code") in with_bom,
 			}
 		)
 		if so_by_idx:
 			context["sales_order"] = so_by_idx.get(frappe.utils.cint(row.get("idx"))) or ""
-		# The barcode is identical for every copy of a batch, so render it once.
-		# Without a batch it carries the item code, which every such item holds as
-		# an Item Barcode (SOP-006 setup), so the scan still resolves.
-		context["barcode"] = code128_svg(row.get("batch_no") or row.get("item_code"))
-		html = _label_html(context, SUPPORTED[doctype])
+		html = _label_html(context, layout)
 		labels.extend([html] * count)
 
 	if not labels:
@@ -262,95 +262,107 @@ def render_sheet(doctype: str, name: str, rows, guides: int | str = 0, layout: s
 
 def _incoming_header(doc) -> dict:
 	return {
-		"supplier": doc.get("supplier_name") or doc.get("supplier") or "",
-		"date": format_date(doc.get("posting_date")),
-		"reference": doc.name,
-		"challan": doc.get("supplier_delivery_note") or "",
+		"party": doc.get("supplier_name") or doc.get("supplier") or "",
+		"fact": (_("Received"), _date(doc.get("posting_date"))),
 	}
 
 
 def _outgoing_header(doc) -> dict:
+	# po_no is a Small Text and people paste more than a number into it.
+	po = (doc.get("po_no") or "").strip().splitlines()
 	return {
-		"customer": doc.get("customer_name") or doc.get("customer") or "",
-		"date": format_date(doc.get("posting_date")),
-		"reference": doc.name,
-		# po_no is a Small Text and people paste more than a number into it.
-		"po_no": (doc.get("po_no") or "").strip().splitlines()[0] if doc.get("po_no") else "",
+		"party": doc.get("customer_name") or doc.get("customer") or "",
+		"fact": (_("Customer PO"), po[0]) if po else ("", ""),
+		"logo": 1,
 	}
+
+
+def _date(value) -> str:
+	return formatdate(value, "dd MMM yyyy") if value else ""
+
+
+def _items_with_bom(items: set[str]) -> set[str]:
+	"""The items a BOM should be known for: those that have an active one."""
+	return set(frappe.get_all("BOM", filters={"item": ("in", list(items) or [""]), "docstatus": 1, "is_active": 1},
+	                          pluck="item", distinct=True))
 
 
 def _sales_orders_by_idx(doc) -> dict[int, str]:
 	return {row.idx: (row.get("against_sales_order") or "") for row in doc.get("items") or []}
 
 
-def _label_html(ctx: dict, kind: str) -> str:
+def _label_html(ctx: dict, layout: str = DEFAULT_LAYOUT) -> str:
+	"""One label. ctx: item_code, item_name, batch_no, bom, bom_missing, fact
+	(label and value: the date, or the customer's PO), party, sales_order, logo."""
 	esc = frappe.utils.escape_html
-	batch = ctx.get("batch_no")
-	barcode = ctx.get("barcode") or ""
+	d = DESIGN.get(layout) or DESIGN[DEFAULT_LAYOUT]
+	wide = d.get("wide")
+	item, batch, bom = ctx.get("item_code") or "", ctx.get("batch_no") or "", ctx.get("bom") or ""
+	name = ctx.get("item_name") or ""
+	name = "" if name == item else name
 
-	code_block = (
-		f'<div class="hcc-bc">{barcode}</div><div class="hcc-batch">{esc(batch)}</div>'
-		if batch and barcode
-		else (
-			f'<div class="hcc-batch">{esc(batch)}</div>'
-			if batch
-			else f'<div class="hcc-bc">{barcode}</div><div class="hcc-batch">{esc(ctx.get("item_code"))}</div>'
-			if barcode
-			else f'<div class="hcc-nobatch">{esc(_("No batch"))}</div>'
-		)
-	)
-
-	bom = ctx.get("bom") or ""
-	# some BOM numbers start with "BOM" already
-	bom_line = f'<div class="hcc-bom">{esc(bom if bom.startswith("BOM") else _("BOM {0}").format(bom))}</div>' if bom else ""
-
-	if kind == "stock":
-		facts = [
-			(_("Supplier"), ctx.get("supplier")),
-			(_("Received"), ctx.get("date")),
-			(_("Store"), ctx.get("warehouse")),
-		]
-	elif kind == "incoming":
-		facts = [
-			(_("Supplier"), ctx.get("supplier")),
-			(_("Received"), ctx.get("date")),
-		]
+	if bom or ctx.get("bom_missing"):
+		# a long BOM number breaks before its drawing number, not inside a name
+		at = bom.find(" Drg ")
+		text = (f"<span>{esc(bom[:at])}&nbsp;</span><span>{esc(bom[at + 1:])}</span>" if at > 7 else esc(bom))
+		band = f'<div class="hcc-band{"" if bom else " hcc-empty"}"><b>{esc(_("BOM"))}</b><div class="hcc-bom" data-fit>{text}</div></div>'
 	else:
-		facts = [
-			(_("Customer"), ctx.get("customer")),
-			(_("Customer PO"), ctx.get("po_no")),
-			(_("Sales Order"), ctx.get("sales_order")),
-		]
+		band = f'<div class="hcc-band"><b>{esc(_("Item"))}</b><div class="hcc-bom" data-fit>{esc(name or item)}</div></div>'
+		name = ""
 
-	rows = "".join(
-		f'<tr><th>{esc(label)}</th><td>{esc(value)}</td></tr>' for label, value in facts if value
-	)
+	label, value = ctx.get("fact") or ("", "")
+	if ctx.get("logo") and not wide:
+		label = _("PO")  # no room for "Customer PO" beside the number
+	fact = f'<div class="hcc-fact"><small>{esc(label)}</small><b data-fit>{esc(value)}</b></div>' if value else ""
+	foot = " · ".join(x for x in (ctx.get("sales_order"), ctx.get("party")) if x)
+	logo = f'<img class="hcc-logo" src="{LOGO}">' if ctx.get("logo") else ""
 
-	return f"""<div class="hcc-label">
-  <div class="hcc-top">
-    <img class="hcc-logo" src="{LOGO}">
-    <div class="hcc-id">
-      <div class="hcc-code">{esc(ctx.get('item_code'))}</div>
-      <div class="hcc-item" title="{esc(ctx.get('item_name'))}">{esc(ctx.get('item_name') if ctx.get('item_name') != ctx.get('item_code') else '')}</div>
-    </div>
-  </div>{bom_line}
-  {code_block}
-  <table class="hcc-facts">{rows}</table>
-  <div class="hcc-ref">{esc(ctx.get('reference'))}</div>
+	# Without a batch the barcode carries the item code, which every such item holds
+	# as an Item Barcode (SOP-006 setup), so the scan still resolves.
+	bars, svg = len(_bars(batch or item)), code128_svg(batch or item)
+	room = LAYOUTS[layout if layout in LAYOUTS else DEFAULT_LAYOUT]["w"] * DOTS - 2 * d["p"]
+	if wide and batch:
+		room *= 0.65
+	# whole printer dots per bar, as many as fit: a bar of 2.6 dots does not scan
+	dot = next((n for n in range(d["dot"], 1, -1) if bars * n <= room), 0)
+	width = _dots(bars * dot if dot else room)
+	barcode = f'<div class="hcc-bc" style="width:{width}">{svg}</div>' if svg else ""
+
+	if wide:
+		series = re.fullmatch(r"([A-Za-z]{1,6}-)(\d{3,6})", batch)  # BATCH- small, its number large
+		number = (f"<small>{esc(series[1])}</small><b>{esc(series[2])}</b>" if series else f"<b data-fit>{esc(batch)}</b>") if batch else ""
+		return f"""<div class="hcc-label">{band}
+  <div class="hcc-row"><div class="hcc-id"><b class="hcc-code">{esc(item)}</b><small>{esc(name)}</small></div>{fact}</div>
+  <div class="hcc-row hcc-scan">{barcode}<div class="hcc-batch">{number}</div></div>
+  {f'<div class="hcc-row hcc-foot"><small>{esc(foot)}</small>{logo}</div>' if foot or logo else ""}
+</div>"""
+
+	side = f"<small>{esc(foot or name)}</small>" if d.get("foot") == "side" else ""
+	row = f'<div class="hcc-foot"><small>{esc(foot)}</small></div>' if d.get("foot") == "row" and foot else ""
+	last = f'<b class="hcc-batch" data-fit>{esc(batch)}</b>{side}' if batch or side else ""
+	return f"""<div class="hcc-label">{band}
+  <div class="hcc-row"><b class="hcc-code">{esc(item)}</b>{fact}</div>
+  <div class="hcc-scan">{barcode}</div>
+  {f'<div class="hcc-row hcc-last">{last}</div>' if last else ""}{row}
 </div>"""
 
 
 def _mm(v: float) -> str:
-	return f"{v:.2f}".rstrip("0").rstrip(".")
+	return f"{v:.3f}".rstrip("0").rstrip(".")
+
+
+def _dots(n: float) -> str:
+	return f"{_mm(n / DOTS)}mm"
 
 
 def _wrap(labels: list[str], layout: str = DEFAULT_LAYOUT, guides: int = 0, title: str = "Labels") -> str:
-	lay = LAYOUTS.get(layout) or LAYOUTS[DEFAULT_LAYOUT]
+	layout = layout if layout in LAYOUTS else DEFAULT_LAYOUT
+	lay, d = LAYOUTS[layout], DESIGN[layout]
 	w, h = lay["w"], lay["h"]
+	u = {k: _dots(v) for k, v in d.items() if isinstance(v, int)}
 	if lay.get("sheet"):
-		s = SHEETS[layout if layout in SHEETS else DEFAULT_LAYOUT]
+		s = SHEETS[layout]
 		per_sheet = s["cols"] * s["rows"]
-		small = h < 40
 		pages = []
 		for page_start in range(0, len(labels), per_sheet):
 			page = labels[page_start : page_start + per_sheet]
@@ -370,46 +382,14 @@ def _wrap(labels: list[str], layout: str = DEFAULT_LAYOUT, guides: int = 0, titl
     page-break-after: always; break-after: page;
   }}
   .hcc-cell {{ position: absolute; width: {w}mm; height: {h}mm; }}
-  .hcc-sheet:last-child {{ page-break-after: auto; break-after: auto; }}
-  .hcc-label {{ padding: 4mm 5mm; }}"""
-		if small:
-			# 39 x 35 mm: no logo, everything a size down, barcode across the label
-			page_css += """
-  .hcc-label { padding: 1.5mm 1.5mm 1mm; }
-  .hcc-logo { display: none; }
-  .hcc-code { font-size: 7.5pt; }
-  .hcc-item { font-size: 6pt; line-height: 1.1; }
-  .hcc-bom { font-size: 6.5pt; margin-top: 0.5mm; }
-  .hcc-bc { height: 7mm; margin-top: 1mm; }
-  .hcc-bc svg { width: 100%; }
-  .hcc-batch { font-size: 7pt; letter-spacing: 0; }
-  .hcc-nobatch { font-size: 6pt; margin: 1mm 0; }
-  .hcc-facts { font-size: 5.5pt; line-height: 1.15; }
-  .hcc-facts th { width: 9mm; padding-right: 1mm; }
-  .hcc-facts td { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 0; }
-  .hcc-ref { display: none; }"""
+  .hcc-sheet:last-child {{ page-break-after: auto; break-after: auto; }}"""
 	else:
 		# a roll: every label is its own page of exactly the label's size
 		body = "".join(labels)
-		small = h < 35
-		# The barcode spans a narrow roll: at 50 x 25 its bars are otherwise too thin
-		# for a 203 dpi printer, and it would get narrower whenever a BOM makes it shorter.
-		narrow = ".hcc-label .hcc-bc svg { width: 100%; }"
 		page_css = f"""
   @page {{ size: {w}mm {h}mm; margin: 0; }}
-  .hcc-label {{ padding: {1.5 if small else 2.5}mm {2 if small else 3.5}mm; page-break-after: always; break-after: page; }}
-  .hcc-label:last-child {{ page-break-after: auto; break-after: auto; }}
-  .hcc-logo {{ height: 6mm; {"display:none;" if small else ""} }}
-  .hcc-code {{ font-size: {8 if small else 10}pt; }}
-  .hcc-item {{ font-size: {6.5 if small else 8.5}pt; -webkit-line-clamp: {1 if small else 2}; }}
-  .hcc-bom {{ font-size: {6.5 if small else 8.5}pt; margin-top: {0 if small else 0.5}mm; }}
-  {narrow if w < 100 else ""}
-  {".hcc-top:has(+ .hcc-bom) .hcc-item { font-size: 7.5pt; }" if w < 100 and not small else ""}
-  .hcc-bc {{ height: {8 if small else 10}mm; }}
-  .hcc-batch {{ font-size: {8 if small else 11}pt; }}
-  .hcc-facts {{ font-size: 7.5pt; {"display:none;" if small else ""} }}
-  .hcc-facts th {{ width: 16mm; }}
-  .hcc-ref {{ {"display:none;" if small else ""} }}"""
+  .hcc-label {{ page-break-after: always; break-after: page; }}
+  .hcc-label:last-child {{ page-break-after: auto; break-after: auto; }}"""
 
 	guide_css = (
 		".hcc-label{outline:0.2mm dashed #bbb;outline-offset:-0.1mm}" if guides else ""
@@ -418,38 +398,60 @@ def _wrap(labels: list[str], layout: str = DEFAULT_LAYOUT, guides: int = 0, titl
 	return f"""<!doctype html>
 <html><head><meta charset="utf-8"><title>{frappe.utils.escape_html(title)}</title>
 <style>
+  @font-face {{ font-family: Arimo; font-weight: 400; src: url({FONTS}/arimo-latin-400-normal.woff2); }}
+  @font-face {{ font-family: Arimo; font-weight: 700; src: url({FONTS}/arimo-latin-700-normal.woff2); }}
   html,body {{ margin:0; padding:0; background:#fff; }}
-  body {{ font-family: Helvetica, Arial, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }}
+  body {{ font-family: Arimo, Arial, Helvetica, sans-serif; color:#000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }}
   .hcc-label {{
-    width: {w}mm; height: {h}mm; box-sizing: border-box;
-    overflow: hidden; display: flex; flex-direction: column;
+    width: {w}mm; height: {h}mm; box-sizing: border-box; padding: {u["p"]};
+    overflow: hidden; display: flex; flex-direction: column; gap: {u["g"]};
   }}
-  /* on a full label only the barcode gives way, and only by what is missing */
-  .hcc-label > * {{ flex-shrink: 0; }}
-  .hcc-label > .hcc-bc {{ flex-shrink: 1; min-height: 5mm; }}
-  .hcc-blank {{ visibility: hidden; }}
-  .hcc-top {{ display:flex; align-items:center; gap:3mm; }}
-  .hcc-logo {{ height: 8mm; width:auto; flex: none; }}
-  .hcc-id {{ min-width: 0; }}
-  .hcc-code {{ font-size: 11pt; font-weight: 700; line-height: 1.15; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }}
-  .hcc-item {{
-    font-size: 9pt; line-height: 1.15;
-    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  .hcc-label > * {{ flex: none; }}
+  .hcc-label b {{ font-weight: 700; line-height: 1; white-space: nowrap; }}
+  .hcc-label small {{ font-size: {u["sm"]}; line-height: 1.15; }}
+  .hcc-band {{
+    height: {u["band"]}; box-sizing: border-box; padding: {u["bp"]} {_dots(d["bp"] * 2)};
+    display: flex; align-items: center; gap: {_dots(d["g"] + 4)}; background: #000; color: #fff;
   }}
-  .hcc-bom {{ font-size: 9.5pt; font-weight: 700; line-height: 1.15; margin-top: 1mm; overflow-wrap: anywhere; }}
-  .hcc-bc {{ margin: 1.5mm 0 0; height: 11mm; }}
-  .hcc-bc svg {{ height: 100%; width: auto; max-width: 100%; display:block; }}
-  .hcc-batch {{ font-size: 12pt; font-weight: 700; letter-spacing: 0.4pt; margin-top: 0.5mm; }}
-  .hcc-nobatch {{ font-size: 9pt; color:#888; margin: 2mm 0; font-style: italic; }}
-  .hcc-facts {{ margin-top: 1.5mm; border-collapse: collapse; width:100%; font-size: 8.5pt; }}
-  .hcc-facts th {{ text-align:left; font-weight:600; color:#555; padding:0 2mm 0 0; white-space:nowrap;
-                   vertical-align:top; width: 22mm; }}
-  .hcc-facts td {{ text-align:left; padding:0; }}
-  .hcc-ref {{ font-size: 7pt; color:#999; margin-top: 1mm; }}
+  .hcc-empty {{ background: #fff; color: #000; border: 0.4mm solid #000; }}
+  .hcc-band > b {{ font-size: {u["tag"]}; }}
+  .hcc-bom {{ flex: 1; min-width: 0; max-height: 100%; font-size: {u["bom"]}; font-weight: 700; line-height: 1.08; text-wrap: balance; overflow-wrap: anywhere; }}
+  .hcc-bom span {{ display: inline-block; }}
+  .hcc-row {{ display: flex; justify-content: space-between; align-items: {"flex-start" if d.get("wide") else "baseline"}; gap: {_dots(d["g"] * (2 if d.get("wide") else 1))}; }}
+  .hcc-id {{ flex: 1; min-width: 0; }}
+  .hcc-id small {{ display: block; margin-top: {_dots(6)}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+  .hcc-code {{ font-size: {u["item"]}; }}
+  .hcc-fact {{ flex: none; max-width: {52 if d.get("wide") else 53}%; display: flex; {"flex-direction: column; align-items: flex-end; gap: " + _dots(4) if d.get("wide") else "align-items: baseline; gap: " + _dots(5)}; }}
+  .hcc-fact small {{ flex: none; white-space: nowrap; }}
+  .hcc-fact b {{ font-size: {u["date"]}; max-width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; }}
+  .hcc-scan {{ margin-top: auto; {"align-items: center" if d.get("wide") else "display: flex; justify-content: center"}; }}
+  .hcc-bc {{ flex: none; height: {u["bc"]}; }}
+  .hcc-bc svg {{ display: block; width: 100%; height: 100%; }}
+  div.hcc-batch {{ min-width: 0; display: flex; flex-direction: column; align-items: flex-end; }}
+  .hcc-batch b, b.hcc-batch {{ font-size: {u["batch"]}; max-width: 100%; }}
+  .hcc-last {{ align-items: center; gap: {u["g"]}; }}
+  .hcc-last b {{ flex: none; {"max-width: 66%; overflow: hidden;" if d.get("foot") == "side" else ""} }}
+  .hcc-last small {{ flex: 1; min-width: 0; text-align: right; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }}
+  .hcc-foot {{ align-items: center; }}
+  .hcc-foot small {{ display: block; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+  .hcc-logo {{ flex: none; height: {u.get("logo", 0)}; width: auto; }}
   {page_css}
   {guide_css}
 </style></head>
-<body onload="window.print()">{body}</body></html>"""
+<body>{body}<script>
+  // a long BOM, PO or batch number is set smaller until it fits, then the page prints
+  document.fonts.ready.then(() => {{
+    document.querySelectorAll("[data-fit]").forEach((el) => {{
+      let size = parseFloat(getComputedStyle(el).fontSize);
+      const least = size * 0.6;
+      const box = el.classList.contains("hcc-bom") ? el.parentElement : el;
+      const pad = box === el ? 0 : parseFloat(getComputedStyle(box).paddingTop) * 2;
+      const over = () => el.scrollWidth > el.clientWidth + 1 || (pad && el.scrollHeight > box.clientHeight - pad + 1);
+      while (size > least && over()) el.style.fontSize = (size -= 0.5) + "px";
+    }});
+    window.print();
+  }});
+</script></body></html>"""
 
 
 # ---------------------------------------------------------------------------
@@ -552,6 +554,10 @@ def render_stock(rows, layout: str = DEFAULT_LAYOUT, guides: int | str = 0) -> s
 		)
 	}
 	receipts = _receipts({b.reference_name for b in batches.values() if b.reference_doctype == "Purchase Receipt"})
+	with_bom = _items_with_bom({r.get("item_code") for r in rows or []})
+	made_entries = set(frappe.get_all("Stock Entry", pluck="name", filters={
+		"purpose": ("in", ("Manufacture", "Repack")),
+		"name": ("in", [b.reference_name for b in batches.values() if b.reference_doctype == "Stock Entry"] or [""])}))
 	suppliers = {}
 	labels = []
 	for row in rows or []:
@@ -563,19 +569,19 @@ def render_stock(rows, layout: str = DEFAULT_LAYOUT, guides: int | str = 0) -> s
 		supplier = (receipt and receipt.supplier) or (batch and batch.supplier)
 		if supplier and supplier not in suppliers:
 			suppliers[supplier] = frappe.db.get_value("Supplier", supplier, "supplier_name") or supplier
+		made = batch and (batch.reference_doctype == "Work Order" or batch.reference_name in made_entries)
 		context = {
 			"item_name": row.get("item_name") or frappe.db.get_value("Item", row["item_code"], "item_name"),
 			"item_code": row["item_code"],
 			"batch_no": row.get("batch_no"),
 			"bom": batch and batch.get(BOM_FIELD),
-			"supplier": suppliers.get(supplier, ""),
+			"bom_missing": row["item_code"] in with_bom,
+			"party": suppliers.get(supplier, ""),
 			# the date of receipt for a bought-in batch, else when the batch was made
-			"date": format_date(receipt.posting_date if receipt else (batch.manufacturing_date or batch.creation)) if batch else "",
-			"warehouse": row.get("warehouse") or "",
-			"reference": row["item_code"] if row.get("batch_no") else "",
-			"barcode": code128_svg(row.get("batch_no") or row["item_code"]),
+			"fact": (_("Made") if made else _("Received"),
+			         _date(receipt.posting_date if receipt else (batch.manufacturing_date or batch.creation)) if batch else ""),
 		}
-		labels.extend([_label_html(context, "stock")] * count)
+		labels.extend([_label_html(context, layout)] * count)
 	if not labels:
 		frappe.throw(_("Nothing to print: every line was set to zero labels."))
 	return _wrap(labels, layout=layout, guides=guides, title=_("Stock labels"))
