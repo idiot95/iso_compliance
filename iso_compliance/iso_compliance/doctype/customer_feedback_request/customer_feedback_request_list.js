@@ -1,4 +1,4 @@
-// SOP-004: the yearly feedback email, to all customers together from the no-reply address.
+// SOP-004: the feedback email, twice a year, to all customers together from the no-reply address.
 frappe.listview_settings["Customer Feedback Request"] = {
 	get_indicator(doc) {
 		const colour = { "To Send": "orange", Sent: "blue", Answered: "green", Skipped: "gray" }[doc.status];

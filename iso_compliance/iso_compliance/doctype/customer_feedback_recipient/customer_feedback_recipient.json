@@ -9,6 +9,7 @@
   "status",
   "sent_on",
   "answered_by",
+  "answers",
   "quality_feedback",
   "error",
   "key_hash"
@@ -49,6 +50,13 @@
    "no_copy": 1
   },
   {
+   "fieldname": "answers",
+   "fieldtype": "Int",
+   "label": "Answers",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
    "fieldname": "quality_feedback",
    "fieldtype": "Link",
    "options": "Quality Feedback",
@@ -79,7 +87,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-25 12:00:00.000000",
+ "modified": "2026-12-26 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "ISO Compliance",
  "name": "Customer Feedback Recipient",

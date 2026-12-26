@@ -20,8 +20,10 @@ def get_context(context):
 	if not link:
 		return
 	doc = frappe.get_doc(feedback.DOCTYPE, link.parent)
-	context.feedback_request = frappe._dict(email=link.email)
-	context.year = feedback.summary(doc)
-	context.number = feedback.number
+	# a used link shows no figures and asks for another person's email
+	context.answered = link.status == "Answered"
+	context.more = frappe.utils.cint(link.answers) < feedback.ANSWERS_PER_LINK
+	context.feedback_request = frappe._dict(email="" if context.answered else link.email)
+	context.year = None if context.answered else feedback.summary(doc)
 	context.questions = feedback.questions()
 	context.top = feedback.TOP

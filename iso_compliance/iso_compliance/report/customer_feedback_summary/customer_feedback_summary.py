@@ -3,7 +3,8 @@
 
 """All customer feedback put together (SOP-004): every customer with the average of its
 contacts, each contact's answer under it with the email it came from, and one line for all
-customers, in which each customer counts once."""
+customers, in which each customer counts once. An answer from an email outside the
+customer's domains is counted and marked."""
 
 import frappe
 from frappe import _
@@ -22,10 +23,10 @@ def execute(filters=None):
 	line = lambda ratings, avg, **row: {**row, **{f"q{i}": _round(ratings.get(q)) for i, q in enumerate(questions)}, "average": _round(avg)}
 	data = []
 	for c in sorted(answered, key=lambda c: c["average"] or 0):  # the least satisfied first
-		data.append(line(c["ratings"], c["average"], who=c["customer"], indent=0, bold=1, answers=len(c["answers"]), asked=asked.pop(c["customer"], 0)))
+		data.append(line(c["ratings"], c["average"], who=c["customer"], indent=0, bold=1, answers=len(c["answers"]), check=_("{0} from another domain").format(n) if (n := sum(bool(a.other_domain) for a in c["answers"])) else "", asked=asked.pop(c["customer"], 0)))
 		for a in c["answers"]:
 			by = a.custom_submitted_by or _("{0} (entered in ERPNext)").format(a.owner)
-			data.append(line(a.ratings, a.average, who=by, indent=1, on=a.creation.date(), feedback=a.name, comments=a.comments))
+			data.append(line(a.ratings, a.average, who=by, indent=1, check=_("Other domain") if a.other_domain else "", on=a.creation.date(), feedback=a.name, comments=a.comments))
 	data += [{"who": c, "indent": 0, "answers": 0, "asked": n} for c, n in sorted(asked.items())]
 	if answered:
 		data.append(line(overall, average, who=_("All customers ({0} answered)").format(len(answered)), indent=0, bold=1,
@@ -51,7 +52,7 @@ def _asked(since, until):
 
 def _columns(questions):
 	col = lambda name, label, kind="Data", width=110, **more: {"fieldname": name, "label": label, "fieldtype": kind, "width": width, **more}
-	return [col("who", _("Customer / Answered By"), width=280), col("asked", _("Emailed"), "Int", 80), col("answers", _("Answers"), "Int", 80),
+	return [col("who", _("Customer / Answered By"), width=280), col("asked", _("Emailed"), "Int", 80), col("answers", _("Answers"), "Int", 80), col("check", _("To Check"), width=170),
 		*(col(f"q{i}", _(q), "Float", precision=1) for i, q in enumerate(questions)), col("average", _("Average"), "Float", 90, precision=1),
 		col("on", _("Date"), "Date", 100), col("feedback", _("Quality Feedback"), "Link", 130, options="Quality Feedback"),
 		col("comments", _("Comments"), width=400)]
