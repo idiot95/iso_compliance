@@ -31,3 +31,4 @@ iso_compliance.patches.qms_review_2026_12_25
 iso_compliance.patches.ncr_disposition_by_md
 iso_compliance.patches.qms_plans_2026_12_25
 iso_compliance.patches.feedback_round_2026_12_25
+iso_compliance.patches.batch_bom

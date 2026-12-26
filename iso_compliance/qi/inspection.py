@@ -145,6 +145,13 @@ def use_new_plan(doc):
 	new-format plan, else a one-off plan, and its readings are rebuilt from it."""
 	if not doc.is_new() or doc.docstatus != 0 or not doc.item_code:
 		return
+	if doc.reference_type == "Purchase Receipt" and doc.reference_name and not doc.get("bom_no"):
+		from iso_compliance.overrides.line_bom import receipt_bom
+
+		doc.bom_no = receipt_bom(doc.reference_name, doc.item_code, doc.get("child_row_reference"))
+		# ERPNext's form fills the Item's plan before the receipt is chosen: the BOM's comes first
+		if doc.bom_no and doc.quality_inspection_template == frappe.db.get_value("Item", doc.item_code, "quality_inspection_template"):
+			doc.quality_inspection_template = None
 	if doc.quality_inspection_template and is_drawing_template(doc.quality_inspection_template):
 		return
 	doc.quality_inspection_template = plan_or_one_off(doc.item_code, doc.get("bom_no"))
@@ -692,7 +699,7 @@ def start_receipt_inspection(purchase_receipt: str, row: str, sample_size: int |
 	lot = flt(item.received_stock_qty) or flt(item.stock_qty)  # sheets or metres, not the Kg bought
 	if sample_size is not None and not 1 <= cint(sample_size) <= max(1, lot):
 		frappe.throw(_("The sample must be between 1 and the lot ({0}).").format(frappe.format(lot)))
-	template = plan_or_one_off(item.item_code)
+	template = plan_or_one_off(item.item_code, item.get("custom_bom_no"))
 	qi = frappe.get_doc({
 		"doctype": QI,
 		"inspection_type": "Incoming",
@@ -700,6 +707,7 @@ def start_receipt_inspection(purchase_receipt: str, row: str, sample_size: int |
 		"reference_name": pr.name,
 		"child_row_reference": item.name,
 		"item_code": item.item_code,
+		"bom_no": item.get("custom_bom_no"),
 		"batch_no": item.get("batch_no"),
 		"sample_size": cint(sample_size) or default_sample(lot),
 		"report_date": nowdate(),

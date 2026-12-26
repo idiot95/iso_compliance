@@ -18,6 +18,7 @@ import frappe
 
 def before_insert(doc, method=None):
 	set_supplier_from_source(doc)
+	set_bom_from_work_order(doc)
 
 
 def set_supplier_from_source(doc) -> bool:
@@ -33,3 +34,13 @@ def set_supplier_from_source(doc) -> bool:
 
 	doc.supplier = supplier
 	return True
+
+
+def set_bom_from_work_order(doc):
+	"""A batch we make is of its Work Order's BOM. A bought batch takes its
+	receipt line's when the receipt posts (line_bom.receipt_to_batches)."""
+	if doc.get("custom_bom_no") or doc.get("reference_doctype") != "Work Order" or not doc.get("reference_name"):
+		return
+	wo = frappe.db.get_value("Work Order", doc.reference_name, ["production_item", "bom_no"], as_dict=True)
+	if wo and wo.production_item == doc.item:
+		doc.custom_bom_no = wo.bom_no

@@ -7,16 +7,19 @@
 frappe.ui.form.on("Purchase Receipt", {
 	refresh(frm) {
 		if (frm.is_new() || frm.doc.docstatus === 2 || !frappe.model.can_create("Quality Inspection")) return;
-		const items = [...new Set((frm.doc.items || []).map((i) => i.item_code))];
+		// the plan depends on the line's BOM, not on the item alone
+		const key = (r) => JSON.stringify([r.item_code, r.custom_bom_no || null]);
+		const keys = [...new Set((frm.doc.items || []).map(key))];
 		Promise.all(
-			items.map((item_code) =>
-				frappe
-					.call({ method: "iso_compliance.qi.inspection.drawing_template_for", args: { item_code } })
-					.then(({ message }) => [item_code, message])
-			)
+			keys.map((k) => {
+				const [item_code, bom_no] = JSON.parse(k);
+				return frappe
+					.call({ method: "iso_compliance.qi.inspection.drawing_template_for", args: { item_code, bom_no } })
+					.then(({ message }) => [k, message]);
+			})
 		).then((pairs) => {
-			const drawing = new Set(pairs.filter(([, t]) => t).map(([i]) => i));
-			const rows = (frm.doc.items || []).filter((r) => drawing.has(r.item_code));
+			const drawing = new Set(pairs.filter(([, t]) => t).map(([k]) => k));
+			const rows = (frm.doc.items || []).filter((r) => drawing.has(key(r)));
 			if (!rows.length) return;
 			frm.add_custom_button(__("Incoming inspection"), () => {
 				const call = (row, sample_size) =>
@@ -47,7 +50,7 @@ frappe.ui.form.on("Purchase Receipt", {
 							fieldtype: "Select",
 							label: __("Row"),
 							reqd: 1,
-							options: rows.map((r) => ({ value: r.name, label: `#${r.idx} ${r.item_code} · ${r.received_stock_qty || r.stock_qty} ${r.stock_uom}` })),
+							options: rows.map((r) => ({ value: r.name, label: `#${r.idx} ${r.item_code}${r.custom_bom_no ? ` · ${r.custom_bom_no}` : ""} · ${r.received_stock_qty || r.stock_qty} ${r.stock_uom}` })),
 						},
 					],
 					primary_action_label: __("Inspect"),
