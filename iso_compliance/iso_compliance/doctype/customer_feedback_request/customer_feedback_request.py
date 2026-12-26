@@ -1,12 +1,70 @@
 # Copyright (c) 2026, Hatim Carbon Co. Pvt. Ltd. and contributors
 # For license information, please see license.txt
 
+import frappe
+from frappe import _
 from frappe.model.document import Document
 
+from iso_compliance import feedback
 from iso_compliance.utils import close_tasks
 
 
 class CustomerFeedbackRequest(Document):
-	def on_update(self):
-		if self.status in ("Answered", "Skipped"):
-			close_tasks(self.doctype, self.name)
+	"""One round of customer feedback. The wizard edits it until it is sent; after that only feedback.py writes."""
+
+	def before_insert(self):
+		if not self.questions:
+			for q in feedback.usual_questions():
+				self.append("questions", q)
+		self.message = self.message or feedback.default_message()
+
+	def validate(self):
+		if not self.flags.by_system:
+			before = frappe.db.get_value(self.doctype, self.name, ["status", "sent_on", "expires_on"], as_dict=True) if not self.is_new() else None
+			if before and before.status not in feedback.OPEN:
+				frappe.throw(_("This round is {0}. It can no longer be changed.").format(_(before.status)))
+			self.update(before or {"status": "Draft", "sent_on": None, "expires_on": None})  # changed by the buttons, not by saving
+		if self.kind == "Ad hoc":
+			self.repeat_every = "Does not repeat"
+		self._check_questions()
+		self._check_recipients()
+
+	def _check_questions(self):
+		seen = set()
+		for q in self.questions:
+			q.label, q.question = (q.label or "").strip(), (q.question or "").strip()
+			if q.label.lower() in seen:
+				frappe.throw(_("Two questions have the short name {0}. The results need a different one for each.").format(frappe.bold(q.label)))
+			seen.add(q.label.lower())
+			if q.answer_type == "Choose One" and len(set(feedback.choices(q))) < 2:
+				frappe.throw(_("{0}: write at least two choices, one on each line.").format(frappe.bold(q.label)))
+
+	def _check_recipients(self):
+		"""Only customers supplied to since the last round, each with its own addresses once."""
+		if not self.recipients:
+			return
+		allowed = set(feedback.supplied(self.supplied_from, self.supplied_until)) if self.supplied_until else set()
+		known = {r.customer: r for r in reversed(self.recipients) if r.stats_from}
+		seen = set()
+		for r in self.recipients:
+			if r.customer not in allowed:
+				frappe.throw(_("Row {0}: nothing was supplied to {1} since the last round.").format(r.idx, frappe.bold(r.customer)))
+			r.email = (r.email or "").strip().lower()
+			if r.email and (r.customer, r.email) in seen:
+				frappe.throw(_("Row {0}: {1} is in the list twice.").format(r.idx, frappe.bold(r.email)))
+			seen.add((r.customer, r.email))
+			if not r.stats_from:  # an address added by hand
+				same = known.get(r.customer)
+				r.stats_from = same.stats_from if same else feedback._figures_from(r.customer, self)
+				r.assigned_to = r.assigned_to or (same and same.assigned_to)
+
+	def check_ready(self):
+		if not self.questions:
+			frappe.throw(_("Add at least one question."))
+		if self.supplied_until and not any(r.send and r.email for r in self.recipients):
+			frappe.throw(_("No customer is ticked with an email address."))
+
+	def on_trash(self):
+		if self.status not in (*feedback.OPEN, "Cancelled"):
+			frappe.throw(_("This round was sent. Its answers belong to it."))
+		close_tasks(self.doctype, self.name)

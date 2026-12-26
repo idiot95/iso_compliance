@@ -200,6 +200,11 @@ def ensure_feedback_scale():
 	if frappe.get_meta("Quality Feedback Parameter").get_field("rating").options != options:
 		make_property_setter("Quality Feedback Parameter", "rating", "options", options, "Text", validate_fields_for_doctype=False)
 		frappe.db.commit()
+	# a feedback round may also ask for a yes or no, a choice or a written answer (custom_answer)
+	if frappe.get_meta("Quality Feedback Parameter").get_field("rating").reqd:
+		make_property_setter("Quality Feedback Parameter", "rating", "reqd", 0, "Check", validate_fields_for_doctype=False)
+		make_property_setter("Quality Feedback Parameter", "rating", "mandatory_depends_on", "eval:!doc.custom_answer", "Code", validate_fields_for_doctype=False)
+		frappe.db.commit()
 
 
 def ensure_desk_registration():

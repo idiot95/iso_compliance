@@ -374,10 +374,13 @@ scheduler_events = {
 	"daily": [
 		"iso_compliance.tasks.create_due_supplier_evaluations",
 		"iso_compliance.training.assign_due",
-		"iso_compliance.feedback.prepare_round",
-		"iso_compliance.feedback.send_due_round",
 		"iso_compliance.overrides.management_review.create_due_review",
 	],
+	# SOP-004: customer feedback rounds go out in working hours, and are followed while they are sending.
+	"cron": {
+		"0 10 * * *": ["iso_compliance.feedback.run_due"],
+		"*/10 * * * *": ["iso_compliance.feedback.sync"],
+	},
 }
 
 # scheduler_events = {

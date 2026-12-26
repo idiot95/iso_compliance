@@ -91,6 +91,17 @@
  },
  {
   "doctype": "Custom Field",
+  "name": "Quality Feedback Parameter-custom_answer",
+  "dt": "Quality Feedback Parameter",
+  "fieldname": "custom_answer",
+  "fieldtype": "Small Text",
+  "label": "Answer",
+  "insert_after": "rating",
+  "in_list_view": 1,
+  "module": "ISO Compliance"
+ },
+ {
+  "doctype": "Custom Field",
   "name": "Supplier-custom_qms_section",
   "dt": "Supplier",
   "fieldname": "custom_qms_section",

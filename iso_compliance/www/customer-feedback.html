@@ -21,6 +21,10 @@
 .cf-scale input:checked + span { background: #456b33; border-color: #456b33; color: #fff; font-weight: 600; }
 .cf-scale input:focus-visible + span { outline: 3px solid #456b33; outline-offset: 2px; }
 .cf textarea.form-control { width: 100%; margin-top: .5rem; height: 48px; min-height: 48px; font-size: 1rem; }
+.cf-list { flex-direction: column; }
+.cf-list span { justify-content: flex-start; padding: 0 1rem; }
+.cf textarea.cf-value { height: auto; min-height: 96px; }
+.cf-preview { background: #fff1d6; color: #1f211d; padding: .75rem 1rem; text-align: center; }
 .cf #cf-email { min-height: 48px; font-size: 1rem; margin-bottom: 1rem; }
 .cf label[for="cf-email"] { font-weight: 600; }
 .cf .btn.btn-primary { min-height: 48px; padding: 0 1.5rem; background: #456b33; border-color: #456b33; color: #fff; }
@@ -30,11 +34,12 @@
 </style>
 {% endblock %}
 {% block navbar %}
+{% if preview %}<div class="cf-preview">{{ _("Preview. Nothing you enter here is saved.") }}</div>{% endif %}
 <div class="cf-top"><div class="cf-in"><img src="/assets/iso_compliance/images/hcc-wordmark.jpg" width="412" height="121" alt="Hatim Carbon Company Private Limited"></div></div>
 {% if year %}
 <div class="cf-hero" id="cf-hero"><div class="cf-in">
 	<h1>{{ _("How did we do?") }}</h1>
-	<p>{{ year.customer | e }}{% if year.totals %}, {{ _("your last 12 months with us:") }}{% endif %}</p>
+	<p>{{ year.customer | e }}{% if year.totals %}, {{ _("your supplies from us, {0}:").format(year.period) }}{% endif %}</p>
 	<div class="cf-stats">{% for n, label in year.totals %}<div><b>{{ n }}</b>{{ label }}</div>{% endfor %}</div>
 </div></div>
 {% endif %}
@@ -54,16 +59,22 @@
 		{% endif %}
 	</div>
 	<form id="cf-form" novalidate{% if answered %} hidden{% endif %}>
-		<p>{{ _("1 is poor, 6 is excellent.") }}</p>
+		{% if rated %}<p>{{ _("1 is poor, 6 is excellent.") }}</p>{% endif %}
 		{% for q in questions %}
-		<fieldset>
-			<legend>{{ _(q) | e }}</legend>
-			<div class="cf-scale">
-				{% for n in range(1, top + 1) %}
-				<label><input type="radio" name="{{ q | e }}" value="{{ n }}"><span>{{ n }}</span></label>
+		<fieldset data-name="{{ q.name | e }}" data-required="{{ q.required }}"{% if q.type == "Rating" %} data-rating="1"{% endif %}>
+			<legend>{{ q.text | e }}{% if not q.required %} <small>({{ _("optional") }})</small>{% endif %}</legend>
+			{% if q.type == "Written" %}
+			<textarea class="form-control cf-value" rows="3" maxlength="1000" aria-label="{{ q.text | e }}"></textarea>
+			{% else %}
+			<div class="cf-scale{% if q.type == 'Choose One' %} cf-list{% endif %}">
+				{% for c in q.choices %}
+				<label><input type="radio" class="cf-value" name="{{ q.name | e }}" value="{{ c | e }}"><span>{{ c | e }}</span></label>
 				{% endfor %}
 			</div>
-			<textarea class="form-control" rows="1" maxlength="1000" aria-label="{{ _('Comment on') }} {{ _(q) | e }}" placeholder="{{ _('Comment (optional)') }}"></textarea>
+			{% endif %}
+			{% if q.comment and q.type != "Written" %}
+			<textarea class="form-control cf-comment" rows="1" maxlength="1000" aria-label="{{ _('Comment on') }} {{ q.text | e }}" placeholder="{{ _('Comment (optional)') }}"></textarea>
+			{% endif %}
 		</fieldset>
 		{% endfor %}
 		<label for="cf-email">{{ _("Your email address") }}</label>
@@ -81,8 +92,8 @@ frappe.ready(() => {
 	if (!form) return;
 	const query = new URLSearchParams(window.location.search);
 	const key = query.get("key");
-	// a number tapped in the email: the first question, already answered
-	const rated = [...form.querySelector("fieldset").querySelectorAll("input")].find((i) => i.value === query.get("r"));
+	// a number tapped in the email: the first rated question, already answered
+	const rated = [...form.querySelectorAll("fieldset[data-rating] input")].find((i) => i.value === query.get("r"));
 	if (rated) rated.checked = true;
 	const error = document.getElementById("cf-error");
 	const done = document.getElementById("cf-done");
@@ -101,10 +112,11 @@ frappe.ready(() => {
 		e.preventDefault();
 		error.textContent = "";
 		const sets = [...form.querySelectorAll("fieldset")];
-		const missing = sets.find((s) => !s.querySelector("input:checked"));
+		const value = (s) => (s.querySelector("input:checked") || s.querySelector("textarea.cf-value") || { value: "" }).value.trim();
+		const missing = sets.find((s) => s.dataset.required === "1" && !value(s));
 		if (missing) {
-			error.textContent = "{{ _('Please rate every line from 1 to 6.') }}";
-			missing.querySelector("input").focus();
+			error.textContent = "{{ _('Please answer:') }} " + missing.querySelector("legend").textContent.trim();
+			missing.querySelector(".cf-value").focus();
 			return;
 		}
 		if (!email.value.trim() || !email.checkValidity()) {
@@ -112,9 +124,13 @@ frappe.ready(() => {
 			email.focus();
 			return;
 		}
+		if (!key) {
+			error.textContent = "{{ _('This is only a preview.') }}";
+			return;
+		}
 		const button = form.querySelector("button");
 		button.disabled = true;
-		const answers = sets.map((s) => ({ rating: s.querySelector("input:checked").value, comment: s.querySelector("textarea").value }));
+		const answers = Object.fromEntries(sets.map((s) => [s.dataset.name, { value: value(s), comment: (s.querySelector(".cf-comment") || { value: "" }).value }]));
 		frappe.call({
 			method: "iso_compliance.feedback.submit",
 			type: "POST",

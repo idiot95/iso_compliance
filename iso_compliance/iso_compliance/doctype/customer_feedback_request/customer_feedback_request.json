@@ -5,20 +5,43 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
+  "tab_round",
   "naming_series",
-  "customer",
-  "cb1",
+  "title",
+  "kind",
+  "cb_round",
+  "send_on",
+  "repeat_every",
+  "sb_state",
   "status",
-  "assigned_to",
   "sent_on",
   "expires_on",
-  "issue",
-  "sb0",
+  "cb_state",
+  "supplied_from",
+  "supplied_until",
+  "tab_customers",
+  "customers_html",
   "recipients",
-  "sb1",
-  "deliveries"
+  "tab_questions",
+  "questions_html",
+  "questions",
+  "use_for_later",
+  "tab_email",
+  "subject",
+  "message",
+  "cb_email",
+  "email_html",
+  "tab_review",
+  "review_html",
+  "next_round",
+  "next_round_date"
  ],
  "fields": [
+  {
+   "fieldname": "tab_round",
+   "fieldtype": "Tab Break",
+   "label": "Round"
+  },
   {
    "fieldname": "naming_series",
    "fieldtype": "Select",
@@ -29,37 +52,57 @@
    "reqd": 1
   },
   {
-   "fieldname": "customer",
-   "fieldtype": "Link",
-   "label": "Customer",
-   "options": "Customer",
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Name of the Round",
    "reqd": 1,
-   "in_list_view": 1,
-   "in_standard_filter": 1,
-   "set_only_once": 1
+   "in_list_view": 1
   },
   {
-   "fieldname": "cb1",
+   "fieldname": "kind",
+   "fieldtype": "Select",
+   "label": "Kind",
+   "options": "Planned\nAd hoc",
+   "default": "Ad hoc",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "cb_round",
    "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "send_on",
+   "fieldtype": "Date",
+   "label": "Send On",
+   "in_list_view": 1,
+   "no_copy": 1,
+   "description": "It goes out by itself at 10 in the morning of this day, once scheduled."
+  },
+  {
+   "fieldname": "repeat_every",
+   "fieldtype": "Select",
+   "label": "Repeat",
+   "options": "Does not repeat\nEvery 3 months\nEvery 4 months\nEvery 6 months\nEvery 12 months",
+   "default": "Every 6 months",
+   "depends_on": "eval:doc.kind=='Planned'",
+   "description": "The next round is made when this one is sent."
+  },
+  {
+   "fieldname": "sb_state",
+   "fieldtype": "Section Break"
   },
   {
    "fieldname": "status",
    "fieldtype": "Select",
    "label": "Status",
-   "options": "To Send\nSent\nAnswered\nSkipped",
-   "default": "To Send",
-   "read_only": 1,
+   "options": "Draft\nScheduled\nSending\nPaused\nSent\nCancelled",
+   "default": "Draft",
    "in_list_view": 1,
    "in_standard_filter": 1,
+   "read_only": 1,
    "no_copy": 1
-  },
-  {
-   "fieldname": "assigned_to",
-   "fieldtype": "Link",
-   "label": "Sales Executive",
-   "options": "User",
-   "in_list_view": 1,
-   "in_standard_filter": 1
   },
   {
    "fieldname": "sent_on",
@@ -71,43 +114,117 @@
   {
    "fieldname": "expires_on",
    "fieldtype": "Date",
-   "label": "Link Works Until",
+   "label": "Links Work Until",
    "read_only": 1,
    "no_copy": 1
   },
   {
-   "fieldname": "issue",
-   "fieldtype": "Link",
-   "label": "Issue",
-   "options": "Issue",
+   "fieldname": "cb_state",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "supplied_from",
+   "fieldtype": "Date",
+   "label": "Supplied After",
+   "description": "The end of the round before.",
    "read_only": 1,
    "no_copy": 1
   },
   {
-   "fieldname": "sb0",
-   "fieldtype": "Section Break",
-   "label": "Send To"
+   "fieldname": "supplied_until",
+   "fieldtype": "Date",
+   "label": "Supplied Until",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "tab_customers",
+   "fieldtype": "Tab Break",
+   "label": "Customers"
+  },
+  {
+   "fieldname": "customers_html",
+   "fieldtype": "HTML"
   },
   {
    "fieldname": "recipients",
    "fieldtype": "Table",
+   "label": "Send To",
    "options": "Customer Feedback Recipient",
-   "description": "Each contact gets their own email and link."
+   "no_copy": 1
   },
   {
-   "fieldname": "sb1",
-   "fieldtype": "Section Break",
-   "label": "Deliveries Shown to the Customer"
+   "fieldname": "tab_questions",
+   "fieldtype": "Tab Break",
+   "label": "Questions"
   },
   {
-   "fieldname": "deliveries",
+   "fieldname": "questions_html",
+   "fieldtype": "HTML"
+  },
+  {
+   "fieldname": "questions",
    "fieldtype": "Table",
-   "options": "Customer Feedback Delivery",
-   "read_only": 1
+   "label": "Questions",
+   "options": "Customer Feedback Question",
+   "hidden": 1
+  },
+  {
+   "fieldname": "use_for_later",
+   "fieldtype": "Check",
+   "label": "Use these questions for later rounds too"
+  },
+  {
+   "fieldname": "tab_email",
+   "fieldtype": "Tab Break",
+   "label": "Email"
+  },
+  {
+   "fieldname": "subject",
+   "fieldtype": "Data",
+   "label": "Subject",
+   "default": "Your feedback on our supplies"
+  },
+  {
+   "fieldname": "message",
+   "fieldtype": "Text",
+   "label": "Message"
+  },
+  {
+   "fieldname": "cb_email",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "email_html",
+   "fieldtype": "HTML"
+  },
+  {
+   "fieldname": "tab_review",
+   "fieldtype": "Tab Break",
+   "label": "Review"
+  },
+  {
+   "fieldname": "review_html",
+   "fieldtype": "HTML"
+  },
+  {
+   "fieldname": "next_round",
+   "fieldtype": "Select",
+   "label": "Next Planned Round",
+   "options": "\nKeep\nMove\nOther",
+   "hidden": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "next_round_date",
+   "fieldtype": "Date",
+   "label": "New Date",
+   "hidden": 1,
+   "no_copy": 1
   }
  ],
  "links": [],
- "modified": "2026-12-25 12:00:00.000000",
+ "modified": "2026-12-26 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "ISO Compliance",
  "name": "Customer Feedback Request",
@@ -138,12 +255,10 @@
   {
    "role": "Sales User",
    "read": 1,
-   "write": 1,
    "print": 1,
    "report": 1,
    "email": 1,
-   "share": 1,
-   "create": 1
+   "share": 1
   },
   {
    "role": "Quality Manager",
@@ -156,7 +271,8 @@
  "sort_order": "DESC",
  "states": [],
  "autoname": "naming_series:",
- "title_field": "customer",
- "search_fields": "customer,status",
- "track_changes": 1
+ "title_field": "title",
+ "search_fields": "title,status",
+ "track_changes": 1,
+ "show_title_field_in_link": 1
 }

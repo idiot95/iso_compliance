@@ -1,6 +1,7 @@
 // SOP-004: all customer feedback together, with each contact's answer under their customer.
 frappe.query_reports["Customer Feedback Summary"] = {
 	filters: [
+		{ fieldname: "round", label: __("Round"), fieldtype: "Link", options: "Customer Feedback Request" },
 		{ fieldname: "from_date", label: __("From"), fieldtype: "Date", default: frappe.datetime.add_months(frappe.datetime.get_today(), -12) },
 		{ fieldname: "to_date", label: __("To"), fieldtype: "Date", default: frappe.datetime.get_today() },
 	],

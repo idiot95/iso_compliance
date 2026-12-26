@@ -16,9 +16,9 @@ from iso_compliance import feedback
 def execute(filters=None):
 	filters = frappe._dict(filters or {})
 	since, until = filters.from_date or add_years(nowdate(), -1), filters.to_date or nowdate()
-	answered, overall, average = feedback.results(since, until)
-	questions = feedback.questions()
-	asked = _asked(since, until)
+	answered, overall, average = feedback.results(since, until, filters.round)
+	questions = list(overall)  # every rated question asked in the period
+	asked = _asked(since, until, filters.round)
 
 	line = lambda ratings, avg, **row: {**row, **{f"q{i}": _round(ratings.get(q)) for i, q in enumerate(questions)}, "average": _round(avg)}
 	data = []
@@ -40,13 +40,12 @@ def _round(value):
 	return flt(value, 1) if value else None
 
 
-def _asked(since, until):
-	"""{customer: contacts emailed} for the requests sent in the period."""
-	names = {r.name: r.customer for r in frappe.get_all(feedback.DOCTYPE, filters=[["sent_on", ">=", since], ["sent_on", "<", frappe.utils.add_days(until, 1)]],
-		fields=["name", "customer"])}
+def _asked(since, until, name=None):
+	"""{customer: contacts emailed} for the rounds sent in the period."""
+	rounds = [name] if name else frappe.get_all(feedback.DOCTYPE, filters=[["sent_on", ">=", since], ["sent_on", "<", frappe.utils.add_days(until, 1)]], pluck="name")
 	out = {}
-	for parent in frappe.get_all(feedback.RECIPIENT, filters={"parent": ["in", list(names) or [""]], "status": ["in", ["Sent", "Answered"]]}, pluck="parent"):
-		out[names[parent]] = out.get(names[parent], 0) + 1
+	for customer in frappe.get_all(feedback.RECIPIENT, filters={"parent": ["in", rounds or [""]], "sent_on": ["is", "set"]}, pluck="customer"):
+		out[customer] = out.get(customer, 0) + 1
 	return out
 
 

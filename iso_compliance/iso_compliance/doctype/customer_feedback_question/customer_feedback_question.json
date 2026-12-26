@@ -1,0 +1,70 @@
+{
+ "actions": [],
+ "creation": "2026-12-26 20:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "label",
+  "question",
+  "answer_type",
+  "options",
+  "required",
+  "comment"
+ ],
+ "fields": [
+  {
+   "fieldname": "label",
+   "fieldtype": "Data",
+   "label": "Short Name",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "Used in the results. Keep it when only the wording changes."
+  },
+  {
+   "fieldname": "question",
+   "fieldtype": "Small Text",
+   "label": "Question",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "answer_type",
+   "fieldtype": "Select",
+   "label": "Answer",
+   "options": "Rating\nYes or No\nChoose One\nWritten",
+   "default": "Rating",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "options",
+   "fieldtype": "Small Text",
+   "label": "Choices",
+   "description": "One on each line."
+  },
+  {
+   "fieldname": "required",
+   "fieldtype": "Check",
+   "label": "Must Answer",
+   "default": "1"
+  },
+  {
+   "fieldname": "comment",
+   "fieldtype": "Check",
+   "label": "Comment Box",
+   "default": "1"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-26 20:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "ISO Compliance",
+ "name": "Customer Feedback Question",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1
+}
