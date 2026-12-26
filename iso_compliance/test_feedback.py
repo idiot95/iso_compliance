@@ -390,11 +390,11 @@ class TestFeedback(IntegrationTestCase):
 			self.assertRaisesRegex(frappe.ValidationError, "in the list twice", draft.save)
 
 	def as_one(self, *customers):
-		group = self.make("Customer Group", customer_group_name="TF Group", custom_ask_as_one=1)
+		parent = self.make("Parent Company", company_name="TF Group")
 		for c in customers:
-			frappe.db.set_value("Customer", c, "customer_group", group)
+			frappe.db.set_value("Customer", c, "custom_parent_company", parent)
 
-	def test_companies_managed_as_one_are_asked_as_one(self):
+	def test_customers_of_one_parent_company_are_asked_as_one(self):
 		self.deliver(self.a, 10, qty=3)
 		self.deliver(self.b, 10, qty=4)
 		self.deliver(self.c, 10, qty=5)
@@ -421,26 +421,30 @@ class TestFeedback(IntegrationTestCase):
 		nxt = frappe.get_doc({"doctype": DOCTYPE, "supplied_from": doc.supplied_until})
 		self.assertEqual(getdate(feedback._figures_from([self.a], nxt)), getdate(doc.supplied_until))
 
-	def test_an_ordinary_customer_group_is_not_asked_as_one(self):
-		self.deliver(self.a, 10)
-		self.deliver(self.b, 10)
-		self.as_one(self.a, self.b)
-		frappe.db.set_value("Customer Group", "TF Group", "custom_ask_as_one", 0)
-		self.assertEqual({r.company for r in self.round().recipients}, {self.a, self.b})
+	def test_the_patch_sets_adani_and_leaves_what_is_set(self):
+		from iso_compliance.patches import parent_companies
 
-	def test_the_patch_gives_adani_its_own_group(self):
-		from iso_compliance.patches import customer_groups_asked_as_one as patch_groups
+		adani, other = self.customer("Adani TF One", "x@adani.test"), self.customer("Adanix TF", "x@wind.test")
+		theirs = self.customer("Suzlon TF")
+		frappe.db.set_value("Customer", theirs, "custom_parent_company", self.make("Parent Company", company_name="TF Other"))
+		parent_companies._parents()
+		parent_companies._parents()
+		self.assertEqual([feedback.asked_as(c) for c in (adani, other, theirs)], ["Adani", "Adanix TF", "TF Other"])
 
-		if not frappe.db.exists("Customer Group", patch_groups.WIND):
-			self.make("Customer Group", customer_group_name=patch_groups.WIND)
-		adani, other = self.customer("Adani TF One", "x@adani.test"), self.customer("TF Wind", "x@wind.test")
-		frappe.db.set_value("Customer", {"name": ["in", [adani, other]]}, "customer_group", patch_groups.WIND)
-		patch_groups._groups()
-		patch_groups._groups()
-		self.assertEqual(frappe.db.get_value("Customer", adani, "customer_group"), "Adani")
-		self.assertEqual(frappe.db.get_value("Customer", other, "customer_group"), patch_groups.WIND)
-		self.assertEqual({frappe.db.get_value("Customer Group", g, "parent_customer_group") for g in ("Adani", "Suzlon", patch_groups.WIND)}, {"Wind Energy"})
-		self.assertEqual(feedback.asked_as(adani), "Adani")
+	def test_the_results_of_a_round(self):
+		doc = self.sent(questions=[{"question": "Grade", "answer_type": "Rating", "comment": 1}, {"question": "Again", "answer_type": "Yes or No"}, {"question": "Else", "answer_type": "Written", "required": 0}])
+		grade, again, other = [q.name for q in doc.questions]
+		rows = {r.email: r for r in doc.recipients}
+		for email, rating, yes, text in (("buyer@alpha.test", "6", "Yes", ""), ("works@alpha.test", "2", "No", "Late"), ("buyer@beta.test", "6", "Yes", "")):
+			said = json.dumps({grade: {"value": rating, "comment": "c"}, again: {"value": yes}, other: {"value": text}})
+			feedback._record(doc, rows[email].customer, feedback.read_answers(doc, said), "Survey", email)
+		got = feedback.round_results(doc.name)
+		self.assertEqual((got["average"], got["answered"], got["asked"], got["answers"]), (5.0, 2, 2, 3))  # Alpha 4, Beta 6
+		self.assertEqual((got["questions"][0]["average"], got["questions"][0]["low"]), (5.0, 1))
+		self.assertEqual(got["questions"][1]["choices"], [["Yes", 2], ["No", 1]])
+		self.assertEqual([(c["customer"], c["average"], c["low"]) for c in got["customers"]], [(self.a, 4.0, True), (self.b, 6.0, False)])
+		self.assertEqual([c["text"] for c in got["comments"] if c["question"] == "Else"], ["Late"])
+		self.assertEqual(got["comments"][0]["rating"], 2)
 
 	def test_an_address_emailed_lately_starts_unticked(self):
 		self.sent()

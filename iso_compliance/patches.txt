@@ -37,4 +37,4 @@ iso_compliance.patches.feedback_twice_a_year
 iso_compliance.patches.private_files_2026_12_26
 iso_compliance.patches.sop_history_short
 iso_compliance.patches.feedback_rounds
-iso_compliance.patches.customer_groups_asked_as_one
+iso_compliance.patches.parent_companies

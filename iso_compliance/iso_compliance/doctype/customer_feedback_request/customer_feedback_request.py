@@ -46,7 +46,7 @@ class CustomerFeedbackRequest(Document):
 	def _check_recipients(self):
 		"""Only customers supplied to since the last round, and every address once."""
 		allowed = set(feedback.supplied(self.supplied_from, self.supplied_until))
-		groups = feedback.company_groups()
+		parents = feedback.parent_companies()
 		known = {r.company: r for r in reversed(self.recipients) if r.company}
 		seen = set()
 		for r in self.recipients:
@@ -57,11 +57,11 @@ class CustomerFeedbackRequest(Document):
 				frappe.throw(_("Row {0}: {1} is in the list twice. An address gets one email.").format(r.idx, frappe.bold(r.email)))
 			seen.add(r.email)
 			if not r.company or r.customer not in (r.covers or "").splitlines():  # added or changed by hand
-				r.company = feedback.asked_as(r.customer, groups)
+				r.company = feedback.asked_as(r.customer, parents)
 				if same := known.get(r.company):
 					r.stats_from, r.covers, r.assigned_to = same.stats_from, same.covers, r.assigned_to or same.assigned_to
 				else:
-					r.update(feedback._about(r.company, [r.customer], self, groups))
+					r.update(feedback._about(r.company, [r.customer], self, parents))
 
 	def check_ready(self):
 		if not self.questions:

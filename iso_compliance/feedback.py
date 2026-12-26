@@ -4,8 +4,8 @@
 """Customer feedback in rounds (SOP-004, Abdeali 25 and 26 Dec 2026).
 
 A Customer Feedback Request is one round: its send date, its questions, its email, and one
-row per contact of every customer supplied to since the round before. Companies whose
-Customer Group is marked Managed as One Company (Adani, Suzlon) are asked as one, and an address gets one email.
+row per contact of every customer supplied to since the round before. Customers with
+the same Parent Company (Adani, Suzlon) are asked as one, and an address gets one email.
 
     run_due()       daily at 10: fills a round's list a week before its date, reminds the day before, sends on the day.
                     The very first round is sent by a person.
@@ -107,17 +107,17 @@ def is_stale(doc):
 
 def fill(doc):
 	"""Every customer supplied to since the last round, up to yesterday (the first time: in a year).
-	Companies managed as one are asked as one. An address is in the list once, whoever it buys for.
+	Customers with the same Parent Company are asked as one. An address is in the list once, whoever it buys for.
 	What was already ticked, assigned or added for a customer that is still in the list stays."""
 	last = _last_round(doc)
 	until = add_days(nowdate(), -1)
 	doc.supplied_from, doc.supplied_until = last.supplied_until if last else add_days(until, -365), until
-	groups = company_groups()
+	parents = parent_companies()
 	kept, companies = {}, {}
 	for row in doc.recipients:
-		kept.setdefault(asked_as(row.customer, groups), {})[(row.email or "").lower()] = row
+		kept.setdefault(asked_as(row.customer, parents), {})[(row.email or "").lower()] = row
 	for customer in supplied(doc.supplied_from, doc.supplied_until):
-		companies.setdefault(asked_as(customer, groups), []).append(customer)
+		companies.setdefault(asked_as(customer, parents), []).append(customer)
 	doc.set("recipients", [])
 	taken, recent = set(), emailed_lately(doc.name)
 	for company, members in sorted(companies.items()):
@@ -127,7 +127,7 @@ def fill(doc):
 		for customer in members:
 			for email in _emails_of(customer):
 				of.setdefault(email, customer)
-		about = _about(company, members, doc, groups)
+		about = _about(company, members, doc, parents)
 		for email in [e for e in of if e not in taken] or [""]:
 			old = mine.get(email)
 			taken.add(email)
@@ -135,22 +135,21 @@ def fill(doc):
 				"send": old.send if old else int((not mine or any(r.send for r in mine.values())) and email not in recent)})
 
 
-def company_groups():
-	"""{customer: its Customer Group} for the groups marked Managed as One Company, for example Adani."""
-	groups = frappe.get_all("Customer Group", filters={"custom_ask_as_one": 1, "is_group": 0}, pluck="name")
-	return dict(frappe.get_all("Customer", filters={"customer_group": ["in", groups or [""]]}, fields=["name", "customer_group"], as_list=True))
+def parent_companies():
+	"""{customer: its Parent Company}, for those that have one."""
+	return dict(frappe.get_all("Customer", filters={"custom_parent_company": ["is", "set"]}, fields=["name", "custom_parent_company"], as_list=True))
 
 
-def asked_as(customer, groups=None):
-	"""Its group where that is managed as one, else its own name. "Tata Steel Limited - 1" is our own numbering of the same company."""
-	return (company_groups() if groups is None else groups).get(customer) or re.sub(r" - \d+$", "", customer)
+def asked_as(customer, parents=None):
+	"""Its Parent Company, else its own name. "Tata Steel Limited - 1" is our own numbering of the same company."""
+	return (parent_companies() if parents is None else parents).get(customer) or re.sub(r" - \d+$", "", customer)
 
 
-def _about(company, members, doc, groups=None):
+def _about(company, members, doc, parents=None):
 	"""From when a company's figures count, and which customers they add up."""
 	since = _figures_from(members, doc)
-	groups = company_groups() if groups is None else groups
-	return {"stats_from": since, "covers": "\n".join(c for c in supplied(since, doc.supplied_until) if asked_as(c, groups) == company)}
+	parents = parent_companies() if parents is None else parents
+	return {"stats_from": since, "covers": "\n".join(c for c in supplied(since, doc.supplied_until) if asked_as(c, parents) == company)}
 
 
 def emailed_lately(name=None):
@@ -180,7 +179,7 @@ def _figures_from(members, doc):
 
 
 def answered(name):
-	"""Customers with an answer in this round, however it came. One answer counts for the whole group."""
+	"""Customers with an answer in this round, however it came. One answer counts for the whole Parent Company."""
 	got = set(frappe.get_all("Quality Feedback", filters={"custom_feedback_request": name, "document_type": "Customer"}, pluck="document_name"))
 	for covers in frappe.get_all(RECIPIENT, filters={"parenttype": DOCTYPE, "parent": name}, pluck="covers", distinct=True):
 		if got & set((covers or "").splitlines()):
@@ -708,6 +707,36 @@ def progress(name):
 	return {"status": frappe.db.get_value(DOCTYPE, name, "status"), "rows": rows, "answered": sorted(answered(name))}
 
 
+@frappe.whitelist()
+def round_results(name):
+	"""The answers of one round put together, for the Results step."""
+	doc = frappe.get_doc(DOCTYPE, name)
+	doc.check_permission("read")
+	customers, ratings, average = results(nowdate(), request=name)
+	asked = {r.company for r in doc.recipients if r.send and r.email}
+	questions = []
+	for q in doc.questions:
+		row = {"question": q.question, "type": q.answer_type, "average": ratings.get(q.label)}
+		if q.answer_type == "Rating":
+			given = [c["ratings"][q.label] for c in customers if c["ratings"].get(q.label)]
+			row.update({"customers": len(given), "low": sum(any(a.ratings.get(q.label, TOP) <= LOW for a in c["answers"]) for c in customers)})
+		elif q.answer_type != "Written":
+			said = [p.custom_answer for c in customers for a in c["answers"] for p in a.points if p.parameter == q.label and p.custom_answer]
+			row["choices"] = [[c, said.count(c)] for c in choices(q)]
+		questions.append(row)
+	comments = [{"customer": c["customer"], "by": a.custom_submitted_by or a.owner, "question": p.parameter, "rating": cint(p.rating), "feedback": a.name,
+		"text": ". ".join(t for t in (written.get(p.parameter) and p.custom_answer, strip_html((p.feedback or "").replace("<br>", " ")).strip()) if t)}
+		for written in [{q.label: q.answer_type == "Written" for q in doc.questions}] for c in customers for a in c["answers"] for p in a.points]
+	return {
+		"average": average, "answered": len(customers), "asked": len(asked | {c["customer"] for c in customers}), "answers": sum(len(c["answers"]) for c in customers),
+		"questions": questions,
+		"customers": [{"customer": c["customer"], "average": c["average"], "low": any(v <= LOW for a in c["answers"] for v in a.ratings.values()),
+			"answers": [{"name": a.name, "by": a.custom_submitted_by or a.owner, "average": a.average, "phone": a.custom_mode == "Phone", "other_domain": a.other_domain} for a in c["answers"]]}
+			for c in sorted(customers, key=lambda c: c["average"] or 0)],
+		"comments": sorted((c for c in comments if c["text"]), key=lambda c: c["rating"] or TOP),
+	}
+
+
 def _contact(name, row):
 	"""One row of a round that has gone out, for a manager or the Sales Executive it belongs to."""
 	doc = frappe.get_doc(DOCTYPE, name)
@@ -891,7 +920,7 @@ def _close_when_done(name, seller):
 
 def results(since, until=None, request=None):
 	"""([{customer, answers: [{...}], ratings: {question: average}, average}], {question: average}, average).
-	A customer is a company, or a group managed as one. Its contacts are averaged first, so it counts once however many of its people answered.
+	A customer is a company, or a Parent Company. Its contacts are averaged first, so it counts once however many of its people answered.
 	An answer from an email outside the customer's own domains counts, with other_domain set."""
 	until = until or nowdate()
 	rows = frappe.get_all("Quality Feedback", filters=[["template", "like", f"{TEMPLATE}%"], ["document_type", "=", "Customer"],
@@ -901,7 +930,7 @@ def results(since, until=None, request=None):
 	for r in frappe.get_all("Quality Feedback Parameter", filters={"parenttype": "Quality Feedback", "parent": ["in", [r.name for r in rows] or [""]]},
 			fields=["parent", "parameter", "rating", "feedback", "custom_answer"], order_by="idx"):
 		given.setdefault(r.parent, []).append(r)
-	invited, groups = {}, company_groups()
+	invited, parents = {}, parent_companies()
 	for r in frappe.get_all(RECIPIENT, filters={"parenttype": DOCTYPE, "parent": ["in", [r.custom_feedback_request for r in rows if r.custom_feedback_request] or [""]]},
 			fields=["parent", "customer", "covers", "email"]):
 		for customer in {r.customer, *(r.covers or "").splitlines()} if r.email else ():
@@ -914,7 +943,8 @@ def results(since, until=None, request=None):
 		r.average = _mean(r.ratings.values())
 		said = [(p.parameter, ". ".join(t for t in ((p.custom_answer or "").strip(), strip_html(p.feedback or "").strip()) if t)) for p in points]
 		r.comments = "; ".join(f"{q}: {text}" for q, text in said if text)
-		customers.setdefault(asked_as(r.document_name, groups), []).append(r)
+		r.points = points
+		customers.setdefault(asked_as(r.document_name, parents), []).append(r)
 	out = [_together({"customer": c, "answers": a}, a) for c, a in customers.items()]
 	total = _together({}, out)
 	return out, total["ratings"], total["average"]

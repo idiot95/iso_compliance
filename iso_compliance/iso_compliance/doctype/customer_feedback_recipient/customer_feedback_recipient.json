@@ -38,7 +38,7 @@
    "in_list_view": 1,
    "columns": 2,
    "read_only": 1,
-   "description": "The customer, or its Customer Group where that is managed as one company. All contacts under one name are asked about the same supplies."
+   "description": "The customer, or its Parent Company. All contacts under one name are asked about the same supplies."
   },
   {
    "fieldname": "customer",
