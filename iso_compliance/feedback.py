@@ -52,6 +52,7 @@ LINK_DAYS = 60
 GREEN = "#456B33"  # the logo's green
 LOGO = "hcc-wordmark.jpg"
 MAX_COMMENT = 1000
+MAX_ANSWERS = 20000  # characters, all lines together
 TOP = 6  # the scale is 1 to 6 (setup/install.py ensure_feedback_scale)
 GOOD = 5
 LOW = 2
@@ -391,7 +392,7 @@ def submit(key=None, answers=None, email=None):
 	if not link:
 		frappe.throw(_("This link has expired or was already used."), frappe.PermissionError)
 	try:
-		given = json.loads(answers)
+		given = json.loads(answers) if len(answers) <= MAX_ANSWERS else None
 		rows = [{"parameter": q, "rating": cint(given[i]["rating"]), "feedback": str(given[i].get("comment") or "").strip()[:MAX_COMMENT]}
 			for i, q in enumerate(questions())]
 	except (TypeError, ValueError, KeyError, IndexError, AttributeError):
