@@ -27,6 +27,7 @@ class TestFeedback(IntegrationTestCase):
 		if not frappe.db.exists("Quality Feedback Template", feedback.TEMPLATE):  # patches make it on our sites
 			self.make("Quality Feedback Template", template=feedback.TEMPLATE, parameters=[{"parameter": q} for q in feedback.QUESTIONS])
 		self.company = frappe.get_all("Company", pluck="name", limit=1)[0]
+		frappe.db.delete("Email Account", {"email_id": feedback.NO_REPLY})
 		self.make("Email Account", email_account_name="TF No Reply", email_id=feedback.NO_REPLY, enable_outgoing=1, enable_incoming=0,
 			smtp_server="localhost", no_smtp_authentication=1, password="x")
 		self.make("Item", item_code="TF-ITEM", item_group=self.leaf("Item Group"), stock_uom="Nos", is_stock_item=0)
@@ -348,7 +349,8 @@ class TestFeedback(IntegrationTestCase):
 			{"label": "Else", "question": "Anything else?", "answer_type": "Written", "required": 0}])
 		grade, again, which, other = [q.name for q in doc.questions]
 		row = doc.recipients[0]
-		send = lambda a: feedback.submit(self.key(row), json.dumps(a), "buyer@alpha.test")
+		def send(a):
+			return feedback.submit(self.key(row), json.dumps(a), "buyer@alpha.test")
 		for bad in ({}, {grade: {"value": "7"}, again: {"value": "Yes"}}, {grade: {"value": "6"}, again: {"value": "Maybe"}},
 				{grade: {"value": "6"}, again: {"value": "Yes"}, which: {"value": "Coal"}}, [], None):
 			self.assertRaises(frappe.ValidationError, send, bad)
@@ -404,7 +406,8 @@ class TestFeedback(IntegrationTestCase):
 	def test_the_follow_up_task_ends_when_all_have_answered(self):
 		doc = self.sent()
 		seller = doc.recipients[0].assigned_to
-		tasks = lambda: frappe.db.count("ToDo", {"reference_name": doc.name, "allocated_to": seller, "status": "Open"})
+		def tasks():
+			return frappe.db.count("ToDo", {"reference_name": doc.name, "allocated_to": seller, "status": "Open"})
 		self.assertEqual(tasks(), 1)
 		for customer in {r.customer for r in doc.recipients if r.assigned_to == seller}:
 			row = next(r for r in doc.recipients if r.customer == customer)

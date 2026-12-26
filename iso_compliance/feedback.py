@@ -41,7 +41,20 @@ import re
 import frappe
 from frappe import _
 from frappe.rate_limiter import rate_limit
-from frappe.utils import add_days, add_months, add_to_date, cint, escape_html, flt, formatdate, getdate, now_datetime, nowdate, strip_html, validate_email_address
+from frappe.utils import (
+	add_days,
+	add_months,
+	add_to_date,
+	cint,
+	escape_html,
+	flt,
+	formatdate,
+	getdate,
+	now_datetime,
+	nowdate,
+	strip_html,
+	validate_email_address,
+)
 
 from iso_compliance.utils import close_tasks, give_task, holders
 
@@ -685,7 +698,7 @@ def read_answers(doc, answers):
 		value, comment = given.get(q.name, ("", ""))
 		comment = comment if q.comment else ""
 		ok = value in [str(n) for n in range(1, TOP + 1)] if q.answer_type == "Rating" else bool(value) if q.answer_type == "Written" else value in choices(q)
-		if value and not ok or q.required and not value:
+		if (value and not ok) or (q.required and not value):
 			frappe.throw(_("Please answer: {0}").format(escape_html(_(q.question))))
 		if value or comment:
 			rated = q.answer_type == "Rating"
