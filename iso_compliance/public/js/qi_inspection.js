@@ -266,7 +266,7 @@ function qi_start_dialog(frm) {
 		if (!st.plan) return frappe.msgprint(__("Choose what is inspected first."));
 		const call =
 			st.stage === "Incoming"
-				? { method: "start_receipt_inspection", args: { purchase_receipt: v.purchase_receipt, row: v.pr_row, sample_size: st.sample_for === v.pr_row ? st.sample : null }, ask: true }
+				? { method: "start_receipt_inspection", args: { purchase_receipt: v.purchase_receipt, row: v.pr_row, sample_size: st.sample_for === v.pr_row ? st.sample : null, lot_count: st.sample_for === v.pr_row ? st.lot_count : null }, ask: true }
 				: st.stage === "In Process"
 				? { method: "start_job_card_inspection", args: { job_card: v.job_card, check_point: v.check_point } }
 				: null;
@@ -274,10 +274,10 @@ function qi_start_dialog(frm) {
 			// Final: the oldest lot of the Work Order waiting in Inspection Required
 			const lot = (st.lots || [])[0];
 			if (!lot) return frappe.msgprint(__("Finish the Work Order first (Finish → Manufacture entry): that puts the finished goods in Inspection Required."));
-			const begin = async (sample_size) => {
+			const begin = async (sample_size, lot_count) => {
 				const { message: qi } = await frappe.call({
 					method: "iso_compliance.overrides.inspection_flow.start_inspection",
-					args: { reference_type: "Stock Entry", reference_name: lot.stock_entry, row: lot.row, sample_size },
+					args: { reference_type: "Stock Entry", reference_name: lot.stock_entry, row: lot.row, sample_size, lot_count },
 					freeze: true, freeze_message: __("Starting the inspection…"),
 				});
 				d.__started = true;
@@ -286,21 +286,19 @@ function qi_start_dialog(frm) {
 			};
 			if (lot.state !== "todo") return begin(); // started already: as it is
 			await frappe.require("/assets/iso_compliance/js/qi_sample.js");
-			return window.iso_qi_sample.ask({ lot: lot.qty, suggested: lot.default_sample, then: begin });
+			return window.iso_qi_sample.ask({ ...window.iso_qi_sample.lot_args(lot), then: begin });
 		}
 		const started = call.ask && !call.args.sample_size
 			? (await frappe.db.get_value("Quality Inspection", { reference_type: "Purchase Receipt", reference_name: v.purchase_receipt, child_row_reference: v.pr_row, docstatus: ["<", 2] }, "name")).message
 			: null;
 		if (call.ask && !call.args.sample_size && !(started && started.name)) {
 			// a receipt row: how many pieces of it to measure
-			const r = (st.rows || []).find((x) => x.name === v.pr_row) || {};
-			const lot = flt(r.received_stock_qty) || flt(r.stock_qty);
-			const { message: pct } = await frappe.db.get_single_value("Inspection Settings", "default_sample_percent");
+			const { message: lot } = await frappe.call({ method: "iso_compliance.overrides.inspection_flow.receipt_lot", args: { purchase_receipt: v.purchase_receipt, row: v.pr_row } });
 			await frappe.require("/assets/iso_compliance/js/qi_sample.js");
 			return window.iso_qi_sample.ask({
-				lot, suggested: Math.min(lot, Math.max(1, Math.ceil((lot * (pct || 5)) / 100))),
-				then: (n) => {
-					Object.assign(st, { sample: n, sample_for: v.pr_row });
+				...window.iso_qi_sample.lot_args(lot),
+				then: (n, count) => {
+					Object.assign(st, { sample: n, lot_count: count, sample_for: v.pr_row });
 					start(v);
 				},
 			});
@@ -330,7 +328,7 @@ function qi_start_dialog(frm) {
 const qi_wide = () => window.matchMedia("(min-width: 992px)").matches;
 
 // What stays on a drawing inspection's form besides the entry screen.
-const QI_KEEP = ["custom_disposition", "custom_concession_no", "custom_non_conformance", "custom_accepted_qty", "custom_rejected_qty",
+const QI_KEEP = ["custom_disposition", "custom_concession_no", "custom_non_conformance", "custom_accepted_count", "custom_rejected_count", "custom_accepted_qty", "custom_rejected_qty",
 	"custom_transfer_entry", "inspected_by", "verified_by", "remarks", "custom_print_all_sheets"];
 
 function qi_focus_layout(frm, entry) {
@@ -373,6 +371,13 @@ async function qi_entry(frm) {
 	const prev = frm.__qi_entry || {};
 	const state = (frm.__qi_entry = { d, row: 0, instrument: prev.instrument || {}, filter: prev.filter || "all", q: prev.q || "", hide_dwg: !!prev.hide_dwg });
 	const ro = !d.can_write;
+	const unit = d.inspection_uom ? esc(d.inspection_uom) : __("pieces");
+	if (d.inspection_uom) {
+		[["accepted", __("Accepted")], ["rejected", __("Rejected")]].forEach(([f, label]) => {
+			frm.set_df_property(`custom_${f}_count`, "label", `${label} (${d.inspection_uom})`);
+			frm.set_df_property(`custom_${f}_qty`, "label", `${label} (${d.stock_uom})`);
+		});
+	}
 	const bad = (r, v) => {
 		if (v == null || v === "") return false;
 		if (r.row_type === "Visual") return String(v).toUpperCase() === "NG";
@@ -433,10 +438,10 @@ async function qi_entry(frm) {
 				<button class="btn btn-sm btn-default qi-e-full">${__("Full-screen inspector")}</button>
 			</div>
 			<div class="qi-e-stats">
-				<div class="qi-e-stat"><div class="qi-e-stat-l">${__("Lot")}</div><div class="qi-e-stat-v">${esc(format_number(d.lot_qty || 0, null, 0))}</div><div class="qi-e-stat-s">${__("pieces")}</div></div>
+				<div class="qi-e-stat"><div class="qi-e-stat-l">${__("Lot")}</div><div class="qi-e-stat-v">${esc(d.inspection_uom ? d.lot_count || "–" : format_number(d.lot_qty || 0, null, 0))}</div><div class="qi-e-stat-s">${unit}${d.inspection_uom ? ` · ${esc(format_number(d.lot_qty))} ${esc(d.stock_uom)}` : ""}</div></div>
 				<div class="qi-e-stat wide"><div class="qi-e-stat-l">${__("Sample")}</div>${
 					ro
-						? `<div class="qi-e-stat-v">${esc(d.sample_size)}</div><div class="qi-e-stat-s">${__("pieces")}</div>`
+						? `<div class="qi-e-stat-v">${esc(d.sample_size)}</div><div class="qi-e-stat-s">${unit}</div>`
 						: `<div class="qi-e-sample-host"></div><button type="button" class="btn btn-xs btn-primary qi-e-sample-apply" style="display:none">${__("Apply")}</button>`
 				}</div>
 				<div class="qi-e-stat"><div class="qi-e-stat-l">${__("Measured")}</div><div class="qi-e-stat-v"><span class="qi-e-done">${done}</span><small> / ${c.all}</small></div>
@@ -666,13 +671,15 @@ async function qi_entry(frm) {
 		frappe.require("/assets/iso_compliance/js/qi_sample.js").then(() => {
 			const $apply = $e.find(".qi-e-sample-apply");
 			state.sample = window.iso_qi_sample.mount($e.find(".qi-e-sample-host"), {
-				lot: d.lot_qty,
+				lot: d.inspection_uom ? d.lot_count : d.lot_qty,
+				uom: d.inspection_uom,
+				stock: `${format_number(d.lot_qty)} ${d.stock_uom}`,
 				value: d.sample_size,
 				suggested: d.default_sample,
-				on_change: (n) => $apply.toggle(n !== cint(d.sample_size)),
+				on_change: (n) => $apply.toggle(n !== cint(d.sample_size) || (!!d.inspection_uom && state.sample.count() !== d.lot_count)),
 			});
 			$apply.on("click", async () => {
-				await frappe.call({ method: "iso_compliance.qi.inspector.set_sample_size", args: { qi: frm.doc.name, sample_size: state.sample.get() }, freeze: true });
+				await frappe.call({ method: "iso_compliance.qi.inspector.set_sample_size", args: { qi: frm.doc.name, sample_size: state.sample.get(), lot_count: state.sample.count() }, freeze: true });
 				await frm.reload_doc();
 			});
 		});

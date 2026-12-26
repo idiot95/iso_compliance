@@ -678,7 +678,10 @@ def start_final_inspection(work_order: str, lot_qty: float, sample_size: float) 
 
 
 @frappe.whitelist()
-def start_receipt_inspection(purchase_receipt: str, row: str, sample_size: int | None = None) -> str:
+def start_receipt_inspection(purchase_receipt: str, row: str, sample_size: int | None = None,
+                             lot_count: int | None = None) -> str:
+	from iso_compliance.overrides.inspection_flow import lot_fields, lot_units
+
 	_check_can_inspect()
 	pr = frappe.get_doc("Purchase Receipt", purchase_receipt)
 	item = next((i for i in pr.items if i.name == row), None)
@@ -697,8 +700,7 @@ def start_receipt_inspection(purchase_receipt: str, row: str, sample_size: int |
 			title=_("Already inspected"),
 		)
 	lot = flt(item.received_stock_qty) or flt(item.stock_qty)  # sheets or metres, not the Kg bought
-	if sample_size is not None and not 1 <= cint(sample_size) <= max(1, lot):
-		frappe.throw(_("The sample must be between 1 and the lot ({0}).").format(frappe.format(lot)))
+	counted = lot_fields(lot_units(item.item_code, lot), lot, sample_size, lot_count)
 	template = plan_or_one_off(item.item_code, item.get("custom_bom_no"))
 	qi = frappe.get_doc({
 		"doctype": QI,
@@ -709,7 +711,7 @@ def start_receipt_inspection(purchase_receipt: str, row: str, sample_size: int |
 		"item_code": item.item_code,
 		"bom_no": item.get("custom_bom_no"),
 		"batch_no": item.get("batch_no"),
-		"sample_size": cint(sample_size) or default_sample(lot),
+		**counted,
 		"report_date": nowdate(),
 		"inspected_by": frappe.session.user,
 		"quality_inspection_template": template,

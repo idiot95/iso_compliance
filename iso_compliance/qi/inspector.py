@@ -99,7 +99,13 @@ def get_inspection(qi: str) -> dict:
 		"supplier_cert": doc.get("custom_supplier_cert"),
 		"lot_qty": doc.custom_lot_qty,
 		"sample_size": doc.sample_size,
-		"default_sample": default_sample(doc.custom_lot_qty) if doc.custom_lot_qty else None,
+		"default_sample": default_sample(doc.custom_lot_count or doc.custom_lot_qty) if doc.custom_lot_qty else None,
+		"inspection_uom": doc.custom_inspection_uom,
+		"lot_count": doc.custom_lot_count,
+		"stock_uom": frappe.get_cached_value("Item", doc.item_code, "stock_uom"),
+		"accepted_count": doc.custom_accepted_count,
+		"rejected_count": doc.custom_rejected_count,
+		"rejected_qty": doc.custom_rejected_qty,
 		"reference_type": doc.reference_type,
 		"reference_name": doc.reference_name,
 		"work_order": doc.custom_work_order,
@@ -202,20 +208,28 @@ def _draft_for_writing(qi: str):
 
 
 @frappe.whitelist(methods=["POST"])
-def set_sample_size(qi: str, sample_size: int):
+def set_sample_size(qi: str, sample_size: int, lot_count: int | None = None):
 	"""The inspector picks the sample. Rows on the lot sample follow it; rows
 	with a fixed number of pieces, and values read off a 3.1, keep theirs."""
 	from iso_compliance.qi.inspection import required_samples
 
 	_draft_for_writing(qi)
 	n = cint(sample_size)
-	lot = flt(frappe.db.get_value(QI, qi, "custom_lot_qty"))
+	uom, count, lot = frappe.db.get_value(QI, qi, ["custom_inspection_uom", "custom_lot_count", "custom_lot_qty"])
+	if uom:
+		lot = cint(lot_count) or cint(count)
+		if lot < 1:
+			frappe.throw(_("Enter how many {0} are in the lot.").format(uom))
 	if n < 1:
 		frappe.throw(_("The sample must be at least 1 piece."))
 	if lot and n > lot:
 		frappe.throw(_("The sample can't be larger than the lot ({0}).").format(frappe.format(lot)))
 	template = frappe.db.get_value(QI, qi, "quality_inspection_template")
 	plan = {r.custom_balloon_no: r for r in frappe.get_doc("Quality Inspection Template", template).get(ROWS) if r.custom_row_type}
+	if uom and lot != cint(count):
+		doc = _load(qi, "write")
+		doc.custom_lot_count = lot
+		doc.save()  # the accepted and rejected quantities follow
 	frappe.db.set_value(QI, qi, "sample_size", n)
 	for r in frappe.get_all("Quality Inspection Reading", filters={"parent": qi, "parenttype": QI},
 	                        fields=["name", "custom_balloon_no", "custom_row_type"]):
@@ -255,12 +269,19 @@ def remove_sample(qi: str, row_key: str) -> int:
 
 @frappe.whitelist(methods=["POST"])
 def finish(qi: str, disposition: str | None = None, concession_no: str | None = None,
-           non_conformance: str | None = None, submit=0) -> dict:
+           non_conformance: str | None = None, submit=0, rejected_count: str | int | None = None,
+           rejected_qty: str | float | None = None) -> dict:
 	"""Save the inspection (summarising every measurement), then submit if asked."""
 	doc = _load(qi, "write")
 	doc.custom_disposition = disposition or None
 	doc.custom_concession_no = concession_no or None
 	doc.custom_non_conformance = non_conformance or None
+	if doc.custom_inspection_uom and rejected_count is not None:
+		# blank: the whole lot follows the disposition
+		blank = rejected_count == ""
+		doc.custom_rejected_count = cint(rejected_count)
+		doc.custom_accepted_count = 0 if blank else cint(doc.custom_lot_count) - doc.custom_rejected_count
+		doc.custom_rejected_qty = flt(rejected_qty)
 	doc.save()
 	if cint(submit):
 		doc.submit()

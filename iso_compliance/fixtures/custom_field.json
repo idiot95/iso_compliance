@@ -1551,6 +1551,30 @@
  },
  {
   "doctype": "Custom Field",
+  "name": "Quality Inspection-custom_inspection_uom",
+  "dt": "Quality Inspection",
+  "fieldname": "custom_inspection_uom",
+  "fieldtype": "Link",
+  "label": "Inspection UOM",
+  "insert_after": "custom_lot_qty",
+  "module": "ISO Compliance",
+  "options": "UOM",
+  "read_only": 1,
+  "depends_on": "custom_inspection_uom"
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Quality Inspection-custom_lot_count",
+  "dt": "Quality Inspection",
+  "fieldname": "custom_lot_count",
+  "fieldtype": "Int",
+  "label": "Lot in inspection units",
+  "insert_after": "custom_inspection_uom",
+  "module": "ISO Compliance",
+  "depends_on": "custom_inspection_uom"
+ },
+ {
+  "doctype": "Custom Field",
   "name": "Quality Inspection-custom_check_point",
   "dt": "Quality Inspection",
   "fieldname": "custom_check_point",
@@ -1865,6 +1889,18 @@
  },
  {
   "doctype": "Custom Field",
+  "name": "Item-custom_inspection_uom",
+  "dt": "Item",
+  "fieldname": "custom_inspection_uom",
+  "fieldtype": "Link",
+  "label": "Inspection UOM",
+  "insert_after": "inspection_required_before_delivery",
+  "module": "ISO Compliance",
+  "options": "UOM",
+  "description": "Count lots in this unit when inspecting, e.g. Nos for rods stocked in Meter. Blank: the stock unit. Add its factor under UOMs if every piece is the same size."
+ },
+ {
+  "doctype": "Custom Field",
   "name": "Quality Inspection-custom_print_all_sheets",
   "dt": "Quality Inspection",
   "fieldname": "custom_print_all_sheets",
@@ -1992,12 +2028,35 @@
  },
  {
   "doctype": "Custom Field",
+  "name": "Quality Inspection-custom_accepted_count",
+  "dt": "Quality Inspection",
+  "fieldname": "custom_accepted_count",
+  "fieldtype": "Int",
+  "label": "Accepted (inspection units)",
+  "insert_after": "custom_disposition",
+  "module": "ISO Compliance",
+  "depends_on": "custom_inspection_uom"
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Quality Inspection-custom_rejected_count",
+  "dt": "Quality Inspection",
+  "fieldname": "custom_rejected_count",
+  "fieldtype": "Int",
+  "label": "Rejected (inspection units)",
+  "insert_after": "custom_accepted_count",
+  "module": "ISO Compliance",
+  "description": "The quantities below follow from this. Correct them if the pieces differ in size.",
+  "depends_on": "custom_inspection_uom"
+ },
+ {
+  "doctype": "Custom Field",
   "name": "Quality Inspection-custom_accepted_qty",
   "dt": "Quality Inspection",
   "fieldname": "custom_accepted_qty",
   "fieldtype": "Float",
   "label": "Accepted quantity",
-  "insert_after": "custom_disposition",
+  "insert_after": "custom_rejected_count",
   "module": "ISO Compliance",
   "depends_on": "custom_lot_qty",
   "description": "Moves out of Inspection Required to stores or finished goods."
