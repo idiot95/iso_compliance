@@ -5,6 +5,8 @@ Runs the real documents on a site with ERPNext, and rolls everything back:
     bench --site <test site> run-tests --module iso_compliance.overrides.test_line_bom
 """
 
+from unittest.mock import patch
+
 import frappe
 from erpnext.buying.doctype.purchase_order.purchase_order import make_purchase_receipt
 from erpnext.selling.doctype.sales_order.sales_order import make_purchase_order
@@ -13,6 +15,7 @@ from frappe.utils import add_days, nowdate
 
 from iso_compliance.api import labels
 from iso_compliance.overrides.inspection_flow import INSPECTION_WAREHOUSE, start_inspection
+from iso_compliance.patches import purchase_order_bom
 from iso_compliance.qi.inspection import start_receipt_inspection
 
 
@@ -132,11 +135,27 @@ class TestLineBom(IntegrationTestCase):
 		                     "items": [{"item_code": self.item, "qty": 5, "rate": 10, "warehouse": self.stores}]}).insert()
 		self.assertEqual(self.boms(po), [None])
 
-	def test_receipt_of_an_order_made_before_its_lines_had_a_bom(self):
+	def test_receipt_of_a_blank_purchase_order_line_stays_blank(self):
 		po = self.purchase_order(self.sales_order(self.drawing))
 		po.submit()
 		po.items[0].db_set("custom_bom_no", None)
-		self.assertEqual(self.boms(self.receipt(po, submit=False)), [self.drawing])
+		self.assertEqual(self.boms(self.receipt(po, submit=False)), [None])
+
+	def test_the_patch_fills_orders_made_before_their_lines_had_a_bom(self):
+		po = self.purchase_order(self.sales_order(self.drawing, self.default_bom, None, self.drawing))
+		po.submit()
+		po.items[0].db_set("custom_bom_no", None)
+		po.items[1].db_set("custom_bom_no", self.drawing)  # chosen by somebody
+		po.items[3].db_set("custom_bom_no", None)
+		held = self.purchase_order(self.sales_order(self.drawing))
+		held.items[0].db_set("custom_bom_no", None)
+		with patch.object(purchase_order_bom, "WRONG_ON_THE_ORDER", (held.name,)):
+			purchase_order_bom.execute()
+			purchase_order_bom.execute()
+		po.reload()
+		held.reload()
+		self.assertEqual(self.boms(po), [self.drawing, self.drawing, None, self.drawing])
+		self.assertEqual(self.boms(held), [None])
 
 	def test_changing_the_item_removes_its_bom(self):
 		po = frappe.get_doc({"doctype": "Purchase Order", "supplier": self.supplier, "company": self.company,
