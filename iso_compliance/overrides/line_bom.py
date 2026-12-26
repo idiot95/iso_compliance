@@ -64,14 +64,13 @@ def pull_from_order(doc, method=None):
 
 
 def _order_bom(row) -> str | None:
-	"""The Purchase Order line's BOM, else the Sales Order line's (which also
-	covers a Purchase Order made before its lines carried a BOM)."""
-	for doctype, link, field in (("Purchase Order Item", "purchase_order_item", FIELD),
-	                             ("Sales Order Item", "sales_order_item", "bom_no")):
-		bom = row.get(link) and frappe.db.get_value(doctype, row.get(link), field)
-		if bom and _belongs(bom, row.item_code, submitted=True):
-			return bom
-	return None
+	"""The Purchase Order line's BOM; the Sales Order line's when there is no
+	Purchase Order line. A Purchase Order line left blank stays blank."""
+	if row.get("purchase_order_item"):
+		bom = frappe.db.get_value("Purchase Order Item", row.purchase_order_item, FIELD)
+	else:
+		bom = row.get("sales_order_item") and frappe.db.get_value("Sales Order Item", row.sales_order_item, "bom_no")
+	return bom if bom and _belongs(bom, row.item_code, submitted=True) else None
 
 
 def _belongs(bom, item_code, submitted=False) -> bool:
