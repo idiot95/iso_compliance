@@ -40,6 +40,12 @@ class DocumentChangeRequest(Document):
 		self.approved_by = user
 		self.approved_on = stamp
 		self.status = "Approved"
+		# Raised after the change was made (the SOPs of December 2026): the Change History
+		# already names this request, so it must not authorise another revision.
+		if frappe.db.exists("Document Revision", {"parenttype": "Controlled Document", "parent": self.controlled_document,
+				"description_of_change": ["like", f"%({self.name.split('/')[-1]})"]}):
+			self.status = "Implemented"
+			self.resulting_revision = frappe.db.get_value("Controlled Document", self.controlled_document, "revision_number")
 
 	def on_cancel(self):
 		self.db_set("status", "Rejected", update_modified=False)

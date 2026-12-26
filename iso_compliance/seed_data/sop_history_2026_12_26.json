@@ -1,0 +1,411 @@
+{
+ "HCCPL/QMS/SOP-001": {
+  "change_request": "HCCPL/QMS/DCR-0002",
+  "rows": [
+   [
+    "Baseline entry created when the document was brought under ERPNext document control. The source document recorded no evidence of preparation, review or approval, so the authority columns are left empty rather than assumed.",
+    "Baseline. Source had no approvals."
+   ],
+   [
+    "Redraft 1 Dec 2026: simpler and shorter, in line with ERPNext (Report Issue for complaints, NCRs and corrective actions).",
+    "Shortened. Matched to ERPNext."
+   ],
+   [
+    "Clause 8.3 not applicable: customer drawings controlled (SOP-001) and approved by the customer (SOP-004).",
+    "Clause 8.3 not applicable. Customer drawings controlled."
+   ],
+   [
+    "Decluttered to the SOP writing rules, and checked against how ERPNext is used: the job titles people hold, one action per step, plain wording, no contractions. Approval by the Managing Director; withdrawn documents kept, never deleted; requirement convention stated; REG-026 named Customer Drawing Register.",
+    "MD approves. Withdrawn documents kept."
+   ],
+   [
+    "No manual withdrawal step: the approved change request advances the revision and keeps the history. Wording rule and HOD list removed. Customer drawings are a rule pointing to SOP-012. The HOD Quality Systems runs document control.",
+    "Revision advances by itself. HOD Quality Systems runs control."
+   ]
+  ]
+ },
+ "HCCPL/QMS/SOP-002": {
+  "change_request": "HCCPL/QMS/DCR-0003",
+  "rows": [
+   [
+    "Baseline entry created when the document was brought under ERPNext document control. The source document recorded no evidence of preparation, review or approval, so the authority columns are left empty rather than assumed.",
+    "Baseline. Source had no approvals."
+   ],
+   [
+    "Redraft 1 Dec 2026: simpler and shorter, in line with ERPNext (Report Issue for complaints, NCRs and corrective actions).",
+    "Shortened. Matched to ERPNext."
+   ],
+   [
+    "Decluttered to the SOP writing rules, and checked against how ERPNext is used: the job titles people hold, one action per step, plain wording, no contractions. Score bands stated; a High or Very High risk gets a corrective action.",
+    "Score bands added. High risk gets a corrective action."
+   ],
+   [
+    "Quality Manager is the HOD Quality Systems.",
+    "Quality Manager = HOD Quality Systems."
+   ]
+  ]
+ },
+ "HCCPL/QMS/SOP-003": {
+  "change_request": "HCCPL/QMS/DCR-0004",
+  "rows": [
+   [
+    "Baseline entry created when the document was brought under ERPNext document control. The source document recorded no evidence of preparation, review or approval, so the authority columns are left empty rather than assumed.",
+    "Baseline. Source had no approvals."
+   ],
+   [
+    "Redraft 1 Dec 2026: simpler and shorter, in line with ERPNext (Report Issue for complaints, NCRs and corrective actions).",
+    "Shortened. Matched to ERPNext."
+   ],
+   [
+    "Decluttered to the SOP writing rules, and checked against how ERPNext is used: the job titles people hold, one action per step, plain wording, no contractions. Business Development Manager runs induction and training; training records REG-023 and REG-027 (REG-012 withdrawn).",
+    "Training records: REG-023, REG-027. REG-012 withdrawn."
+   ],
+   [
+    "Onboarding starts when the Employee is created, on the department's template. Yearly training calendar. Training results are not recorded (FRM-031 withdrawn).",
+    "Onboarding from Employee. Yearly calendar. FRM-031 withdrawn."
+   ],
+   [
+    "Trainings, planned and ad hoc, come up on My Work of the Business Development Executive.",
+    "Trainings show on My Work."
+   ]
+  ]
+ },
+ "HCCPL/QMS/SOP-004": {
+  "change_request": "HCCPL/QMS/DCR-0005",
+  "rows": [
+   [
+    "Baseline entry created when the document was brought under ERPNext document control. The source document recorded no evidence of preparation, review or approval, so the authority columns are left empty rather than assumed.",
+    "Baseline. Source had no approvals."
+   ],
+   [
+    "Redraft 1 Dec 2026: simpler and shorter, in line with ERPNext (Report Issue for complaints, NCRs and corrective actions).",
+    "Shortened. Matched to ERPNext."
+   ],
+   [
+    "Clause 8.3 not applicable: customer drawings controlled (SOP-001) and approved by the customer (SOP-004).",
+    "Clause 8.3 not applicable. Customer approves drawings."
+   ],
+   [
+    "Decluttered to the SOP writing rules, and checked against how ERPNext is used: the job titles people hold, one action per step, plain wording, no contractions. Order Acknowledgement FRM-044 and Quotation FRM-046 linked; complaint reply times stated; MD decides declined enquiries.",
+    "FRM-044, FRM-046 linked. Complaint reply times set."
+   ],
+   [
+    "The Engineer confirms the inspection requirements in the technical check. Quarterly customer feedback link.",
+    "Engineer confirms inspection needs. Quarterly feedback."
+   ],
+   [
+    "Customer feedback once a year, on a link without a login or entered in ERPNext.",
+    "Feedback once a year."
+   ],
+   [
+    "The yearly feedback request goes to all customers together from the no-reply address, and all answers are put together.",
+    "Feedback to all customers together."
+   ],
+   [
+    "Customer feedback is asked for twice a year and sent automatically. Colleagues can answer on the same link, and answers from another email domain are marked.",
+    "Feedback twice a year, automatic."
+   ]
+  ]
+ },
+ "HCCPL/QMS/SOP-005": {
+  "change_request": "HCCPL/QMS/DCR-0006",
+  "rows": [
+   [
+    "Baseline entry created when the document was brought under ERPNext document control. The source document recorded no evidence of preparation, review or approval, so the authority columns are left empty rather than assumed.",
+    "Baseline. Source had no approvals."
+   ],
+   [
+    "Redraft 1 Dec 2026: simpler and shorter, in line with ERPNext (Report Issue for complaints, NCRs and corrective actions).",
+    "Shortened. Matched to ERPNext."
+   ],
+   [
+    "Decluttered to the SOP writing rules, and checked against how ERPNext is used: the job titles people hold, one action per step, plain wording, no contractions. Purchase Order FRM-045; rating scale, rating guide, decision bands and evaluator's remarks; MD approves exceptions.",
+    "FRM-045 and supplier rating guide added. MD approves exceptions."
+   ],
+   [
+    "Any employee raises a Material Request; an HOD or the Buyer approves it; critical raw material under 3 lakh approves itself. Inbound shipment booked by the Buyer and tracked by the Storekeeper. Rating guide shows the template weights.",
+    "HOD or Buyer approves requests. Buyer books inbound."
+   ]
+  ]
+ },
+ "HCCPL/QMS/SOP-006": {
+  "change_request": "HCCPL/QMS/DCR-0007",
+  "rows": [
+   [
+    "Baseline entry created when the document was brought under ERPNext document control. The source document recorded no evidence of preparation, review or approval, so the authority columns are left empty rather than assumed.",
+    "Baseline. Source had no approvals."
+   ],
+   [
+    "Redraft 1 Dec 2026: simpler and shorter, in line with ERPNext (Report Issue for complaints, NCRs and corrective actions).",
+    "Shortened. Matched to ERPNext."
+   ],
+   [
+    "Now also carries the record of SOP-011, withdrawn. Identification and traceability merged into SOP-006, Receipt, Identification & Traceability.",
+    "Takes in SOP-011."
+   ],
+   [
+    "Decluttered to the SOP writing rules, and checked against how ERPNext is used: the job titles people hold, one action per step, plain wording, no contractions. Now Receipt, Identification & Traceability: takes in SOP-011 (withdrawn); its inspection steps move to SOP-012.",
+    "Retitled. Inspection moved to SOP-012."
+   ],
+   [
+    "Rejections taken up by the Buyer (rate, documents), Storekeeper (quantity) and Engineer (quality). Storage moved in from SOP-010; dispatch and tracing moved to SOP-010.",
+    "Rejection owners set. Storage in; dispatch and tracing to SOP-010."
+   ]
+  ]
+ },
+ "HCCPL/QMS/SOP-007": {
+  "change_request": "HCCPL/QMS/DCR-0008",
+  "rows": [
+   [
+    "Baseline entry created when the document was brought under ERPNext document control. The source document recorded no evidence of preparation, review or approval, so the authority columns are left empty rather than assumed.",
+    "Baseline. Source had no approvals."
+   ],
+   [
+    "Redraft 1 Dec 2026: simpler and shorter, in line with ERPNext (Report Issue for complaints, NCRs and corrective actions).",
+    "Shortened. Matched to ERPNext."
+   ],
+   [
+    "Production Lead plans per Sales Order in a Production Plan; readiness check removed; Work Order form FRM-042 and Production Register REG-016 cited.",
+    "Planned per Sales Order. FRM-042, REG-016 cited."
+   ],
+   [
+    "Withdrawn: superseded by SOP-008. Production planning merged into SOP-008, Production Planning & Process Control.",
+    "Withdrawn. Use SOP-008."
+   ]
+  ]
+ },
+ "HCCPL/QMS/SOP-008": {
+  "change_request": "HCCPL/QMS/DCR-0009",
+  "rows": [
+   [
+    "Baseline entry created when the document was brought under ERPNext document control. The source document recorded no evidence of preparation, review or approval, so the authority columns are left empty rather than assumed.",
+    "Baseline. Source had no approvals."
+   ],
+   [
+    "Redraft 1 Dec 2026: simpler and shorter, in line with ERPNext (Report Issue for complaints, NCRs and corrective actions).",
+    "Shortened. Matched to ERPNext."
+   ],
+   [
+    "Now also carries the record of WI-003, withdrawn. Material issue is covered by SOP-008 (FRM-008).",
+    "Takes in WI-003."
+   ],
+   [
+    "Now also carries the record of SOP-007, withdrawn. Production planning merged into SOP-008, Production Planning & Process Control.",
+    "Takes in SOP-007."
+   ],
+   [
+    "Decluttered to the SOP writing rules, and checked against how ERPNext is used: the job titles people hold, one action per step, plain wording, no contractions. Now Production Planning & Process Control: takes in SOP-007 (withdrawn); Work Orders made from the Sales Order (no Production Plan); change control by Document Change Request.",
+    "Retitled. Work Orders from the Sales Order."
+   ],
+   [
+    "The HOD Production & Stores plans in the Production Plan and makes the Work Orders from it. Check before start and material issue merged; First, Random and Last Check merged and done by Technicians too. Machine WIs listed. Change-the-process step removed.",
+    "Work Orders from the Production Plan. Checks merged."
+   ]
+  ]
+ },
+ "HCCPL/QMS/SOP-010": {
+  "change_request": "HCCPL/QMS/DCR-0010",
+  "rows": [
+   [
+    "Baseline entry created when the document was brought under ERPNext document control. The source document recorded no evidence of preparation, review or approval, so the authority columns are left empty rather than assumed.",
+    "Baseline. Source had no approvals."
+   ],
+   [
+    "Redraft 1 Dec 2026: simpler and shorter, in line with ERPNext (Report Issue for complaints, NCRs and corrective actions).",
+    "Shortened. Matched to ERPNext."
+   ],
+   [
+    "Decluttered to the SOP writing rules, and checked against how ERPNext is used: the job titles people hold, one action per step, plain wording, no contractions. Packing List FRM-047 (Shipment) replaces FRM-018; Dispatch Checklist FRM-019 on the Delivery Note.",
+    "FRM-047 replaces FRM-018. FRM-019 on the Delivery Note."
+   ],
+   [
+    "Now Packing, Dispatch & Traceability: the dispatch checklist, dispatch and tracing, by the Sales Executive.",
+    "Retitled. Sales Executive dispatches and traces."
+   ],
+   [
+    "Carrier and docket, LR or airway bill number are required on the Shipment, not on the Delivery Note.",
+    "Carrier and docket on the Shipment."
+   ]
+  ]
+ },
+ "HCCPL/QMS/SOP-011": {
+  "change_request": "HCCPL/QMS/DCR-0011",
+  "rows": [
+   [
+    "Baseline entry created when the document was brought under ERPNext document control. The source document recorded no evidence of preparation, review or approval, so the authority columns are left empty rather than assumed.",
+    "Baseline. Source had no approvals."
+   ],
+   [
+    "Redraft 1 Dec 2026: simpler and shorter, in line with ERPNext (Report Issue for complaints, NCRs and corrective actions).",
+    "Shortened. Matched to ERPNext."
+   ],
+   [
+    "Withdrawn: superseded by SOP-006. Identification and traceability merged into SOP-006, Receipt, Identification & Traceability.",
+    "Withdrawn. Use SOP-006."
+   ]
+  ]
+ },
+ "HCCPL/QMS/SOP-012": {
+  "change_request": "HCCPL/QMS/DCR-0012",
+  "rows": [
+   [
+    "Baseline entry created when the document was brought under ERPNext document control. The source document recorded no evidence of preparation, review or approval, so the authority columns are left empty rather than assumed. Identification defect carried over from the source: the document body declared SOP010 while the file was held as SOP012. Recorded here rather than silently corrected.",
+    "Baseline. Source had no approvals and was misnumbered SOP010."
+   ],
+   [
+    "Redraft 1 Dec 2026: simpler and shorter, in line with ERPNext (Report Issue for complaints, NCRs and corrective actions).",
+    "Shortened. Matched to ERPNext."
+   ],
+   [
+    "Decluttered to the SOP writing rules, and checked against how ERPNext is used: the job titles people hold, one action per step, plain wording, no contractions. Takes in incoming and final inspection from SOP-006; release authority stated; Cpk reviewed at Management Review.",
+    "Takes in inspection from SOP-006. Release authority set."
+   ],
+   [
+    "Receiving checks by the Storekeeper; incoming inspection of the critical item groups by the Engineer. Plan steps merged; decide and release merged; evidence and Cpk steps removed.",
+    "Storekeeper checks receipts; Engineer inspects critical items."
+   ]
+  ]
+ },
+ "HCCPL/QMS/SOP-013": {
+  "change_request": "HCCPL/QMS/DCR-0013",
+  "rows": [
+   [
+    "Baseline entry created when the document was brought under ERPNext document control. The source document recorded no evidence of preparation, review or approval, so the authority columns are left empty rather than assumed.",
+    "Baseline. Source had no approvals."
+   ],
+   [
+    "Redraft 1 Dec 2026: simpler and shorter, in line with ERPNext (Report Issue for complaints, NCRs and corrective actions).",
+    "Shortened. Matched to ERPNext."
+   ],
+   [
+    "Now also carries the record of WI-010, withdrawn. Control of nonconforming product is covered by SOP-013.",
+    "Takes in WI-010."
+   ],
+   [
+    "Decluttered to the SOP writing rules, and checked against how ERPNext is used: the job titles people hold, one action per step, plain wording, no contractions. The Managing Director approves every NCR and its disposition; the Sales Executive gets the customer's concession.",
+    "MD approves every NCR. Sales gets concessions."
+   ],
+   [
+    "The Managing Director decides the disposition and approves every NCR; the Engineer closes the NCR.",
+    "MD decides disposition. Engineer closes."
+   ],
+   [
+    "The NCR needs no approval. The Engineer decides the disposition; the Managing Director decides it for scrap, a concession or a Critical issue.",
+    "No NCR approval. MD decides scrap, concession, Critical."
+   ]
+  ]
+ },
+ "HCCPL/QMS/SOP-014": {
+  "change_request": "HCCPL/QMS/DCR-0014",
+  "rows": [
+   [
+    "Baseline entry created when the document was brought under ERPNext document control. The source document recorded no evidence of preparation, review or approval, so the authority columns are left empty rather than assumed.",
+    "Baseline. Source had no approvals."
+   ],
+   [
+    "Redraft 1 Dec 2026: simpler and shorter, in line with ERPNext (Report Issue for complaints, NCRs and corrective actions).",
+    "Shortened. Matched to ERPNext."
+   ],
+   [
+    "Decluttered to the SOP writing rules, and checked against how ERPNext is used: the job titles people hold, one action per step, plain wording, no contractions. Rules that raise a CAR stated in full; the Engineer finds the root cause.",
+    "CAR triggers stated."
+   ],
+   [
+    "NCR and root cause by the Engineer, then the CAR by the HOD Quality Systems. Check and close merged.",
+    "Engineer: root cause. HOD Quality Systems: CAR."
+   ]
+  ]
+ },
+ "HCCPL/QMS/SOP-015": {
+  "change_request": "HCCPL/QMS/DCR-0015",
+  "rows": [
+   [
+    "Baseline entry created when the document was brought under ERPNext document control. The source document recorded no evidence of preparation, review or approval, so the authority columns are left empty rather than assumed.",
+    "Baseline. Source had no approvals."
+   ],
+   [
+    "Redraft 1 Dec 2026: simpler and shorter, in line with ERPNext (Report Issue for complaints, NCRs and corrective actions).",
+    "Shortened. Matched to ERPNext."
+   ],
+   [
+    "Decluttered to the SOP writing rules, and checked against how ERPNext is used: the job titles people hold, one action per step, plain wording, no contractions. Internal audits recorded in Internal Audit (REG-010, FRM-023); FRM-022 withdrawn; auditor defined.",
+    "Recorded in Internal Audit. FRM-022 withdrawn."
+   ],
+   [
+    "An external auditing firm may be the internal auditor.",
+    "Outside firm may audit."
+   ]
+  ]
+ },
+ "HCCPL/QMS/SOP-016": {
+  "change_request": "HCCPL/QMS/DCR-0016",
+  "rows": [
+   [
+    "Baseline entry created when the document was brought under ERPNext document control. The source document recorded no evidence of preparation, review or approval, so the authority columns are left empty rather than assumed.",
+    "Baseline. Source had no approvals."
+   ],
+   [
+    "Redraft 1 Dec 2026: simpler and shorter, in line with ERPNext (Report Issue for complaints, NCRs and corrective actions).",
+    "Shortened. Matched to ERPNext."
+   ],
+   [
+    "Decluttered to the SOP writing rules, and checked against how ERPNext is used: the job titles people hold, one action per step, plain wording, no contractions. Chaired by the Managing Director; changes to the QMS added to the decisions.",
+    "MD chairs. QMS changes added to decisions."
+   ],
+   [
+    "Management Review Meeting; inputs include how well the actions on risks and opportunities worked; decisions get an owner and a date.",
+    "Decisions get an owner and date."
+   ],
+   [
+    "Management Review Meeting once a year; ERPNext drafts it, fills the agenda figures and turns decisions into Quality Actions.",
+    "Yearly. ERPNext drafts it."
+   ]
+  ]
+ },
+ "HCCPL/QMS/SOP-017": {
+  "change_request": "HCCPL/QMS/DCR-0017",
+  "rows": [
+   [
+    "Baseline entry created when the document was brought under ERPNext document control. The source document recorded no evidence of preparation, review or approval, so the authority columns are left empty rather than assumed.",
+    "Baseline. Source had no approvals."
+   ],
+   [
+    "Redraft 1 Dec 2026: simpler and shorter, in line with ERPNext (Report Issue for complaints, NCRs and corrective actions).",
+    "Shortened. Matched to ERPNext."
+   ],
+   [
+    "Decluttered to the SOP writing rules, and checked against how ERPNext is used: the job titles people hold, one action per step, plain wording, no contractions. Calibration at a traceable standard or accredited lab; damaged instruments reported at once.",
+    "Traceable calibration. Damage reported at once."
+   ],
+   [
+    "The Engineer keeps the register, sets the intervals and calibrates.",
+    "Engineer keeps register and calibrates."
+   ]
+  ]
+ },
+ "HCCPL/QMS/SOP-018": {
+  "change_request": "HCCPL/QMS/DCR-0018",
+  "rows": [
+   [
+    "Baseline entry created when the document was brought under ERPNext document control. The source document recorded no evidence of preparation, review or approval, so the authority columns are left empty rather than assumed.",
+    "Baseline. Source had no approvals."
+   ],
+   [
+    "Redraft 1 Dec 2026: simpler and shorter, in line with ERPNext (Report Issue for complaints, NCRs and corrective actions).",
+    "Shortened. Matched to ERPNext."
+   ],
+   [
+    "Now also carries the record of WI-015, withdrawn. Breakdown reporting is covered by SOP-018.",
+    "Takes in WI-015."
+   ],
+   [
+    "Decluttered to the SOP writing rules, and checked against how ERPNext is used: the job titles people hold, one action per step, plain wording, no contractions. Isolation before maintenance (WARNING); machines, PM and repairs recorded in Asset, Asset Maintenance, FRM-027 and FRM-026.",
+    "Isolate before maintenance. Records in Asset."
+   ],
+   [
+    "The HOD Quality Systems plans PM with the HOD Production & Stores. Review step removed.",
+    "HOD Quality Systems plans PM. Review step removed."
+   ]
+  ]
+ }
+}
