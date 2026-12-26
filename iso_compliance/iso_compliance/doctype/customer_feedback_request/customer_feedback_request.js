@@ -1,4 +1,4 @@
-// SOP-004: one feedback request per customer per year. All together from the no-reply address
+// SOP-004: one feedback request per customer, twice a year. All together from the no-reply address
 // (list view); one customer at a time from the sender's own Outlook (here).
 frappe.ui.form.on("Customer Feedback Request", {
 	refresh(frm) {
@@ -44,8 +44,8 @@ frappe.ui.form.on("Customer Feedback Request", {
 				custom_feedback_request: frm.doc.name,
 			});
 		});
-		if (frm.doc.status !== "Answered") frm.add_custom_button(__("Skip This Year"), () => {
-			frappe.confirm(__("Skip {0} this year?", [frm.doc.customer.bold()]), () =>
+		if (frm.doc.status !== "Answered") frm.add_custom_button(__("Skip This Time"), () => {
+			frappe.confirm(__("Skip {0} this time?", [frm.doc.customer.bold()]), () =>
 				call("skip", { name: frm.doc.name }).then(() => frm.reload_doc()));
 		});
 	},

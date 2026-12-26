@@ -1576,7 +1576,6 @@ function qi_pick_drawing(frm) {
 			docname: frm.doc.name,
 			fieldname: "custom_drawing",
 			allow_multiple: false,
-			make_attachments_public: true, // files on this site are public
 			restrictions: { allowed_file_types: [".pdf", ".png", ".jpg", ".jpeg"] },
 			on_success: (file) => qi_use_drawing(frm, file.name),
 		});

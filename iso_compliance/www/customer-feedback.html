@@ -12,20 +12,6 @@
 .cf-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 1rem; margin: 1.5rem 0 0; }
 .cf-stats b { display: block; font-size: 1.75rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .cf { max-width: 44rem; margin: 0 auto; padding: 1.5rem 0 3rem; }
-.cf summary { position: relative; padding: .75rem 2rem .75rem 0; min-height: 48px; cursor: pointer; list-style: none; }
-.cf summary::-webkit-details-marker { display: none; }
-.cf summary::after { content: "+"; position: absolute; right: .5rem; top: .6rem; font-size: 1.25rem; }
-.cf details[open] > summary::after { content: "–"; }
-.cf summary b, .cf summary span, .cf summary small { display: block; overflow-wrap: anywhere; }
-.cf summary:focus-visible { outline: 3px solid #456b33; outline-offset: 2px; }
-#deliveries { margin-top: 2.5rem; border: 1px solid #858c80; border-radius: 8px; padding: 0 1rem; }
-#deliveries > summary { font-weight: 600; }
-.cf-group { margin: 0 0 .75rem; }
-.cf-group div { display: flex; justify-content: space-between; gap: 1rem; }
-.cf-group svg { display: block; width: 100%; height: 6px; margin-top: .25rem; }
-.cf-item { border-top: 1px solid #ddd; }
-.cf-item ul { list-style: none; margin: 0 0 1rem; padding: 0; font-size: .9375rem; }
-.cf-item li { padding: .5rem 0; overflow-wrap: anywhere; }
 .cf fieldset { border: 0; padding: 0; margin: 0 0 1.75rem; }
 .cf legend { font-size: 1.0625rem; font-weight: 600; margin-bottom: .5rem; }
 .cf-scale { display: flex; gap: .5rem; }
@@ -45,9 +31,9 @@
 {% endblock %}
 {% block navbar %}
 <div class="cf-top"><div class="cf-in"><img src="/assets/iso_compliance/images/hcc-wordmark.jpg" width="412" height="121" alt="Hatim Carbon Company Private Limited"></div></div>
-{% if feedback_request %}
+{% if year %}
 <div class="cf-hero" id="cf-hero"><div class="cf-in">
-	<h1>{{ _("How did we do this year?") }}</h1>
+	<h1>{{ _("How did we do?") }}</h1>
 	<p>{{ year.customer | e }}{% if year.totals %}, {{ _("your last 12 months with us:") }}{% endif %}</p>
 	<div class="cf-stats">{% for n, label in year.totals %}<div><b>{{ n }}</b>{{ label }}</div>{% endfor %}</div>
 </div></div>
@@ -58,13 +44,16 @@
 <div class="cf">
 {% if not feedback_request %}
 	<h1>{{ _("This link no longer works") }}</h1>
-	<p>{{ _("It has expired or was already used. Ask your contact at Hatim Carbon if you would like a new one.") }}</p>
+	<p>{{ _("It has expired. Ask your contact at Hatim Carbon if you would like a new one.") }}</p>
 {% else %}
-	<div id="cf-done" hidden tabindex="-1">
-		<h1>{{ _("Thank you") }}</h1>
-		<p>{{ _("Your feedback has reached us.") }}</p>
+	<div id="cf-done" tabindex="-1"{% if not answered %} hidden{% endif %}>
+		<h1>{{ _("Thank you for submitting your feedback") }}</h1>
+		{% if more %}
+		<p>{{ _("Would someone else in your company like to give feedback too? They need to use their own email address.") }}</p>
+		<button type="button" class="btn btn-primary" id="cf-more">{{ _("Submit another feedback") }}</button>
+		{% endif %}
 	</div>
-	<form id="cf-form" novalidate>
+	<form id="cf-form" novalidate{% if answered %} hidden{% endif %}>
 		<p>{{ _("1 is poor, 6 is excellent.") }}</p>
 		{% for q in questions %}
 		<fieldset>
@@ -82,20 +71,6 @@
 		<p class="cf-error" id="cf-error" role="alert"></p>
 		<button type="submit" class="btn btn-primary">{{ _("Send feedback") }}</button>
 	</form>
-	{% if year.totals %}
-	<details id="deliveries">
-		<summary>{{ _("See what we delivered") }}</summary>
-		{% for g in year.groups %}
-		<div class="cf-group"><div><span>{{ g.name | e }}</span><b>{{ g.qty }} {{ (g.uom or "") | e }}</b></div><svg viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect width="{{ g.width }}" height="6" fill="#456b33"/></svg></div>
-		{% endfor %}
-		{% for i in year.products %}
-		<details class="cf-item">
-			<summary><b>{{ i.group | e }}: {{ number(i.qty) }} {{ (i.uom or "") | e }}</b><span>{{ (i.description or "") | e }}</span></summary>
-			<ul>{% for r in i.lines %}<li><b>{{ frappe.format_date(r.delivery_date) }}: {{ number(r.qty) }} {{ (r.uom or "") | e }}</b><br>{{ _("Delivery Note") }} {{ r.delivery_note | e }}{% if r.po_no %}<br>{{ _("Your PO") }} {{ r.po_no | e }}{% if r.po_date %}, {{ frappe.format_date(r.po_date) }}{% endif %}{% endif %}{% if r.sales_order %}<br>{{ _("Our order") }} {{ r.sales_order | e }}, {{ (r.per_delivered or 0) | round | int }}% {{ _("delivered") }}{% endif %}</li>{% endfor %}</ul>
-		</details>
-		{% endfor %}
-	</details>
-	{% endif %}
 {% endif %}
 </div>
 {% endblock %}
@@ -109,12 +84,19 @@ frappe.ready(() => {
 	// a number tapped in the email: the first question, already answered
 	const rated = [...form.querySelector("fieldset").querySelectorAll("input")].find((i) => i.value === query.get("r"));
 	if (rated) rated.checked = true;
-	const deliveries = document.getElementById("deliveries");
-	if (deliveries && window.location.hash === "#deliveries") {
-		deliveries.open = true;
-		deliveries.scrollIntoView();
-	}
 	const error = document.getElementById("cf-error");
+	const done = document.getElementById("cf-done");
+	const email = document.getElementById("cf-email");
+	const more = document.getElementById("cf-more");
+	if (more) more.addEventListener("click", () => {
+		form.reset();
+		form.querySelectorAll("input[type=radio]").forEach((i) => (i.checked = false));
+		email.value = "";
+		error.textContent = "";
+		done.hidden = true;
+		form.hidden = false;
+		form.querySelector("input").focus();
+	});
 	form.addEventListener("submit", (e) => {
 		e.preventDefault();
 		error.textContent = "";
@@ -125,7 +107,6 @@ frappe.ready(() => {
 			missing.querySelector("input").focus();
 			return;
 		}
-		const email = document.getElementById("cf-email");
 		if (!email.value.trim() || !email.checkValidity()) {
 			error.textContent = "{{ _('Please enter your email address.') }}";
 			email.focus();
@@ -139,17 +120,18 @@ frappe.ready(() => {
 			type: "POST",
 			args: { key, email: email.value.trim(), answers: JSON.stringify(answers) },
 			callback(r) {
+				button.disabled = false;
 				if (r.exc) return;
 				form.hidden = true;
-				document.getElementById("cf-hero").hidden = true;
-				if (deliveries) deliveries.hidden = true;
-				const done = document.getElementById("cf-done");
+				const hero = document.getElementById("cf-hero");
+				if (hero) hero.remove();
 				done.hidden = false;
 				done.focus();
 			},
-			error() {
+			error(r) {
 				button.disabled = false;
-				error.textContent = "{{ _('That did not go through. Please try again, or tell your contact at Hatim Carbon.') }}";
+				// a refusal comes with its own message
+				error.textContent = r && r._server_messages ? "" : "{{ _('That did not go through. Please try again, or tell your contact at Hatim Carbon.') }}";
 			},
 		});
 	});

@@ -426,7 +426,7 @@ def _store_pages(doc, drawing_hash: str, images: list[bytes]) -> list[str]:
 			{
 				"doctype": "File",
 				"file_name": f"{frappe.scrub(doc.name)[:60]}-page-{i}.jpg",
-				"is_private": 0,  # files on this site are public (developer, 2026-10-13)
+				"is_private": 1,  # a customer's drawing: signed-in people only (Abdeali, 2026-12-26)
 				"content": content,
 				"attached_to_doctype": "Quality Inspection Template",
 				"attached_to_name": doc.name,

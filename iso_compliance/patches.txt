@@ -33,3 +33,5 @@ iso_compliance.patches.qms_plans_2026_12_25
 iso_compliance.patches.feedback_round_2026_12_25
 iso_compliance.patches.batch_bom
 iso_compliance.patches.purchase_order_bom
+iso_compliance.patches.feedback_twice_a_year
+iso_compliance.patches.private_files_2026_12_26

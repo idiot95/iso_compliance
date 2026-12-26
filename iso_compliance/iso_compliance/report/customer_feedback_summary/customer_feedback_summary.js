@@ -9,6 +9,7 @@ frappe.query_reports["Customer Feedback Summary"] = {
 	initial_depth: 1,
 	formatter(value, row, column, data, default_formatter) {
 		const shown = default_formatter(value, row, column, data);
+		if (column.fieldname === "check" && value) return `<span class="indicator-pill orange">${shown}</span>`;
 		return data && data.bold ? `<b>${shown}</b>` : shown;
 	},
 };
